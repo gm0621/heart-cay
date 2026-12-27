@@ -64,11 +64,38 @@ body.film canvas{cursor:pointer}
 body.film:before,body.film:after{content:'';position:fixed;inset:0 0 auto;height:5vh;background:#100f1c;pointer-events:none;z-index:3}
 body.film:after{inset:auto 0 0}
 #panel button:focus-visible{outline:2px solid #fff3ca}
-</style><div id="verse" aria-live="polite"></div><dialog id="panel" aria-label="島嶼手記"><button id="close" aria-label="關閉">×</button><h2>島嶼手記</h2>
+</style><div id="verse" aria-live="polite"></div><style>
+#book16{width:100%;margin-bottom:14px;border-radius:16px;border:1px solid #e9b48380;background:linear-gradient(115deg,#583649,#38304c);justify-content:space-between;color:#ffe5c5;min-height:50px}
+#book16 span,#journal16 small{font:12px system-ui;color:#e9ccbd}
+#journal16 [hidden],#editor [hidden]{display:none!important}
+#journal16 h2{margin-bottom:6px}
+#journal16 button{font-size:14px;padding:8px 10px;border-radius:14px;min-height:42px;height:auto}
+#journal16 .accent,#save{background:#ffe0b9;color:#492131}
+#journal16 .grid{margin:11px 0}
+#journal16 button[aria-pressed=true]{color:#ffdab1;border-color:#ebb891;background:#ffdaae18}
+#journal16 button:disabled{opacity:.55;cursor:wait}
+#letters16 button{display:block;width:100%;text-align:left;padding:14px 16px;margin:10px 0;background:#ffffff09;overflow-wrap:anywhere}
+#letters16 b,#letters16 span{display:block;margin-top:6px;line-height:1.6;white-space:pre-line}
+#letters16 span{color:#f7e1d5;font-weight:400}
+#letters16 button:hover,#journal16 button:not(.accent):hover{background:#583e52;color:#fff3de}
+#journal16 #exit16{position:absolute;right:14px;top:14px;font-size:20px;width:42px}
+#status16{color:#ffd392}#login16 input{margin:7px 0}
+#context16{white-space:pre-line;overflow-wrap:anywhere;border-left:2px solid #ba856a;padding-left:10px;color:#885541}
+#editor #draft16{color:#ffd392;overflow-wrap:anywhere}
+</style>
+<dialog id="journal16" aria-label="兩個人的手記">
+<button id="exit16" aria-label="關閉信匣">×</button><small>LETTERS　·　心嶼</small><h2>兩個人的手記</h2>
+<div class="grid"><button id="local16">本機信匣</button><button id="shared16">共同信匣</button></div>
+<p id="status16" role="status"></p>
+<form id="login16" hidden><label>登入信箱<input required type="email" autocomplete="username" maxlength="254"></label><label>密碼<input required type="password" autocomplete="current-password"></label><button class="accent">登入共同信匣</button></form>
+<div id="session16" class="grid" hidden><button id="sync16">重新同步</button><button id="logout16">登出</button></div>
+<div id="tools16" class="grid"><button class="accent" id="new16">寫一封信</button><button id="export16">匯出備份</button><button id="import16">匯入到本機</button><button id="more16">載入更多</button></div>
+<input hidden id="file16" type="file" accept=".json,application/json">
+<div id="letters16"></div><p id="foot16"></p></dialog><dialog id="panel" aria-label="島嶼手記"><button id="close" aria-label="關閉">×</button><h2>島嶼手記</h2>
 <button id="film15">▷　陪我一下 <small>45 SEC</small></button>
 <div id="climate" role="group" aria-label="島上天氣"></div>
 <div class="grid"><button id="full15">全螢幕沉浸</button><button id="wall15">紀念桌布</button></div>
-<p>選天氣看兩人的小動作。播放「陪我一下」時，點畫面即可結束。開啟喇叭可聽見海浪與配樂。</p><button id="paper"><b>♡　漂流瓶裡的信　↗</b><span id="excerpt"></span></button>
+<p>選天氣看兩人的小動作。播放「陪我一下」時，點畫面即可結束。開啟喇叭可聽見海浪與配樂。</p><button id="book16">✉　兩個人的手記 <span>歷史信件與備份　›</span></button><button id="paper"><b>♡　漂流瓶裡的信　↗</b><span id="excerpt"></span></button>
 <button id="moment">心動時刻</button><div class="grid">
 <button id="edit">寫信與紀念日</button><button id="snap">儲存風景照</button>
 <button id="tree" aria-pressed="false">聖誕燈樹</button><button id="wish">許願與煙火</button>
@@ -84,9 +111,9 @@ body.film:after{inset:auto 0 0}
 <dialog id="editor"><h2>我們的紀念日</h2><form id="memory">
 <div class="grid"><label>署名<input id="fromName" maxlength="10" placeholder="我的名字"></label><label>收信人<input id="toName" maxlength="10" placeholder="你的名字"></label></div>
 <label>在一起的第一天<input type="date" id="since"></label><label>給你的信<textarea id="words" rows="5" maxlength="1000"></textarea></label>
-<p>只存在這台裝置的瀏覽器。分享網址不會帶出內容。風景照會保留沙灘刻字。</p>
+<p id="draft16"></p>
 <button id="save" type="submit">儲存並讀信</button><div class="grid" style="margin-top:10px"><button type="button" id="cancel">返回</button><button type="button" id="clear">清除個人設定</button></div></form></dialog>
-<dialog id="note"><small>ÎLE D’AMOUR</small><h2 id="recipient"></h2><p id="letterBody"></p><div id="signature"></div><div class="grid"><button id="reply">編輯手記</button><button id="fold">收起信紙</button></div></dialog>
+<dialog id="note"><small>ÎLE D’AMOUR</small><h2 id="recipient"></h2><p id="context16"></p><p id="letterBody"></p><div id="signature"></div><div class="grid"><button hidden id="share16">另寄到共同信匣</button><button id="reply">編輯手記</button><button id="fold">收起信紙</button></div></dialog>
 <dialog id="postcard"><h2>這一刻的心嶼</h2><img id="capture" alt="心嶼風景照" style="display:block;width:100%;max-height:54dvh;object-fit:contain;user-select:auto;-webkit-touch-callout:default"><p>可長按圖片儲存，或點下方下載 PNG。</p><div class="grid"><a id="getPhoto" style="background:#ffe0af;color:#57312e;border-radius:24px;display:grid;place-items:center;text-decoration:none">下載 PNG</a><button id="dismiss">回到島上</button></div></dialog><button id="leave">結束環島</button><div id="toast" role="status" hidden></div><script>
 const $=x=>document.querySelector(x), c=$('canvas'),g=c.getContext('2d'),B=[...document.querySelectorAll('aside button:not(#open):not(#audioSwitch),nav button,footer button')],pi=Math.PI,{cos,sin,abs,pow}=Math;
 function icon(i,d){B[i].querySelector('svg')?.remove();B[i].insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>');B[i].ariaLabel=B[i].title||B[i].textContent}
@@ -592,7 +619,7 @@ const key6='heartCay.v6',defaultLetter='如果能把今天裝進一個瓶子，�
 let mem={},toastTimer,treeOn=false,orbit=false,bottleXY=[],party=-50,clockOn=false,previous=2,paint=palettes[2].slice(),alt=.78,darkness=0,clockKey='',orbitStart=0
 try{mem=JSON.parse(localStorage.getItem(key6)||'{}')||{}}catch{}
 const panel=$('#panel'),editor=$('#editor'),note=$('#note')
-function popup(id){for(let d of [panel,editor,note,$('#moments'),$('#postcard')])if(d.open)d.close();if(id)id.showModal()}
+function popup(id){for(let d of [panel,editor,note,$('#journal16'),$('#moments'),$('#postcard')])if(d.open)d.close();if(id)id.showModal()}
 function info(s){clearTimeout(toastTimer);$('#toast').textContent=s;$('#toast').hidden=false;toastTimer=setTimeout(()=>$('#toast').hidden=true,2600)}
 function localDay(){let d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
 function days(){
@@ -600,27 +627,214 @@ function days(){
  $('#days').textContent=Number.isFinite(n)&&n>=0?'相伴的第 '+(n+1)+' 天':''
  let message=mem.words||defaultLetter;$('#excerpt').textContent=message.slice(0,43)+(message.length>43?'…':'')
 }
-function readLetter(){soundFX('letter');
- $('#recipient').textContent='給'+(mem.toName||'親愛的你')
- $('#letterBody').textContent=mem.words||defaultLetter
- $('#signature').textContent='— '+(mem.fromName||'陪你看海的人')
- popup(note)
+
+// V16. Separate, append-only inboxes. The first run never uploads local letters.
+const store16='heartCay.inbox16',cfg16={url:'',publishable:''}
+const journal=$('#journal16'),state16=$('#status16')
+let cloud16=false,db16=null,user16=null,online16=[],limit16=15,selected16=null,parent16=null,busy16=false,epoch16=0,error16='',issue16='',pending16=''
+function id16(){return crypto.randomUUID()}
+function valid16(r){
+ const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+ return r&&typeof r.id==='string'&&uuid.test(r.id)&&(!r.parent||typeof r.parent==='string'&&uuid.test(r.parent))&&
+ typeof r.created==='string'&&r.created.length<40&&Number.isFinite(Date.parse(r.created))&&
+ ['fromName','toName','since','words'].every(k=>typeof r[k]==='string'&&r[k].length<=(k==='words'?1000:10))&&
+ (!r.since||/^\d{4}-\d\d-\d\d$/.test(r.since)&&Number.isFinite(Date.parse(r.since))&&new Date(r.since).toISOString().slice(0,10)===r.since)
 }
-function editLetter(){
- for(let k of ['fromName','toName','since','words'])$('#'+k).value=mem[k]||''
- $('#since').max=localDay();$('#words').placeholder=defaultLetter;popup(editor)
+function local16(){
+ const saved=localStorage.getItem(store16)
+ if(saved===null){
+ if(!mem.words&&!mem.since&&!mem.fromName&&!mem.toName)return []
+ const first={...mem,id:id16(),created:new Date().toISOString(),legacy:true,parent:null}
+ if(!valid16(first))throw Error('legacy')
+ localStorage.setItem(store16,JSON.stringify([first]));return [first]
+ }
+ const rows=JSON.parse(saved)
+ if(!Array.isArray(rows)||!rows.every(valid16))throw Error('storage')
+ return rows
 }
-$('#memory').onsubmit=ev=>{
- ev.preventDefault()
- let data={}
- for(let k of ['fromName','toName','since','words'])data[k]=$('#'+k).value.trim()
- try{localStorage.setItem(key6,JSON.stringify(data))}catch{alert('無法儲存，請檢查瀏覽器的儲存權限。');return}
- mem=data;days();readLetter()
+function init16(){
+ try{mem=local16()[0]||{};days();issue16=''}catch{issue16='無法讀取本機信匣，請檢查瀏覽器的儲存權限。'}
 }
-$('#clear').onclick=()=>{if(confirm('清除此瀏覽器的署名、紀念日和信件？')){localStorage.removeItem(key6);mem={};days();popup(panel)}}
-$('#open').onclick=()=>popup(panel);$('#close').onclick=$('#fold').onclick=()=>popup()
-$('#cancel').onclick=()=>popup(panel);$('#paper').onclick=readLetter;$('#edit').onclick=$('#reply').onclick=editLetter
-days()
+function rows16(){
+ if(cloud16)return online16
+ try{let list=local16();issue16='';return list}catch{issue16='無法讀取本機信匣，請檢查瀏覽器的儲存權限。';return []}
+}
+function write16(list){
+ localStorage.setItem(store16,JSON.stringify(list))
+ mem=list[0]||{};days()
+ try{localStorage.removeItem(key6)}catch{}
+}
+function open16(shared=false){
+ cloud16=shared;limit16=15;selected16=parent16=null;error16=''
+ popup(journal);render16();journal.scrollTop=0
+ if(cloud16&&user16)sync16()
+}
+function render16(){
+ const ready=!cloud16||!!user16,rows=rows16(),list=$('#letters16')
+ $('#local16').setAttribute('aria-pressed',!cloud16);$('#shared16').setAttribute('aria-pressed',cloud16)
+ $('#login16').hidden=!cloud16||ready||!cfg16.url
+ $('#session16').hidden=!cloud16||!ready
+ $('#tools16').hidden=!ready;$('#import16').hidden=cloud16
+ $('#more16').hidden=rows.length<=limit16;$('#export16').disabled=!rows.length
+ $('#foot16').textContent=cloud16?'共同信匣只顯示分享的信件。本機舊信不會自動上傳。':'只保存在這個瀏覽器。清除網站資料前，請先匯出備份。'
+ const date=rows.find(r=>r.since)?.since,n=date?Math.round((Date.parse(localDay())-Date.parse(date))/86400000)+1:0
+ state16.textContent=error16||(!cloud16&&issue16)||(ready?(cloud16?'兩人共享':'本機')+' · '+rows.length+' 封信'+(n>0?'　相伴第 '+n+' 天':''):cfg16.url?'請使用已獲授權的帳號登入。關閉或重新整理網頁後需重新登入。':'共同信匣尚未連接雲端。現在可以先在本機寫信、回信和備份。')
+ list.replaceChildren()
+ for(const row of rows.slice(0,limit16)){
+ let b=document.createElement('button')
+ for(const [tag,content] of [['small',(row.parent?'回信　':'')+(row.legacy?'原有手記':new Date(row.created).toLocaleString('zh-TW',{dateStyle:'medium',timeStyle:'short'}))+(cloud16&&user16?.id===row.author?' · 我寄的':'')],['b',(row.fromName||'我')+'　→　'+(row.toName||'你')],['span',row.words.slice(0,52)+(row.words.length>52?'…':'')||'紀念日 · '+row.since]]){
+ let child=document.createElement(tag);child.textContent=content;b.append(child)
+ }
+ b.onclick=()=>read16(row);list.append(b)
+ }
+}
+function read16(row){
+ selected16=row
+ let prev=rows16().find(r=>r.id===row.parent)
+ $('#context16').textContent=prev?'回覆「'+prev.words.slice(0,68)+(prev.words.length>68?'…':'')+'」':''
+ $('#recipient').textContent='給'+(row.toName||'親愛的你')
+ $('#letterBody').textContent=row.words||'紀念日 · '+row.since
+ $('#signature').textContent='— '+(row.fromName||'陪你看海的人')
+ $('#reply').textContent='回信';$('#fold').textContent='回信匣'
+ $('#share16').hidden=cloud16||!user16||!row.words
+ popup(note);note.scrollTop=0;soundFX('letter')
+}
+function edit16(reply=false,copy=null){
+ const row=reply?selected16:null,rows=rows16(),base=copy||row||(cloud16?rows.find(r=>r.author===user16?.id):mem)||{}
+ parent16=row?.id||null;pending16=id16()
+ $('#fromName').value=(reply?base.toName:base.fromName)||''
+ $('#toName').value=(reply?base.fromName:base.toName)||''
+ $('#since').max=localDay();$('#since').value=rows.find(r=>r.since)?.since||base.since||''
+ $('#words').required=cloud16;$('#words').value=copy?.words||'';$('#words').placeholder='把今天想說的話留在這裡…'
+ $('#editor h2').textContent=reply?'寫一封回信':copy?'另存一封信':'寫一封信'
+ $('#draft16').textContent=(row?'回覆「'+row.words.slice(0,45)+'」　':'')+(cloud16?'署名、收信人、日期與信件將分享給另一位成員。':'每次儲存都會新增一封，只留在本機。風景照會保留沙灘刻字。')
+ $('#save').textContent=cloud16?'寄到共同信匣':'儲存到本機'
+ $('#clear').hidden=cloud16||!rows.length;popup(editor);editor.scrollTop=0
+}
+$('#book16').onclick=()=>open16()
+$('#local16').onclick=()=>open16()
+$('#shared16').onclick=()=>open16(true)
+$('#exit16').onclick=()=>popup(panel)
+$('#new16').onclick=()=>edit16()
+$('#edit').onclick=()=>{cloud16=false;edit16(false,mem)}
+$('#more16').onclick=()=>{limit16+=15;render16()}
+$('#reply').onclick=()=>edit16(true)
+$('#share16').onclick=()=>{if(user16){cloud16=true;edit16(false,selected16)}}
+$('#fold').onclick=$('#cancel').onclick=()=>open16(cloud16)
+$('#paper').onclick=readLetter
+$('#close').onclick=()=>popup()
+function readLetter(){
+ cloud16=false
+ if(mem.id)return read16(mem)
+ selected16={...mem,words:mem.words||defaultLetter}
+ read16(selected16);$('#share16').hidden=true
+}
+$('#memory').onsubmit=async ev=>{
+ ev.preventDefault();if(busy16)return
+ const row={id:pending16,parent:parent16,created:new Date().toISOString()}
+ for(let k of ['fromName','toName','since','words'])row[k]=$('#'+k).value.trim()
+ if(!valid16(row)||(!row.words&&(!row.since||cloud16||parent16)))return alert('請填寫信件內容或本機紀念日。')
+ busy16=true;$('#save').disabled=$('#cancel').disabled=$('#clear').disabled=true
+ try{
+ if(cloud16){await send16(row)}
+ else{
+ const add=()=>{let rows=local16();if(!rows.some(r=>r.id===row.id))write16([row,...rows])}
+ if(navigator.locks)await navigator.locks.request(store16,add);else add()
+ }
+ $('#words').value='';read16(row)
+ }catch{alert(cloud16?'尚未確認寄送成功，請保留文字並檢查網路或重新登入後確認信匣。':'無法儲存，請檢查瀏覽器的剩餘空間與儲存權限。')}
+ finally{busy16=false;$('#save').disabled=$('#cancel').disabled=$('#clear').disabled=false}
+}
+editor.addEventListener('cancel',e=>{if(busy16)e.preventDefault()})
+$('#clear').textContent='清空本機信匣'
+$('#clear').onclick=()=>{
+ if(cloud16||!confirm('確定刪除這個瀏覽器的全部歷史手記、署名和紀念日？無法復原，建議先匯出。'))return
+ try{localStorage.removeItem(key6);localStorage.removeItem(store16);mem={};days();open16()}catch{alert('清除失敗')}
+}
+$('#export16').onclick=()=>{
+ let rows=rows16();if(!rows.length||!confirm('備份檔含有未加密的信件和署名，請妥善保管。要下載嗎？'))return
+ const url=URL.createObjectURL(new Blob([JSON.stringify({format:'heart-cay-16',letters:rows.map(({author,...r})=>r)},null,2)],{type:'application/json'}))
+ const a=document.createElement('a');a.href=url;a.download='心嶼-'+(cloud16?'共同':'本機')+'-'+localDay()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000)
+}
+$('#import16').onclick=()=>$('#file16').click()
+$('#file16').onchange=async ev=>{
+ const f=ev.target.files[0];ev.target.value='';if(!f)return
+ try{
+ const data=JSON.parse(await f.text())
+ if(data.format!=='heart-cay-16'||!Array.isArray(data.letters)||!data.letters.every(valid16))throw Error()
+ let rows=local16(),seen=new Set(rows.map(r=>r.id)),add=[]
+ for(const r of data.letters)if(!seen.has(r.id)){add.push(r);seen.add(r.id)}
+ if(!add.length){state16.textContent='沒有新的信件可匯入。';return}
+ if(!confirm('將 '+add.length+' 封新信合併到本機信匣。最新一封的署名可能顯示在沙灘上。'))return
+ write16([...add,...rows].sort((a,b)=>Date.parse(b.created)-Date.parse(a.created)));open16()
+ }catch{alert('無法匯入，請確認備份格式及本機空間。')}
+}
+addEventListener('storage',ev=>{if(ev.key===store16||ev.key===null){if(ev.newValue===null)mem={};init16();if(journal.open&&!cloud16)render16()}})
+init16()
+
+let job16=0
+function convert16(r){return {id:r.id,parent:r.parent,created:r.created_at,fromName:r.sender,toName:r.recipient,words:r.body,since:r.since||'',author:r.author}}
+async function sync16(){
+ if(!user16)return
+ const job=++job16,db=db16
+ try{
+ const access=await db.rpc('heart_access')
+ if(access.error||access.data!==true)throw Error()
+ let all=[]
+ for(;;){
+ let {data,error}=await db.from('heart_letters').select('*').order('created_at',{ascending:false}).order('id',{ascending:false}).range(all.length,all.length+199)
+ if(job!==job16)return
+ if(error)throw error
+ if(!data.length)break
+ all.push(...data.map(convert16))
+ if(data.length<200)break
+ }
+ if(job!==job16)return
+ online16=Array.from(new Map(all.map(r=>[r.id,r])).values());error16=''
+ }catch{if(job!==job16)return;error16='同步失敗，目前內容可能不是最新。請確認網路及帳號權限。'}
+ if(cloud16&&journal.open)render16()
+}
+async function send16(row){
+ if(!user16||!db16)throw Error()
+ ++job16
+ const item={id:row.id,parent:row.parent,sender:row.fromName,recipient:row.toName,since:row.since||null,body:row.words}
+ let {data,error}=await db16.from('heart_letters').insert(item).select().single()
+ if(error?.code==='23505'){
+ let old=await db16.from('heart_letters').select().eq('id',row.id).single()
+ if(old.data&&old.data.author===user16.id&&Object.keys(item).every(k=>old.data[k]===item[k])){data=old.data;error=null}
+ else pending16=id16()
+ }
+ if(error||!data)throw Error()
+ Object.assign(row,convert16(data));online16=[row,...online16.filter(r=>r.id!==row.id)];error16=''
+}
+$('#login16').onsubmit=async e=>{
+ e.preventDefault();if(!cfg16.url||user16)return
+ let form=e.currentTarget,btn=form.querySelector('button')
+ btn.disabled=true;state16.textContent='正在確認登入權限…'
+ let db
+ try{
+ const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2.49.4?bundle')
+ db=createClient(cfg16.url,cfg16.publishable,{auth:{persistSession:false,detectSessionInUrl:false,autoRefreshToken:true}})
+ const {data,error}=await db.auth.signInWithPassword({email:form.elements[0].value.trim(),password:form.elements[1].value})
+ if(error||!data.user)throw Error()
+ const access=await db.rpc('heart_access')
+ if(access.error||access.data!==true)throw Error()
+ db16=db;user16=data.user;form.reset();error16='';await sync16()
+ }catch{
+ if(db)db.auth.signOut({scope:'local'}).catch(()=>{})
+ if(cloud16)state16.textContent='無法登入，請確認網路、帳號或共同信匣權限。'
+ }finally{form.elements[1].value='';btn.disabled=false}
+}
+$('#logout16').onclick=()=>{
+ const db=db16;++job16;user16=db16=null;online16=[];selected16=null
+ for(let s of ['#letterBody','#recipient','#signature','#context16','#draft16'])$(s).textContent=''
+ $('#memory').reset();open16(true)
+ if(db)db.auth.signOut({scope:'local'}).catch(()=>{})
+}
+$('#sync16').onclick=sync16
+setInterval(()=>{if(user16&&cloud16&&journal.open&&!document.hidden&&!busy16)sync16()},30000)
+
+$('#open').onclick=()=>popup(panel);days()
 for(let pair of [['#song','#music'],['#sea','#surf']]){
  let input=$(pair[0]),player=$(pair[1]),url
  player.volume=pair[0]==='#song'?.53:.32
