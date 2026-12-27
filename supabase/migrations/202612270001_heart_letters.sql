@@ -1,15 +1,16 @@
+-- Fresh projects only. Add the two approved lowercase addresses privately in the dashboard.
 begin;
 create schema if not exists heart_private;
 revoke all on schema heart_private from public,anon,authenticated;
 create table heart_private.partners (
  slot smallint primary key check (slot in (1,2)),
- member uuid unique not null references auth.users(id)
+ email text unique not null check (email=lower(email))
 );
 alter table heart_private.partners enable row level security;
 revoke all on heart_private.partners from public,anon,authenticated;
 create function heart_private.is_partner() returns boolean
 language sql stable security definer set search_path = '' as $$
- select exists(select 1 from heart_private.partners where member=(select auth.uid()));
+ select exists(select 1 from heart_private.partners p join auth.users u on lower(u.email)=p.email where u.id=(select auth.uid()) and u.email_confirmed_at is not null and u.deleted_at is null);
 $$;
 revoke all on function heart_private.is_partner() from public,anon;
 grant usage on schema heart_private to authenticated;
