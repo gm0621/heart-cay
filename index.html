@@ -18,7 +18,25 @@ aside button,nav{background:#20264182}header{text-shadow:0 1px 6px #382438ab}out
 <aside><button id="focus" title="情侶特寫"><span>靠近我們</span></button><button id="pause" title="暫停動畫"></button><button id="audioSwitch" aria-label="開啟配樂與音效" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="on" d="M15 8q4 4 0 8M18 5q7 7 0 14"/><path class="off" d="m16 10 5 5m-5 0 5-5"/></svg></button><button id="open" title="情書、紀念日、音樂與更多功能">手記</button></aside>
 <nav><button title="放大"></button><button title="縮小"></button><button title="重置視角"></button></nav>
 <div id="tip">拖曳旋轉　·　滾輪縮放</div><footer><output></output><section><button>晨曦</button><button>午後</button><button>夕陽</button><button>星夜</button></section></footer>
-<div id="say" role="status"></div><div id="hint" hidden>點男生對望 · 點女生依偎 · 點愛心擁抱</div><style>
+<div id="say" role="status"></div><style>
+#hint{pointer-events:auto;display:flex;padding:4px 14px 4px 6px;gap:8px;align-items:center;bottom:max(124px,17%);font-size:13px;background:#322034d9;border:1px solid #ffefe365;box-shadow:0 4px 16px #44243323}
+#hint[hidden],body.cinema #hint{display:none}
+#hint svg{width:34px;height:34px;stroke:none}#percent{color:#ffd6be;font:15px Georgia}#moment{margin:0 0 12px;width:100%;border-color:#ffbca586}
+#closeMom{position:absolute;right:16px;top:15px;font-size:22px}#moments{background:linear-gradient(155deg,#452939,#20243c);padding:20px}
+#moments .grid button{font-size:14px;flex-direction:column;gap:0;padding:6px;min-height:54px}
+#moments em{font:11px system-ui;color:#ffcebc;letter-spacing:.5px}#rewards{display:flex;gap:4px;flex-wrap:wrap}
+#rewards button{border-radius:12px;font:12px system-ui;flex:1;padding:6px 4px;height:auto;flex-direction:column;gap:3px;white-space:nowrap}
+#rewards button:disabled{opacity:.5;cursor:default}
+#rewards button:enabled{background:#ffd6b1;color:#64343c}
+#say{z-index:2;max-width:94vw;text-align:center}
+canvas{-webkit-touch-callout:none;-webkit-user-select:none}
+@media(max-height:735px){#hint{bottom:105px;height:38px}body.near output{display:none}body.near footer{bottom:18px}}
+@media(max-height:550px){#hint{left:12px;bottom:12px;transform:none;padding:0 5px}#hint span:last-child{display:none}body.near #say{top:2%;font-size:12px}body.near header{display:none}}
+@media(max-width:600px){#say{font-size:13px;letter-spacing:0;padding:8px 12px}body.near #say{top:21%}}
+</style>
+<button id="hint" hidden aria-label="心動手冊"><svg viewBox="0 0 40 40"><defs><clipPath id="glass"><path d="M20 36C13 30 1 22 2 12C3 2 15 1 20 9C25 1 37 2 38 12C39 22 27 30 20 36Z"/></clipPath></defs><g clip-path="url(#glass)"><rect width="40" height="40" fill="#ffc5b84d"/><rect id="liquid" width="40" height="40" y="36" fill="#fa5975"/><ellipse cx="11" cy="10" rx="5" ry="2.5" transform="rotate(-32 11 10)" fill="#fffa"/></g><path stroke="#ffe6ce" d="M20 36C13 30 1 22 2 12C3 2 15 1 20 9C25 1 37 2 38 12C39 22 27 30 20 36Z"/></svg><span id="percent">0%</span><span>心動互動　›</span></button>
+<dialog id="moments" aria-label="心動手冊"><button id="closeMom" aria-label="關閉心動手冊">×</button><h2>心動時刻</h2><p id="progress10"></p>
+<div class="grid" id="actions10"></div><p>每次互動增加 10%，點亮的驚喜可以重播。</p><div id="rewards"></div><p>靜靜待一會兒，看看她靠在肩上睡著的樣子。進度只保存在此瀏覽器。</p></dialog><style>
 #open{padding:0 15px;font-size:14px}aside{gap:7px}#days{display:block;margin-top:10px;font:14px system-ui;letter-spacing:2px}
 dialog{width:min(410px,93vw);max-height:88dvh;overflow:auto;border:1px solid #fff8;border-radius:26px;background:#20213cf7;color:#fff8e7;padding:22px;box-shadow:0 18px 70px #20132988;scrollbar-width:thin}
 dialog::backdrop{background:#12152a60;backdrop-filter:blur(5px)}
@@ -36,7 +54,7 @@ body.cinema :is(aside,header,nav,footer,#hint,#tip,#say){display:none}body.cinem
 </style>
 <dialog id="panel" aria-label="島嶼手記"><button id="close" aria-label="關閉">×</button><h2>島嶼手記</h2>
 <button id="paper"><b>♡　漂流瓶裡的信　↗</b><span id="excerpt"></span></button>
-<div class="grid">
+<button id="moment">心動時刻</button><div class="grid">
 <button id="edit">寫信與紀念日</button><button id="snap">儲存風景照</button>
 <button id="tree" aria-pressed="false">聖誕燈樹</button><button id="wish">許願與煙火</button>
 <button id="tour">環島電影</button><button id="clock" aria-pressed="false">跟隨當地時間</button>
@@ -68,40 +86,118 @@ let palettes=[
 ['#090f30','#292859','#99609a','#634d8a','#283f76','#132754','#040f24','#a591ab','#554764','#fffbea']]
 function choose(i){if(i===3)meteor=t;mode=i;B.slice(5).forEach((b,j)=>b.setAttribute('aria-pressed',i==j));$('output').textContent=['06:15　·　晨光微醺','14:20　·　晴空蔚藍','18:10　·　落日餘暉','21:30　·　繁星入海'][i]}
 let act=-100,kind=0,idle=0,tap=null,counter=0,speech='',look=0,lean=0,hug=0
-const phrases=[['我想看的風景，就在旁邊。','今天的夕陽，輸給妳了。','再看一眼，就一眼。'],['借我靠一下，好嗎？','這裡剛好，是你的肩膀。','回家的路，走慢一點吧。'],['抱一下，再一起看海。','這一刻，想多留一會兒。','明天也一起來吧。']]
 function near(){soundFX('near');B[0].ariaLabel=B[0].title="回到全島";Z=Math.min(7.35,Math.max(4,H/W*3.35));F=1;E=.3;idle=t;document.body.classList.add('near');$('#focus span').textContent='回到全島';$('#hint').hidden=false}
+let points=0,petals=-100,pairTime=-100,cloudTime=-100,finalTime=-100,eventAt=-100,reward=0,queued=0,pose=0,pressTimer,tapTimer,taps=0,lastWord=-1
+const heartsKey='heartCay.moments.10'
+try{points=Math.max(0,Math.min(100,Math.floor(Number(localStorage.getItem(heartsKey))||0)))}catch{}
+const acts10=[['對望','點男生'],['依偎','點女生衣服'],['擁抱','點愛心'],['牽緊手','點兩人的手'],['親臉頰','點女生臉頰'],['親吻','長按愛心'],['送玫瑰','連點愛心三下'],['送禮物','長按男生'],['撥髮','點女生頭髮'],['摸摸頭','點我或等待片刻'],['吻額頭','點我，靠近一點']]
+const rewards10=['相視','花雨','海豚','心雲','告白']
+const talk10=[
+ ['你在看什麼呀？','看我最喜歡的風景。'],['我可以靠一下嗎？','當然，肩膀今天不打烊。'],['再抱五秒好嗎？','好啊，從明天開始算。'],['我走得有點慢。','沒關係，我也想多牽一會兒。'],['你偷親我！','那……再光明正大一次？'],['想許什麼願？','希望時間停在這一秒。'],['今天是什麼節日？','是我想送妳花的日子。'],['禮物裡面是什麼？','下一次約會的邀請。'],['風把頭髮吹亂了。','這樣也很好看。'],['我瞇一下就好……','睡吧，到了日落我叫妳。'],['今天辛苦了。','有你在，就好多了。']]
+const extra10=['我想把今天收藏起來。','嗯，這裡剛好是我的位置。','下一個擁抱，也留給我。','你的手，冬天也好暖。','這邊臉頰也要。','全世界都安靜下來了。','以後每一朵花，都想和妳分享。','拆慢一點，我有點緊張。','別笑啦，我會害羞。','海風輕輕的，晚安。','今天就先把煩惱交給我吧。']
+let words10=[]
+function update10(){
+ $('#liquid').setAttribute('y',36-points*.33);$('#percent').textContent=points+'%'
+ $('#progress10').textContent='心動值 '+points+'%　·　點選動作，或直接碰觸畫面'
+ $('#moment').textContent='♡　心動時刻　'+points+'%'
+ $('#rewards').innerHTML=rewards10.map((name,k)=>'<button data-stage="'+(k+1)+'" '+(points<(k+1)*20?'disabled':'')+'>'+((k+1)*20)+'%<br>'+name+'</button>').join('')
+}
+$('#actions10').innerHTML=acts10.map(([name,hint],i)=>'<button data-action="'+i+'">'+name+'<em>'+hint+'</em></button>').join('')
+update10()
+$('#hint').onclick=$('#moment').onclick=()=>popup($('#moments'))
+$('#closeMom').onclick=()=>popup()
+$('#actions10').onclick=ev=>{let btn=ev.target.closest('button');if(btn){popup();reset();near();interact(+btn.dataset.action)}}
+$('#rewards').onclick=ev=>{let btn=ev.target.closest('button');if(btn&&!btn.disabled){popup();awake();show10(+btn.dataset.stage)}}
+function add10(){
+ if(points>=100)return
+ points=Math.min(100,points+10);update10()
+ try{localStorage.setItem(heartsKey,String(points))}catch{}
+ if(points%20===0)queued=points/20
+}
+function show10(n){
+ queued=0;reward=n;eventAt=t;finalTime=-100;finaleWide=false
+ if(n===1){if(!F){reset();near()}kind=0;act=idle=t;words10=['一眼就認出你。','因為你也在看我。']}
+ if(n===2){if(!F){reset();near()}petals=t}
+ if(n===3){reset();pairTime=t}
+ if(n===4){reset();cloudTime=t}
+ if(n===5){reset();near();finalTime=t;petals=t;kind=10;act=idle=t;words10=[]}
+ if(n!==5)info(['','20% · 眼裡都是你','40% · 一場花雨','60% · 看左邊的海豚','80% · 天上的心形雲'][n])
+}
 function interact(i){
- soundFX(['look','lean','hug'][i])
+ soundFX(i===2?'hug':i===1?'lean':i===7?'letter':i===6?'tree':'look')
  if(stop)B[1].click()
  if(!F){reset();near()}
- kind=i;act=idle=t;speech=phrases[i][counter%3];counter++
+ finalTime=-100
+ if(queued===5){show10(5);return}
+ if(queued){let milestone=queued;queued=0;if(milestone===2)petals=t;info('已解鎖 · '+rewards10[milestone-1]+'，可在心動手冊重播')}
+ kind=i;act=idle=t;counter++
+ if(enabled&&[4,5,10].includes(i))bell(1318,.72,.095,fxBus,.08)
+ let pick=Math.random()<.62?0:1
+ if(lastWord===i*2+pick)pick=1-pick
+ lastWord=i*2+pick
+ words10=pick?[extra10[i]]:talk10[i]
+ if(i===6||i===10)petals=t
+ add10()
 }
+function smooth10(n){n=Math.min(1,Math.max(0,n));return n*n*(3-2*n)}
+let finaleWide=false
 function feelings(){
- if(t-idle>14&&t-act>6){idle=t;kind=0;act=t;if(F)speech=phrases[0][Math.floor(Math.random()*3)];else speech=''}
- let dt=t-act,amount=Math.min(1,dt*1.65,Math.max(0,(5-dt)*1.5))
- amount=amount*amount*(3-2*amount)
- look=amount;lean=kind?amount:0;hug=kind===2?amount:0
- const box=$('#say'),visible=dt<4.6&&F&&speech
+ if(t-idle>16&&t-act>8&&F&&!document.querySelector('dialog[open]')){idle=act=t;kind=9;words10=talk10[9]}
+ if(queued&&t-act>4.85&&!document.querySelector('dialog[open]'))show10(queued)
+ let dt=t-act,duration=kind===9?8:5.75
+ pose=smooth10(dt/.93)*smooth10((duration-dt)/1.1)
+ look=pose;lean=[1,2,9,10].includes(kind)?pose:0;hug=kind===2?pose:0
+ speech=words10[dt>2.42&&words10.length>1?1:0]||''
+ let visible=dt<duration-.6&&F&&speech
+ let elapsed=t-finalTime
+ if(elapsed>=0&&elapsed<12){
+  if(elapsed>=5&&!finaleWide){finaleWide=true;reset();clockSet(false);choose(3);party=meteor=t;soundFX('stars');petals=t}
+  let lines=['我曾經以為，最美的風景是夕陽。','直到我看見夕陽下的你。','往後的每一次日落，','我都想和你一起看。']
+  speech=lines[elapsed<2.55?0:elapsed<5?1:elapsed<8?2:3];visible=true
+ }else finaleWide=false
+ const box=$('#say')
  if(box.textContent!==speech)box.textContent=speech
  box.classList.toggle('show',!!visible)
 }
-choose(2);function reset(){B[0].ariaLabel=B[0].title="情侶特寫";document.body.classList.remove("near");$("#hint").hidden=true;$("#focus span").textContent="靠近我們";act=-100;idle=t;A=Math.round(a/6.283)*6.283;Z=1;E=.54;F=0}
+function xy10(r){let [u,v]=pt(0,191);return [(r.x-W/2)/S-u,(r.y-H*(.525+.075*f))/S-v]}
+function clearTaps(){clearTimeout(tapTimer);taps=0}
+function heartTap(){
+ clearTimeout(tapTimer)
+ if(++taps>=3){clearTaps();interact(6);return}
+ tapTimer=setTimeout(()=>{clearTaps();if(F)interact(2)},355)
+}
+function armPress(r){
+ clearTimeout(pressTimer)
+ if(!tap||!F)return
+ let [x,y]=xy10(r)
+ if(abs(x)>32||y>6||y< -81)return
+ let action=y< -54&&abs(x)<17?5:x< -5&&y> -54?7:-1
+ if(action>=0)pressTimer=setTimeout(()=>{if(tap&&pts.size===1){tap=null;clearTaps();interact(action)}},610)
+}
+choose(2);function reset(){clearTaps();clearTimeout(pressTimer);B[0].ariaLabel=B[0].title="情侶特寫";document.body.classList.remove("near");$("#hint").hidden=true;$("#focus span").textContent="靠近我們";act=-100;idle=t;A=Math.round(a/6.283)*6.283;Z=1;E=.54;F=0}
 function zoom(v){Z=Math.min(8,Math.max(.65,Z*v))}
 B.forEach((b,i)=>b.onclick=()=>i>4?(soundFX("time"),clockOn&&clockSet(false),choose(i-5)):[()=>{if(F)return reset();reset();near()},()=>{stop=!stop;b.title=stop?'播放動畫':'暫停動畫';icon(1,stop?'M7 4L20 12L7 20Z':paths[1])},()=>zoom(1.25),()=>zoom(.8),reset][i]())
 let pts=new Map(),dist=()=>{let [[x,y],[u,v]]=[...pts.values()];return Math.hypot(x-u,y-v)||1}
-c.onpointerdown=r=>{if(orbit){exitTour();return}c.setPointerCapture(r.pointerId);pts.set(r.pointerId,[r.x,r.y]);tap=pts.size===1?[r.x,r.y]:null;idle=t}
-c.onpointerup=r=>{
+c.onpointerdown=r=>{if(orbit){exitTour();return}c.setPointerCapture(r.pointerId);pts.set(r.pointerId,[r.x,r.y]);tap=pts.size===1?[r.x,r.y]:null;idle=t;armPress(r)}
+c.oncontextmenu=r=>r.preventDefault()
+c.onpointerup=r=>{clearTimeout(pressTimer);
  if(!tap||Math.hypot(r.x-tap[0],r.y-tap[1])>7)return
  tap=null
  if(!orbit&&z<=1.55&&f<=.1&&Math.hypot(r.x-bottleXY[0],r.y-bottleXY[1]+12)<29){readLetter();return}
  let [u,v]=pt(0,191),x=(r.x-W/2)/S-u,y=(r.y-H*(.525+.075*f))/S-v
  if(abs(x)<Math.max(34,22/S)&&y>-80-6/S&&y<19+6/S){
  if(!F&&S<1.9){reset();near();return}
- interact(y< -55||abs(x)<4?2:x<0?0:1)
+ if(y< -54&&abs(x)<17){heartTap();return}
+ clearTaps()
+ if(abs(x)<7&&abs(y+5)<7)interact(3)
+ else if(x<0)interact(0)
+ else if(y< -40)interact(8)
+ else if(y< -23&&y> -34&&x>4&&x<24)interact(4)
+ else interact(1)
  }else if(mode===3&&r.y<H*.29){awake();meteor=t;party=t;soundFX('stars')}
 }
-c.onpointermove=r=>{let p=pts.get(r.pointerId);if(!p)return;if(tap&&Math.hypot(r.x-tap[0],r.y-tap[1])>7)tap=null;idle=t;let d=pts.size>1&&dist();pts.set(r.pointerId,[r.x,r.y]);if(d)zoom(dist()/d);else{A+=(r.x-p[0])*.008;E=Math.min(.86,Math.max(.19,E+(r.y-p[1])*.003))}}
-c.onlostpointercapture=c.onpointercancel=r=>pts.delete(r.pointerId);c.onwheel=r=>zoom(Math.exp(-r.deltaY*.001))
+c.onpointermove=r=>{let p=pts.get(r.pointerId);if(!p)return;if(tap&&Math.hypot(r.x-tap[0],r.y-tap[1])>7){tap=null;clearTimeout(pressTimer)}else if(tap)return;idle=t;let d=pts.size>1&&dist();pts.set(r.pointerId,[r.x,r.y]);if(d)zoom(dist()/d);else{A+=(r.x-p[0])*.008;E=Math.min(.86,Math.max(.19,E+(r.y-p[1])*.003))}}
+c.onlostpointercapture=c.onpointercancel=r=>{clearTimeout(pressTimer);pts.delete(r.pointerId);tap=null};c.onwheel=r=>zoom(Math.exp(-r.deltaY*.001))
 function rand(){seed=seed*16807%2147483647;return seed/2147483647}
 function grad(y,h,...cs){let q=g.createLinearGradient(0,y,0,h);cs.forEach((v,i)=>q.addColorStop(i/(cs.length-1),v));return q}
 function oval(x,y,w,h,col,r=0){g.fillStyle=col;g.beginPath();g.ellipse(x,y,w,h,r,0,pi*2);g.fill()}
@@ -134,7 +230,7 @@ function voyage(h){
  line(0,-44,0,-5,'#462741',1.4);art('M-2 -41Q-10 -20 -21 -8L-2 -8Z','#fff7dd');art('M2 -36Q18 -22 20 -8L2 -8Z','#ffb783')
  poly('#cb4a53',1,-44,14,-41,1,-38);g.restore()
  for(let j=0;j<2;j++){
- let p=((t+1)%11-j*.65)/2.4
+ let p=((t-pairTime<5?t-pairTime-.65:(t+1)%11)-j*.65)/2.4
  if(p<0||p>1.25)continue
  g.save();g.translate(W*.14,H*(W<H?.71:.635));g.scale(k*(1-j*.22),k*(1-j*.22))
  for(let end of [0,1]){
@@ -203,7 +299,7 @@ for(let j=0;j<3;j++){g.fillStyle=['#65377726','#52346636','#30295245'][j];g.begi
 g.fillStyle=grad(h,H,P[3],P[4],P[5],P[6]);g.fillRect(0,h,W,H-h)
 glow(x,h,R*3,H*.64,P[9]+'77')
 for(let i=0;i<(W<600?2100:3700);i++){let v=rand()**2,u=rand(),l=(.2+v)*rand()*38,Y=h+v*(H-h),X=i<(W<600?480:1100)?x+(u-.5)*(R*2+v*W*.47):u*W;X+=sin(i+t*1.2)*l*.45;oval(X,Y+sin(i+t)*v*3,l,.35+v*1.45,i<(W<600?480:1100)?P[9]+(sin(i+t*2)>.3?'bb':'33'):i%2?'#ffffff25':'#221a4b18')}
-voyage(h);for(let i=0;i<6;i++){let u=W*(.39+i*.026)+18*sin(t*.19+i*.4),v=h*(.54+sin(i*4)*.09)+sin(t+i)*4;for(let j of [-1,1])line(u,v,u+6*j,v-3+sin(t*3+i)*2,'#402941bb',1.4)}
+cloud10(h);voyage(h);for(let i=0;i<6;i++){let u=W*(.39+i*.026)+18*sin(t*.19+i*.4),v=h*(.54+sin(i*4)*.09)+sin(t+i)*4;for(let j of [-1,1])line(u,v,u+6*j,v-3+sin(t*3+i)*2,'#402941bb',1.4)}
 }
 function pt(x,d,h=0){return [(x*cos(a)-d*sin(a)),(x*sin(a)+d*cos(a)-f*177)*e-h*Math.sqrt(1-e*e)]}
 function heart(u,k=1){return [320*sin(u)**3*k,(-13*cos(u)+5*cos(2*u)+2*cos(3*u)+cos(4*u)-2)*20*k]}
@@ -236,7 +332,87 @@ function art(path,fill,edge,w=.45){
  if(fill){g.fillStyle=fill;g.fill(shape)}
  if(edge){g.strokeStyle=edge;g.lineWidth=w;g.stroke(shape)}
 }
+function gifts10(){
+ const p=pose,dt=t-act
+ if(p<.001)return
+ g.save();g.globalAlpha=p;g.lineCap='round'
+ if(kind===3){
+  for(let j=0;j<4;j++)line(-2+j*1.1,-6.6,-1.5+j*1.1,-4.9,j%2?'#ffcda4':'#eea178',1)
+  glow(0,-5,12,11,'#ffc07196')
+  for(let j=0;j<3;j++){g.save();g.translate((j-1)*5,-9-(dt*6+j*4)%13);art('M0 2C-6 -3 -1 -4 0 -2C2 -5 5 -2 0 2','#fa526d','#fff5d9',.4);g.restore()}
+ }
+ if(kind===6||kind===7){
+  g.translate(-29+28*p,-3-5*p);g.rotate(-.52*(1-p));g.scale(.4+.6*p,.4+.6*p)
+  if(kind===6){
+   art('M-11 -8L-3 8H3L11 -8Z','#ffdfa7','#ac5248')
+   for(let i=-2;i<3;i++){
+    let x=i*4,y=-10+abs(i)*1.25
+    oval(x*1.23,y+1,2.5,5,'#3d8158',i*.4)
+    oval(x,y,3.8,3.5,i%2?'#ed4870':'#bb2446')
+    g.save();g.translate(x,y);art('M-3 0Q0 4 2 0Q3 -3 0 -2Q-2 -1 0 0',null,'#ffaaac',.75);g.restore()
+   }
+   art('M0 2L-5 -1L-5 4L0 2L5 4L5 -1Z','#d63048')
+  }else{
+   poly('#bf3554',-8,-7,8,-7,8,5,-8,5)
+   line(0,-6,0,5,'#ffd57d',3)
+   g.save();g.translate(0,-8-4*smooth10(dt-1.4));g.rotate(-.08)
+   line(-8,0,8,0,'#ed5270',3.3);art('M0 0Q-11 -7 -5 -7Q-2 -7 0 0Q3 -10 6 -6Q8 -3 0 0',null,'#ffdb74',1.6);g.restore()
+   glow(0,-9,14,10,'#ffdf81cc')
+  }
+  oval(-5,3,3.5,2.3,'#f6aa83',.3);oval(5,3,3.5,2.3,'#ffcca5',-.3)
+ }
+ if(kind===8){
+  let y=-17-16*p+sin(dt*3)*1.6
+  line(20,-14,29,-16,'#493848',5.8);line(29,-16,25,y,'#554152',5)
+  oval(24,y,2.4,4.1,'#ffcea0',.2)
+  line(22,y,22,y-4,'#fcb998',1.2)
+ }
+ if(kind===9){
+  let y=-36+1.35*sin(4*t),x=8+3*sin(t*2)
+  art('M-5 -18 Q-1 -35 '+x+' '+y,null,'#2c344c',4.5)
+  oval(x,y,4,2.1,'#ffca98',.26);line(x,y,x+4,y+1.4,'#ffc195',1.6)
+  g.font='italic bold 5px Georgia';g.fillStyle='#fff5d9';g.fillText('z',23,-39+sin(t));g.fillText('Z',27,-44+sin(t))
+ }
+ g.restore()
+}
+function profile10(her){
+ g.save();if(her)g.scale(-1,1)
+ const hair=her?'#583139':'#26202b'
+ if(her)art('M-10 -8Q-19 10 -12 17L-4 13L3 3Z',hair)
+ art('M-11 -3 Q-9 -14 3 -11 Q10 -11 10 -2 L12 1 L10.5 2 Q11 9 6 11 Q-7 13 -11 -3',grad(-9,11,'#f8ba90','#ffdab6','#ffac86'),'#bc7056')
+ art('M-9 6 Q-19 -13 -4 -15 Q10 -17 11 -7 Q6 -8 2 -10 Q-1 -4 -5 -3 L-7 6Z',hair)
+ if(her){art('M-11 -6Q-13 10 -16 16 Q-6 15 -6 1Z',hair);oval(-6,5,1.7,2.5,'#ffd488')}
+ oval(-6,2,2.3,3,'#ffb989');oval(3,4,3.2,1.7,'#ff887b')
+ art('M3 0Q6 2 8 0M3 -3Q6 -5 8 -3',null,'#502836',.75)
+ if(!her)art('M-6 -1L1 -1 M1 -2H10V2Q6 4 2 2Z',null,'#292535',.8)
+ art('M9 4L11.7 4.6L9 5.2',null,'#b5484e',.7)
+ g.restore()
+}
+function shower10(){
+ let age=t-petals
+ if(age<0||age>8)return
+ g.save()
+ for(let i=0;i<50;i++){
+ let p=(age-i%11*.21)/(4+i%5*.45)
+ if(p<0||p>1)continue
+ let x=W*((i*.618)%1)+sin(i+p*6)*W*.084,y=H*p
+ g.globalAlpha=sin(p*pi)*.83
+ oval(x,y,3+i%5,1.2+abs(sin(p*10+i))*2.3,i%3?'#ff91ae':'#fff2e0',p*8+i)
+ }
+ g.restore()
+}
+function cloud10(h){
+ let dt=t-cloudTime
+ if(dt<0||dt>10)return
+ g.save();g.translate(W*.49,h*.5)
+ let k=Math.min(W/430,H/660);g.scale(k,k);g.globalAlpha=Math.min(1,dt,10-dt)
+ glow(0,0,100,77,'#ffe0ddaa')
+ for(let i=0;i<54;i++){let [x,y]=heart(i*pi/27,.15);oval(x,y,10+sin(i)*4,10+cos(i)*4,'#fff1e6ce')}
+ for(let i=0;i<4;i++){let [x,y]=heart(i*1.5,.11);oval(x,y,26,21,'#fff4eac4')}
+ g.restore()
+}
 function couple(){
+const kiss=kind===5?pose:0,cheek=kind===4?pose:0,brow=kind===10?pose:0
 const ink='#36202a',skin='#ffbd94',dark='#242536'
 g.save();g.lineJoin='round'
 oval(0,1,36,7,'#3d23396b')
@@ -250,7 +426,7 @@ for(const side of [-1,1]){
   oval(j*6,y+1,4,2.6,'#f4e2cc');oval(j*6,y,4,2.2,her?'#c08168':dark)
  }
  if(her)art('M-11 -36 Q-16 -19 -10 -13 Q0 -4 15 -11 Q12 -19 13 -34Z','#432536')
- g.save();g.translate(side*7,-18);g.rotate(side*hug*.58);g.globalAlpha=1-hug
+ g.save();g.translate(side*7,-18);g.rotate(side*hug*.58);g.globalAlpha=1-hug-(her&&kind===8?pose:0)
  line(0,0,side*10,16,her?'#403444':'#222b47',7)
  line(side*9,15,side*10,17,her?'#655564':'#e7decc',5.6)
  oval(side*11,18,3.4,2.45,skin,side*.4)
@@ -288,9 +464,10 @@ for(const side of [-1,1]){
 }
 g.save();g.globalAlpha=1-hug;oval(-1.1,-4,3.1,2.35,'#e99974',.25);oval(1.4,-4.4,2.9,2.2,'#ffcca4',-.35)
 line(-1,-5,1,-4,'#eb9a77',.7)
-g.restore();for(const her of [false,true]){
+g.restore();for(const her of (cheek+brow>.5?[true,false]:[false,true])){
  g.save()
- g.translate(her?12.8-3.7*lean: -12.8-.6*lean,(her?-33+7*lean:-37-1.5*lean)+.35*sin(t*1.7+Number(her)))
+ g.translate(her?12.8-3.7*lean-1.2*kiss: -12.8-.6*lean+1.2*kiss+6*cheek+5*brow,(her?-33+7*lean-2*kiss:-37-1.5*lean+2*kiss+3.7*cheek-3*brow)+.35*sin(t*1.7+Number(her)))
+ if(kiss>.53||(!her&&cheek+brow>.55)){g.rotate(brow*.26);profile10(her);g.restore();continue}
  g.rotate((her?.12-.19*look-.32*lean:-.09+.20*look)+.014*sin(t*1.5))
  const hair=her?grad(-15,20,'#78483a','#412736','#874833'):grad(-16,0,'#40333a','#191929')
  if(her){g.save();g.transform(1,0,.055*sin(t*2),1,0,0);art('M-12 1 Q-15 -14 0 -15 C16 -16 14 -1 15 7 Q16 15 20 15 Q14 19 10 15 Q13 21 16 21 Q7 23 6 9 L-9 11 Q-11 14 -14 13Z',hair,ink);g.restore()}
@@ -299,9 +476,9 @@ g.restore();for(const her of [false,true]){
  g.save();g.translate((her?-1:1)*look*1.28,0)
  for(let j of [-1,1]){
   g.save();g.scale(j,1)
-  oval(7,4,2.95,1.44,'#f87b6788')
+  oval(7,4,2.95,1.44,'#f87b6788');if(her&&[8,4,5,10].includes(kind))glow(7,4,5,3,'#ff556c'+Math.round(pose*203).toString(16).padStart(2,'0'))
   art('M2 -3 Q5 -5 8 -3.2',null,her?'#764336':'#39252a',her?.65:1)
-  if((her?lean:hug)>.7||(t+(her?.38:0))%4.7<.14)art('M2 1 Q5 -1 7 1',null,ink,.8)
+  if((her?lean+cheek:hug)>.7||(t+(her?.38:0))%4.7<.14)art('M2 1 Q5 -1 7 1',null,ink,.8)
   else{
    g.save();g.translate((her?-1:1)*j*look*.93,0);oval(4.8,.8,her?1.64:1.42,her?2.16:1.65,'#38202a')
    oval(4.8,1.65,1,.62,'#90503a');oval(4.27,.05,.51,.51,'white');g.restore()
@@ -341,7 +518,7 @@ if(hug>.01){
  }
  g.restore()
 }
-if(look)for(let j=0;j<5;j++){
+gifts10();if(look)for(let j=0;j<5;j++){
  let p=((t-act)*.52+j/5)%1
  g.save();g.globalAlpha=look*sin(pi*p);g.translate((j%2?-1:1)*(24+10*p),-33-35*p);g.scale(.6+p,.6+p);art('M0 2C-7 -2 -2 -5 0 -3C3 -5 6 -2 0 2','#ff617c','#ffefd1',.35);g.restore()
 }
@@ -380,13 +557,13 @@ for(let i=0;i<=24;i++){let u=i/24,x=(u-.5)*218;add(x,44,0,()=>{let y=-109+34*sin
 for(let i=0;i<65;i++){let x=rand()*400-200,d=rand()*225-110;if(abs(x)<45&&d>25)continue;add(x,d,0,()=>{let y=-25-20*sin(t+i);glow(0,y,6,6,'#ffe653a1');oval(0,y,1,1,'#ffffbc')})}
 items.sort((a,b)=>a[0]-b[0]).forEach(i=>i[1]());g.restore()
 if(darkness>.001){g.save();g.globalAlpha=darkness;g.fillStyle='#16155455';g.fillRect(0,0,W,H);for(let [x,d,y] of [[-175,-70,115],...Array.from({length:12},(_,i)=>[(i-5.5)*218/12,44,102-34*sin(pi*(i+.5)/12)])]){let [u,v]=pt(x,d);glow(W/2+u*S,H*(.525+.075*f)+(v-y)*S,26*S,26*S,'#ffdd78cc')}g.restore()}
-sparkle();floatingBottle()
+sparkle();shower10();floatingBottle()
 }
 const key6='heartCay.v6',defaultLetter='如果能把今天裝進一個瓶子，我想留下海風吹過的聲音，還有你轉過頭對我笑的那一秒。\n\n下次來，我們還坐在這裡，好嗎？'
 let mem={},toastTimer,treeOn=false,orbit=false,bottleXY=[],party=-50,clockOn=false,previous=2,paint=palettes[2].slice(),alt=.78,darkness=0,clockKey='',orbitStart=0
 try{mem=JSON.parse(localStorage.getItem(key6)||'{}')||{}}catch{}
 const panel=$('#panel'),editor=$('#editor'),note=$('#note')
-function popup(id){for(let d of [panel,editor,note,$('#postcard')])if(d.open)d.close();if(id)id.showModal()}
+function popup(id){for(let d of [panel,editor,note,$('#moments'),$('#postcard')])if(d.open)d.close();if(id)id.showModal()}
 function info(s){clearTimeout(toastTimer);$('#toast').textContent=s;$('#toast').hidden=false;toastTimer=setTimeout(()=>$('#toast').hidden=true,2600)}
 function localDay(){let d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
 function days(){
@@ -586,7 +763,7 @@ function playStep8(){
  barChord=row
  tempo8+=([.316,.291,.333,.372][mode]-tempo8)*.08
  if(+scoreKnob.value&&$('#music').paused){
-  const hush=mode===3?.73:1,close=F||note.open||look>.4
+  const lull=kind===9&&pose>.1,hush=(mode===3?.73:1)*(lull?.57:t-finalTime<12?1.2:1),close=F||note.open||look>.4
   let slot=(second?[0,2,3,4,2,1]:[0,1,2,4,3,2])[slice]
   if(!slice||!(mode===3&&slice===5))strike8(row[slot],at,(slice===0?.199:slice===3?.107:.082)*hush,slice?2.23:3.32,-.32+slot*.09)
   if(slice===0){
@@ -594,7 +771,9 @@ function playStep8(){
    strike8(row[2],at,warmth,tempo8*8,.41,true)
    strike8(row[3],at+.04,warmth*.83,tempo8*8,-.35,true)
   }
+  if(kind===3&&pose>.3&&slice===0)strike8(row[4],at,.085,3,.24,true)
   let lead=row[5+slice]
+  if(lull&&lead)strike8(lead+12,at,.099,2.3,.2)
   if(second&&slice===5&&index%4===1)lead=row[4]+12
   if(lead){
    strike8(lead,at+.018,(slice===0?.25:.186)*hush,3.19,.16)
