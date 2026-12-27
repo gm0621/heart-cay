@@ -6,10 +6,16 @@
 aside button,nav{background:#20264182}header{text-shadow:0 1px 6px #382438ab}output{font-weight:600;text-shadow:0 1px 3px #18112d,0 1px 10px #18112d}
 @media(max-width:930px){#say{top:23%;font-size:13px}body.near header p{display:none}body.near nav{bottom:auto;top:13vh;flex-direction:row;right:4vw}#hint{bottom:18%}}
 @media(max-height:600px){#say{top:3%}#hint{display:none}body.near nav{top:auto;bottom:8px}}
+#audioSwitch[aria-pressed=true] .off,#audioSwitch[aria-pressed=false] .on{display:none}
+#soundPanel{width:100%;margin-top:14px}
+.level{display:grid;grid-template-columns:1fr 46px;align-items:center;gap:5px}
+.level span{text-align:right;font-variant-numeric:tabular-nums}
+.level input{height:28px}dialog summary{font-weight:600}
+@media(max-width:370px){aside button{min-width:38px;height:38px}aside{right:3vw;gap:4px}#open{padding:0 8px}header small{letter-spacing:1px;font-size:9px}}
 </style>
 <canvas id="view" aria-label="可以拖曳旋轉的心形小島"></canvas>
 <header><small>ÎLE D’AMOUR</small><h1>心嶼</h1><p>有你的地方，時間慢了一點。</p><span id="days"></span></header>
-<aside><button id="focus" title="情侶特寫"><span>靠近我們</span></button><button id="pause" title="暫停動畫"></button><button id="open" title="情書、紀念日、音樂與更多功能">手記</button></aside>
+<aside><button id="focus" title="情侶特寫"><span>靠近我們</span></button><button id="pause" title="暫停動畫"></button><button id="audioSwitch" aria-label="開啟島嶼音效" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="on" d="M15 8q4 4 0 8M18 5q7 7 0 14"/><path class="off" d="m16 10 5 5m-5 0 5-5"/></svg></button><button id="open" title="情書、紀念日、音樂與更多功能">手記</button></aside>
 <nav><button title="放大"></button><button title="縮小"></button><button title="重置視角"></button></nav>
 <div id="tip">拖曳旋轉　·　滾輪縮放</div><footer><output></output><section><button>晨曦</button><button>午後</button><button>夕陽</button><button>星夜</button></section></footer>
 <div id="say" role="status"></div><div id="hint" hidden>點男生對望 · 點女生依偎 · 點愛心擁抱</div><style>
@@ -35,7 +41,10 @@ body.cinema :is(aside,header,nav,footer,#hint,#tip,#say){display:none}body.cinem
 <button id="tree" aria-pressed="false">聖誕燈樹</button><button id="wish">許願與煙火</button>
 <button id="tour">環島電影</button><button id="clock" aria-pressed="false">跟隨當地時間</button>
 </div>
-<details><summary>音樂與海浪聲</summary><p>從裝置選擇音檔，可分別循環播放。關閉手記後會繼續播放，重新整理後需重新選檔。</p>
+<details><summary>島嶼音效與自選音樂</summary>
+<button id="soundPanel" aria-pressed="false">開啟島嶼音效</button>
+<label for="windVolume">微風與玻璃風鈴</label><div class="level"><input id="windVolume" type="range" min="0" max="100" value="46"><span></span></div>
+<label for="effectVolume">互動音效</label><div class="level"><input id="effectVolume" type="range" min="0" max="100" value="55"><span></span></div><p>從裝置選擇音檔，可分別循環播放。關閉手記後會繼續播放，重新整理後需重新選檔。</p>
 <label>背景音樂<input type="file" accept="audio/*" id="song"></label><audio controls loop id="music"></audio>
 <label>海浪或其他環境音<input type="file" accept="audio/*" id="sea"></label><audio controls loop id="surf"></audio></details>
 <p>點海上的漂流瓶可讀信。環島時點一下畫面，即可回到手動操作。</p></dialog>
@@ -46,7 +55,7 @@ body.cinema :is(aside,header,nav,footer,#hint,#tip,#say){display:none}body.cinem
 <button id="save" type="submit">儲存並讀信</button><div class="grid" style="margin-top:10px"><button type="button" id="cancel">返回</button><button type="button" id="clear">清除個人設定</button></div></form></dialog>
 <dialog id="note"><small>ÎLE D’AMOUR</small><h2 id="recipient"></h2><p id="letterBody"></p><div id="signature"></div><div class="grid"><button id="reply">編輯手記</button><button id="fold">收起信紙</button></div></dialog>
 <dialog id="postcard"><h2>這一刻的心嶼</h2><img id="capture" alt="心嶼風景照" style="display:block;width:100%;max-height:54dvh;object-fit:contain;user-select:auto;-webkit-touch-callout:default"><p>可長按圖片儲存，或點下方下載 PNG。</p><div class="grid"><a id="getPhoto" style="background:#ffe0af;color:#57312e;border-radius:24px;display:grid;place-items:center;text-decoration:none">下載 PNG</a><button id="dismiss">回到島上</button></div></dialog><button id="leave">結束環島</button><div id="toast" role="status" hidden></div><script>
-const $=x=>document.querySelector(x), c=$('canvas'),g=c.getContext('2d'),B=[...document.querySelectorAll('aside button:not(#open),nav button,footer button')],pi=Math.PI,{cos,sin,abs,pow}=Math;
+const $=x=>document.querySelector(x), c=$('canvas'),g=c.getContext('2d'),B=[...document.querySelectorAll('aside button:not(#open):not(#audioSwitch),nav button,footer button')],pi=Math.PI,{cos,sin,abs,pow}=Math;
 function icon(i,d){B[i].querySelector('svg')?.remove();B[i].insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>');B[i].ariaLabel=B[i].title||B[i].textContent}
 let paths=['M12 21L3 12C-2 5 7 0 12 7C17 0 26 5 21 12Z','M8 5V19M16 5V19','M5 12H19M12 5V19','M5 12H19','M4 4V10H10M4 10A8.5 8.5 0 1 1 5 17','M2 16H22M6 20H18M6 16A6 6 0 0 1 18 16M12 3V6M3 7L5 9M21 7L19 9','M17 12A5 5 0 1 1 7 12A5 5 0 1 1 17 12M12 2V4M12 20V22M2 12H4M20 12H22M5 5L6 6M18 18L19 19M5 19L6 18M18 6L19 5','M2 15H22M5 19H19M6 15A6 6 0 0 1 18 15M12 2V6M10 4L12 6L14 4','M20 15A9 9 0 0 1 9 4A9 9 0 1 0 20 15ZM17 3V9M14 6H20'];paths.forEach((d,i)=>icon(i,d))
 let W,H,S,t=0,stop=false,A=0,a=0,Z=1,z=1,E=.54,e=.54,F=0,f=0,mode=2,seed=21;
@@ -60,8 +69,9 @@ let palettes=[
 function choose(i){if(i===3)meteor=t;mode=i;B.slice(5).forEach((b,j)=>b.setAttribute('aria-pressed',i==j));$('output').textContent=['06:15　·　晨光微醺','14:20　·　晴空蔚藍','18:10　·　落日餘暉','21:30　·　繁星入海'][i]}
 let act=-100,kind=0,idle=0,tap=null,counter=0,speech='',look=0,lean=0,hug=0
 const phrases=[['我想看的風景，就在旁邊。','今天的夕陽，輸給妳了。','再看一眼，就一眼。'],['借我靠一下，好嗎？','這裡剛好，是你的肩膀。','回家的路，走慢一點吧。'],['抱一下，再一起看海。','這一刻，想多留一會兒。','明天也一起來吧。']]
-function near(){B[0].ariaLabel=B[0].title="回到全島";Z=Math.min(7.35,Math.max(4,H/W*3.35));F=1;E=.3;idle=t;document.body.classList.add('near');$('#focus span').textContent='回到全島';$('#hint').hidden=false}
+function near(){soundFX('near');B[0].ariaLabel=B[0].title="回到全島";Z=Math.min(7.35,Math.max(4,H/W*3.35));F=1;E=.3;idle=t;document.body.classList.add('near');$('#focus span').textContent='回到全島';$('#hint').hidden=false}
 function interact(i){
+ soundFX(['look','lean','hug'][i])
  if(stop)B[1].click()
  if(!F){reset();near()}
  kind=i;act=idle=t;speech=phrases[i][counter%3];counter++
@@ -77,7 +87,7 @@ function feelings(){
 }
 choose(2);function reset(){B[0].ariaLabel=B[0].title="情侶特寫";document.body.classList.remove("near");$("#hint").hidden=true;$("#focus span").textContent="靠近我們";act=-100;idle=t;A=Math.round(a/6.283)*6.283;Z=1;E=.54;F=0}
 function zoom(v){Z=Math.min(8,Math.max(.65,Z*v))}
-B.forEach((b,i)=>b.onclick=()=>i>4?(clockOn&&clockSet(false),choose(i-5)):[()=>{if(F)return reset();reset();near()},()=>{stop=!stop;b.title=stop?'播放動畫':'暫停動畫';icon(1,stop?'M7 4L20 12L7 20Z':paths[1])},()=>zoom(1.25),()=>zoom(.8),reset][i]())
+B.forEach((b,i)=>b.onclick=()=>i>4?(soundFX("time"),clockOn&&clockSet(false),choose(i-5)):[()=>{if(F)return reset();reset();near()},()=>{stop=!stop;b.title=stop?'播放動畫':'暫停動畫';icon(1,stop?'M7 4L20 12L7 20Z':paths[1])},()=>zoom(1.25),()=>zoom(.8),reset][i]())
 let pts=new Map(),dist=()=>{let [[x,y],[u,v]]=[...pts.values()];return Math.hypot(x-u,y-v)||1}
 c.onpointerdown=r=>{if(orbit){exitTour();return}c.setPointerCapture(r.pointerId);pts.set(r.pointerId,[r.x,r.y]);tap=pts.size===1?[r.x,r.y]:null;idle=t}
 c.onpointerup=r=>{
@@ -88,7 +98,7 @@ c.onpointerup=r=>{
  if(abs(x)<Math.max(34,22/S)&&y>-80-6/S&&y<19+6/S){
  if(!F&&S<1.9){reset();near();return}
  interact(y< -55||abs(x)<4?2:x<0?0:1)
- }else if(mode===3&&r.y<H*.29){awake();meteor=t;party=t}
+ }else if(mode===3&&r.y<H*.29){awake();meteor=t;party=t;soundFX('stars')}
 }
 c.onpointermove=r=>{let p=pts.get(r.pointerId);if(!p)return;if(tap&&Math.hypot(r.x-tap[0],r.y-tap[1])>7)tap=null;idle=t;let d=pts.size>1&&dist();pts.set(r.pointerId,[r.x,r.y]);if(d)zoom(dist()/d);else{A+=(r.x-p[0])*.008;E=Math.min(.86,Math.max(.19,E+(r.y-p[1])*.003))}}
 c.onlostpointercapture=c.onpointercancel=r=>pts.delete(r.pointerId);c.onwheel=r=>zoom(Math.exp(-r.deltaY*.001))
@@ -384,7 +394,7 @@ function days(){
  $('#days').textContent=Number.isFinite(n)&&n>=0?'相伴的第 '+(n+1)+' 天':''
  let message=mem.words||defaultLetter;$('#excerpt').textContent=message.slice(0,43)+(message.length>43?'…':'')
 }
-function readLetter(){
+function readLetter(){soundFX('letter');
  $('#recipient').textContent='給'+(mem.toName||'親愛的你')
  $('#letterBody').textContent=mem.words||defaultLetter
  $('#signature').textContent='— '+(mem.fromName||'陪你看海的人')
@@ -426,14 +436,14 @@ function clockSet(on){clockOn=on;$('#clock').setAttribute('aria-pressed',on);if(
 $('#clock').onclick=()=>{clockSet(!clockOn);popup();info(clockOn?'已跟隨裝置時間':'已切換為手動時段')}
 setInterval(()=>{if(clockOn)syncClock();days()},15000)
 function awake(){if(stop)B[1].click()}
-$('#tree').onclick=()=>{treeOn=!treeOn;$('#tree').setAttribute('aria-pressed',treeOn);popup();reset();if(treeOn){clockSet(false);choose(3);awake()}}
-function celebrate(){awake();clockSet(false);choose(3);reset();party=t;meteor=t}
+$('#tree').onclick=()=>{treeOn=!treeOn;$('#tree').setAttribute('aria-pressed',treeOn);popup();reset();if(treeOn){soundFX('tree');clockSet(false);choose(3);awake()}}
+function celebrate(){soundFX('stars');awake();clockSet(false);choose(3);reset();party=t;meteor=t}
 $('#wish').onclick=()=>{popup();celebrate()}
 function exitTour(){if(!orbit)return;orbit=false;document.body.classList.remove('cinema');reset()}
 $('#tour').onclick=()=>{popup();awake();reset();orbit=true;orbitStart=t;document.body.classList.add('cinema')}
 $('#leave').onclick=exitTour
 addEventListener('keydown',ev=>{if(ev.key==='Escape')exitTour()})
-$('#snap').onclick=()=>{
+$('#snap').onclick=()=>{soundFX('photo');
  popup()
  const link=$('#getPhoto')
  link.download='心嶼-'+localDay()+'.png';link.href=c.toDataURL('image/png');$('#capture').src=link.href;popup($('#postcard'))
@@ -505,5 +515,132 @@ function sparkle(){
  g.restore()
  }
 }
+
+// Live, gesture-driven sound design. Each voice releases itself.
+let ctx,room,windBus,fxBus,air,airLevel,noiseBuffer,enabled=false,windTimer,latestGust=0
+const soundKey='heart-cay.sound.7'
+const soundSwitch=$('#audioSwitch'),windKnob=$('#windVolume'),fxKnob=$('#effectVolume')
+function reflectLevels(){
+ for(const input of [windKnob,fxKnob])input.nextElementSibling.textContent=input.value+'%'
+ if(!ctx)return
+ let now=ctx.currentTime
+ windBus.gain.setTargetAtTime((windKnob.value/100)**1.6,now,.05)
+ fxBus.gain.setTargetAtTime((fxKnob.value/100)**1.6,now,.05)
+}
+try{
+ const values=JSON.parse(localStorage.getItem(soundKey))
+ if(Array.isArray(values)&&values.length===2){windKnob.value=values[0];fxKnob.value=values[1]}
+}catch{}
+reflectLevels()
+function setupSound(){
+ if(ctx)return
+ ctx=new (window.AudioContext||window.webkitAudioContext)()
+ room=ctx.createGain();room.gain.value=0
+ const compressor=ctx.createDynamicsCompressor()
+ compressor.threshold.value=-18;compressor.ratio.value=4
+ room.connect(compressor);compressor.connect(ctx.destination)
+ windBus=ctx.createGain();fxBus=ctx.createGain()
+ windBus.connect(room);fxBus.connect(room)
+ let echo=ctx.createDelay(),tail=ctx.createGain()
+ echo.delayTime.value=.245;tail.gain.value=.14
+ windBus.connect(echo);echo.connect(tail);tail.connect(room)
+ noiseBuffer=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate)
+ const samples=noiseBuffer.getChannelData(0)
+ for(let j=0;j<samples.length;j++)samples[j]=Math.random()*2-1
+ air=ctx.createBufferSource();air.buffer=noiseBuffer;air.loop=true
+ const filter=ctx.createBiquadFilter();filter.type='bandpass';filter.frequency.value=540;filter.Q.value=.67
+ airLevel=ctx.createGain();airLevel.gain.value=.017
+ air.connect(filter);filter.connect(airLevel);airLevel.connect(windBus);air.start()
+ reflectLevels()
+}
+function voice(hz,end,delay,life,power,bus=fxBus,pan=0,attack=.012){
+ const at=ctx.currentTime+delay,src=ctx.createOscillator(),env=ctx.createGain()
+ src.frequency.setValueAtTime(hz,at);src.frequency.exponentialRampToValueAtTime(end,at+life)
+ env.gain.setValueAtTime(0,at);env.gain.linearRampToValueAtTime(power,at+attack)
+ env.gain.exponentialRampToValueAtTime(.00001,at+life)
+ src.connect(env)
+ if(ctx.createStereoPanner){let pos=ctx.createStereoPanner();pos.pan.value=pan;env.connect(pos);pos.connect(bus)}
+ else env.connect(bus)
+ src.start(at);src.stop(at+life+.01)
+}
+function rustle(delay,life,hz,power){
+ let node=ctx.createBufferSource(),env=ctx.createGain(),filter=ctx.createBiquadFilter(),at=ctx.currentTime+delay
+ node.buffer=noiseBuffer;filter.type='bandpass';filter.frequency.value=hz;filter.Q.value=.7
+ env.gain.setValueAtTime(0,at);env.gain.linearRampToValueAtTime(power,at+.02);env.gain.exponentialRampToValueAtTime(.00001,at+life)
+ node.connect(filter);filter.connect(env);env.connect(fxBus);node.start(at);node.stop(at+life)
+}
+function bell(hz,delay,power,bus,pan){
+ voice(hz,hz*.999,delay,3.45,power,bus,pan,.028)
+ voice(hz*2.004,hz*2,delay,1.85,power*.24,bus,pan)
+ voice(hz*4.13,hz*4.11,delay,.52,power*.08,bus,pan,.004)
+}
+function gust(){
+ clearTimeout(windTimer)
+ if(!enabled||document.hidden||!ctx)return
+ const n=Math.random(),pan=Math.random()*1.3-.65
+ airLevel.gain.setTargetAtTime(.012+.039*n,ctx.currentTime,1.05)
+ if(!stop){
+ const tubes=[522,588,659,784,881,1045]
+ let id=Math.floor(Math.random()*tubes.length)
+ if(id===latestGust)id=(id+1)%tubes.length
+ latestGust=id
+ bell(tubes[id],0,.17+.11*n,windBus,pan)
+ if(n>.46)bell(tubes[(id+2)%6],.14+Math.random()*.55,.12,windBus,-pan)
+ }
+ windTimer=setTimeout(gust,1750+Math.random()*(mode===3?4600:2900))
+}
+function soundFX(kind){
+ if(!enabled||!ctx||document.hidden)return
+ if(kind==='letter'){voice(355,830,0,.19,.32);rustle(.14,.62,1800,.18);bell(1050,.24,.11,fxBus,.25)}
+ if(kind==='look'||kind==='near'){bell(659,0,.2,fxBus,-.38);bell(987,.19,.14,fxBus,.38)}
+ if(kind==='lean'){voice(750,1250,0,.4,.15);bell(783,.09,.16,fxBus,.2)}
+ if(kind==='hug'){
+  for(let d of [0,.84,1.68]){voice(149,55,d,.32,.53,fxBus,0,.033);voice(123,67,d+.205,.26,.36,fxBus,0,.027)}
+  bell(1046,.54,.12,fxBus,0)
+ }
+ if(kind==='stars')for(let d of [0,1.17,2.34,3.51]){
+  voice(164,46,d,.65,.32);rustle(d,.84,560,.36)
+  for(let i=0;i<8;i++){const time=d+.08+Math.random()*.56;rustle(time,.11,3900,.075);voice(1100+Math.random()*900,950,time,.19,.025)}
+ }
+ if(kind==='tree')for(let i=0;i<6;i++)bell(1280+Math.random()*120,i*.09,.058,fxBus,sin(i)*.55)
+ if(kind==='photo'){rustle(0,.094,2400,.35);rustle(.105,.1,1100,.22)}
+ if(kind==='time')voice(430,1020,0,.25,.21)
+}
+function displaySound(){
+ soundSwitch.setAttribute('aria-pressed',String(enabled))
+ soundSwitch.title=soundSwitch.ariaLabel=enabled?'關閉島嶼音效':'開啟島嶼音效'
+ $('#soundPanel').textContent=enabled?'關閉島嶼音效':'開啟島嶼音效'
+ $('#soundPanel').setAttribute('aria-pressed',String(enabled))
+}
+async function flipSound(){
+ try{
+  setupSound()
+  if(!enabled){
+   await ctx.resume()
+   if(ctx.state!=='running')throw Error()
+   enabled=true
+   if(+windKnob.value===0&&+fxKnob.value===0){windKnob.value=46;fxKnob.value=55;reflectLevels()}
+   room.gain.setTargetAtTime(.85,ctx.currentTime,.035);gust()
+   if(!+windKnob.value)soundFX('look')
+  }else{
+   enabled=false;clearTimeout(windTimer);room.gain.setTargetAtTime(0,ctx.currentTime,.018)
+  }
+  displaySound()
+  if(!panel.open)info(enabled?'已開啟風鈴與互動音效':'島嶼音效已關閉')
+ }catch{alert('瀏覽器未能啟動音效，請再點一次或檢查音訊權限。')}
+}
+soundSwitch.onclick=$('#soundPanel').onclick=flipSound
+for(const knob of [windKnob,fxKnob]){
+ knob.oninput=reflectLevels
+ knob.onchange=()=>{try{localStorage.setItem(soundKey,JSON.stringify([windKnob.value,fxKnob.value]))}catch{}
+ if(enabled){if(knob===windKnob)gust();else soundFX('time')}}
+}
+displaySound()
+document.addEventListener('visibilitychange',()=>{
+ if(!ctx)return
+ if(document.hidden){clearTimeout(windTimer);ctx.suspend().catch(()=>{})}
+ else if(enabled)ctx.resume().then(gust).catch(()=>{enabled=false;displaySound()})
+})
+
 let last=0;function loop(now){requestAnimationFrame(loop);if(now-last<30)return;let dt=Math.min(.1,(now-last)/1000);last=now;if(!stop)t+=dt;easeScene(dt);let k=1-Math.exp(-dt*7);a+=(A-a)*k;e+=(E-e)*k;z+=(Z-z)*k;f+=(F-f)*k;draw()}requestAnimationFrame(loop)
 </script></html>
