@@ -15,7 +15,7 @@ aside button,nav{background:#20264182}header{text-shadow:0 1px 6px #382438ab}out
 </style>
 <canvas id="view" aria-label="可以拖曳旋轉的心形小島"></canvas>
 <header><small>ÎLE D’AMOUR</small><h1>心嶼</h1><p>有你的地方，時間慢了一點。</p><span id="days"></span></header>
-<aside><button id="focus" title="情侶特寫"><span>靠近我們</span></button><button id="pause" title="暫停動畫"></button><button id="audioSwitch" aria-label="開啟島嶼音效" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="on" d="M15 8q4 4 0 8M18 5q7 7 0 14"/><path class="off" d="m16 10 5 5m-5 0 5-5"/></svg></button><button id="open" title="情書、紀念日、音樂與更多功能">手記</button></aside>
+<aside><button id="focus" title="情侶特寫"><span>靠近我們</span></button><button id="pause" title="暫停動畫"></button><button id="audioSwitch" aria-label="開啟配樂與音效" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="on" d="M15 8q4 4 0 8M18 5q7 7 0 14"/><path class="off" d="m16 10 5 5m-5 0 5-5"/></svg></button><button id="open" title="情書、紀念日、音樂與更多功能">手記</button></aside>
 <nav><button title="放大"></button><button title="縮小"></button><button title="重置視角"></button></nav>
 <div id="tip">拖曳旋轉　·　滾輪縮放</div><footer><output></output><section><button>晨曦</button><button>午後</button><button>夕陽</button><button>星夜</button></section></footer>
 <div id="say" role="status"></div><div id="hint" hidden>點男生對望 · 點女生依偎 · 點愛心擁抱</div><style>
@@ -41,11 +41,11 @@ body.cinema :is(aside,header,nav,footer,#hint,#tip,#say){display:none}body.cinem
 <button id="tree" aria-pressed="false">聖誕燈樹</button><button id="wish">許願與煙火</button>
 <button id="tour">環島電影</button><button id="clock" aria-pressed="false">跟隨當地時間</button>
 </div>
-<details><summary>島嶼音效與自選音樂</summary>
-<button id="soundPanel" aria-pressed="false">開啟島嶼音效</button>
-<label for="windVolume">微風與玻璃風鈴</label><div class="level"><input id="windVolume" type="range" min="0" max="100" value="46"><span></span></div>
-<label for="effectVolume">互動音效</label><div class="level"><input id="effectVolume" type="range" min="0" max="100" value="55"><span></span></div><p>從裝置選擇音檔，可分別循環播放。關閉手記後會繼續播放，重新整理後需重新選檔。</p>
-<label>背景音樂<input type="file" accept="audio/*" id="song"></label><audio controls loop id="music"></audio>
+<details><summary>浪漫配樂與音效</summary>
+<button id="soundPanel" aria-pressed="false">開啟配樂與音效</button>
+<label for="scoreVolume">原創配樂 · 靠近一點</label><div class="level"><input id="scoreVolume" type="range" min="0" max="100" value="61"><span></span></div><p>跟著日照變換琴聲，靠近彼此或讀信時多一層和聲。</p><label for="windVolume">微風與玻璃風鈴</label><div class="level"><input id="windVolume" type="range" min="0" max="100" value="46"><span></span></div>
+<label for="effectVolume">互動音效</label><div class="level"><input id="effectVolume" type="range" min="0" max="100" value="55"><span></span></div><p>播放自選音樂時，內建配樂會淡出。暫停自選音樂即可恢復。自選音檔只在這次開啟期間有效。</p>
+<label>自選背景音樂<input type="file" accept="audio/*" id="song"></label><audio controls loop id="music"></audio>
 <label>海浪或其他環境音<input type="file" accept="audio/*" id="sea"></label><audio controls loop id="surf"></audio></details>
 <p>點海上的漂流瓶可讀信。環島時點一下畫面，即可回到手動操作。</p></dialog>
 <dialog id="editor"><h2>我們的紀念日</h2><form id="memory">
@@ -520,8 +520,108 @@ function sparkle(){
 let ctx,room,windBus,fxBus,air,airLevel,noiseBuffer,enabled=false,windTimer,latestGust=0
 const soundKey='heart-cay.sound.7'
 const soundSwitch=$('#audioSwitch'),windKnob=$('#windVolume'),fxKnob=$('#effectVolume')
+
+// 「靠近一點」 — a live 6/8 score. Schedule against the audio clock.
+const scoreKnob=$('#scoreVolume')
+let scoreBus,keys,velvet,scoreTimer,step8=0,next8=0,barChord,tempo8=.32
+const bars8=[
+ [41,48,57,60,64, 69,0,72,76,0,74],
+ [40,47,55,59,64, 71,0,0,67,69,71],
+ [38,45,53,60,64, 72,0,69,65,0,64],
+ [43,50,53,57,62, 62,0,0,0,64,67],
+ [36,43,52,59,62, 71,0,72,67,0,64],
+ [35,43,50,55,62, 62,0,67,71,0,0],
+ [33,40,48,55,60, 72,0,76,79,0,76],
+ [31,38,50,53,59, 74,0,0,0,71,72],
+ [41,48,55,57,64, 76,0,0,72,0,69],
+ [43,50,55,59,62, 74,0,71,67,0,69],
+ [40,47,55,59,62, 71,0,67,64,0,62],
+ [33,40,48,55,60, 64,0,0,72,0,71],
+ [38,45,53,57,60, 69,0,65,62,0,64],
+ [43,50,53,57,62, 67,0,69,74,0,71],
+ [36,43,52,55,62, 72,0,0,67,0,64],
+ [36,43,52,57,60, 62,64,0,0,0,0]
+]
+function prepareScore(){
+ scoreBus=ctx.createGain();scoreBus.gain.value=0;scoreBus.connect(room)
+ keys=ctx.createPeriodicWave(new Float32Array(7),new Float32Array([0,1,.32,.135,.065,.036,.012]))
+ velvet=ctx.createPeriodicWave(new Float32Array(5),new Float32Array([0,1,.18,.068,.024]))
+ const space=ctx.createConvolver(),len=Math.floor(ctx.sampleRate*2.8)
+ const buf=ctx.createBuffer(2,len,ctx.sampleRate)
+ for(let ch=0;ch<2;ch++){
+  const samples=buf.getChannelData(ch)
+  for(let n=0;n<len;n++)samples[n]=(Math.random()*2-1)*Math.exp(-6*n/len)*Math.min(1,n/900)
+ }
+ space.buffer=buf
+ const wet=ctx.createGain();wet.gain.value=.29;scoreBus.connect(space);space.connect(wet);wet.connect(room)
+}
+function scoreLevel(){
+ if(!scoreBus)return
+ const userTrack=!$('#music').paused
+ scoreBus.gain.setTargetAtTime(userTrack?0:(scoreKnob.value/100)**1.55,ctx.currentTime,userTrack?.06:.22)
+}
+function strike8(pitch,at,amp,duration,pan,pad=false){
+ const osc=ctx.createOscillator(),gain=ctx.createGain()
+ osc.setPeriodicWave(pad?velvet:keys)
+ osc.frequency.value=440*2**((pitch-69)/12)
+ osc.detune.value=pad?3.6:-.6
+ const v=gain.gain
+ v.setValueAtTime(0,at)
+ if(pad){
+  v.linearRampToValueAtTime(amp,at+.67);v.linearRampToValueAtTime(amp*.72,at+duration*.62)
+ }else{
+  v.linearRampToValueAtTime(amp,at+.019)
+  v.exponentialRampToValueAtTime(amp*.43,at+.24)
+  v.exponentialRampToValueAtTime(amp*.073,at+duration*.61)
+ }
+ v.exponentialRampToValueAtTime(.000035,at+duration)
+ osc.connect(gain)
+ if(ctx.createStereoPanner){const pos=ctx.createStereoPanner();pos.pan.value=pan;gain.connect(pos);pos.connect(scoreBus)}
+ else gain.connect(scoreBus)
+ osc.start(at);osc.stop(at+duration+.02)
+}
+function playStep8(){
+ const slice=step8%6,index=Math.floor(step8/6)%16,second=step8>=96
+ const row=bars8[index],at=next8
+ barChord=row
+ tempo8+=([.316,.291,.333,.372][mode]-tempo8)*.08
+ if(+scoreKnob.value&&$('#music').paused){
+  const hush=mode===3?.73:1,close=F||note.open||look>.4
+  let slot=(second?[0,2,3,4,2,1]:[0,1,2,4,3,2])[slice]
+  if(!slice||!(mode===3&&slice===5))strike8(row[slot],at,(slice===0?.199:slice===3?.107:.082)*hush,slice?2.23:3.32,-.32+slot*.09)
+  if(slice===0){
+   const warmth=mode===2||close?.067:.045
+   strike8(row[2],at,warmth,tempo8*8,.41,true)
+   strike8(row[3],at+.04,warmth*.83,tempo8*8,-.35,true)
+  }
+  let lead=row[5+slice]
+  if(second&&slice===5&&index%4===1)lead=row[4]+12
+  if(lead){
+   strike8(lead,at+.018,(slice===0?.25:.186)*hush,3.19,.16)
+   if((close||second)&&slice===0)strike8(row[3],at+.074,.091,2.95,-.23)
+   if(treeOn&&slice===0&&index%2===0)strike8(lead+12,at+.092,.041,2.2,.43)
+  }
+ }
+ step8=(step8+1)%192
+ next8+=tempo8*(index===15&&slice>2?1.09:1)
+}
+function pulse8(){
+ clearTimeout(scoreTimer)
+ if(!enabled||document.hidden||!ctx)return
+ if(next8<ctx.currentTime)next8=ctx.currentTime+.045
+ while(next8<ctx.currentTime+.22)playStep8()
+ scoreTimer=setTimeout(pulse8,75)
+}
+function start8(){
+ if(!enabled||document.hidden)return
+ next8=ctx.currentTime+.045
+ scoreLevel();pulse8();gust()
+}
+for(const event of ['play','pause','ended','error'])$('#music').addEventListener(event,scoreLevel)
+
 function reflectLevels(){
- for(const input of [windKnob,fxKnob])input.nextElementSibling.textContent=input.value+'%'
+ scoreLevel()
+ for(const input of [windKnob,fxKnob,scoreKnob])input.nextElementSibling.textContent=input.value+'%'
  if(!ctx)return
  let now=ctx.currentTime
  windBus.gain.setTargetAtTime((windKnob.value/100)**1.6,now,.05)
@@ -529,7 +629,7 @@ function reflectLevels(){
 }
 try{
  const values=JSON.parse(localStorage.getItem(soundKey))
- if(Array.isArray(values)&&values.length===2){windKnob.value=values[0];fxKnob.value=values[1]}
+ if(Array.isArray(values)&&values.length>=2){windKnob.value=values[0];fxKnob.value=values[1];if(values.length===3)scoreKnob.value=values[2]}
 }catch{}
 reflectLevels()
 function setupSound(){
@@ -538,7 +638,7 @@ function setupSound(){
  room=ctx.createGain();room.gain.value=0
  const compressor=ctx.createDynamicsCompressor()
  compressor.threshold.value=-18;compressor.ratio.value=4
- room.connect(compressor);compressor.connect(ctx.destination)
+ room.connect(compressor);compressor.connect(ctx.destination);prepareScore()
  windBus=ctx.createGain();fxBus=ctx.createGain()
  windBus.connect(room);fxBus.connect(room)
  let echo=ctx.createDelay(),tail=ctx.createGain()
@@ -579,15 +679,15 @@ function gust(){
  if(!enabled||document.hidden||!ctx)return
  const n=Math.random(),pan=Math.random()*1.3-.65
  airLevel.gain.setTargetAtTime(.012+.039*n,ctx.currentTime,1.05)
- if(!stop){
- const tubes=[522,588,659,784,881,1045]
+ if(!stop&&$('#music').paused){
+ const tubes=barChord?[2,3,4,2,3,4].map((n,i)=>440*2**((barChord[n]+(i<3?12:24)-69)/12)):[522,588,659,784,881,1045]
  let id=Math.floor(Math.random()*tubes.length)
  if(id===latestGust)id=(id+1)%tubes.length
  latestGust=id
- bell(tubes[id],0,.17+.11*n,windBus,pan)
- if(n>.46)bell(tubes[(id+2)%6],.14+Math.random()*.55,.12,windBus,-pan)
+ bell(tubes[id],0,.047+.023*n,windBus,pan)
+ if(n>.46)bell(tubes[(id+2)%6],.14+Math.random()*.55,.033,windBus,-pan)
  }
- windTimer=setTimeout(gust,1750+Math.random()*(mode===3?4600:2900))
+ windTimer=setTimeout(gust,3400+Math.random()*(mode===3?4600:2900))
 }
 function soundFX(kind){
  if(!enabled||!ctx||document.hidden)return
@@ -608,8 +708,8 @@ function soundFX(kind){
 }
 function displaySound(){
  soundSwitch.setAttribute('aria-pressed',String(enabled))
- soundSwitch.title=soundSwitch.ariaLabel=enabled?'關閉島嶼音效':'開啟島嶼音效'
- $('#soundPanel').textContent=enabled?'關閉島嶼音效':'開啟島嶼音效'
+ soundSwitch.title=soundSwitch.ariaLabel=enabled?'關閉配樂與音效':'開啟配樂與音效'
+ $('#soundPanel').textContent=enabled?'關閉配樂與音效':'開啟配樂與音效'
  $('#soundPanel').setAttribute('aria-pressed',String(enabled))
 }
 async function flipSound(){
@@ -619,27 +719,27 @@ async function flipSound(){
    await ctx.resume()
    if(ctx.state!=='running')throw Error()
    enabled=true
-   if(+windKnob.value===0&&+fxKnob.value===0){windKnob.value=46;fxKnob.value=55;reflectLevels()}
-   room.gain.setTargetAtTime(.85,ctx.currentTime,.035);gust()
-   if(!+windKnob.value)soundFX('look')
+   if(+windKnob.value===0&&+fxKnob.value===0&&+scoreKnob.value===0){windKnob.value=46;fxKnob.value=55;scoreKnob.value=61;reflectLevels()}
+   room.gain.setTargetAtTime(.85,ctx.currentTime,.035);start8()
+   if(!+windKnob.value&&!+scoreKnob.value)soundFX('look')
   }else{
-   enabled=false;clearTimeout(windTimer);room.gain.setTargetAtTime(0,ctx.currentTime,.018)
+   enabled=false;clearTimeout(scoreTimer);clearTimeout(windTimer);room.gain.setTargetAtTime(0,ctx.currentTime,.018)
   }
   displaySound()
-  if(!panel.open)info(enabled?'已開啟風鈴與互動音效':'島嶼音效已關閉')
+  if(!panel.open)info(enabled?(+scoreKnob.value&&$('#music').paused?'正在播放《靠近一點》':'音效已開啟'):'配樂與音效已關閉')
  }catch{alert('瀏覽器未能啟動音效，請再點一次或檢查音訊權限。')}
 }
 soundSwitch.onclick=$('#soundPanel').onclick=flipSound
-for(const knob of [windKnob,fxKnob]){
+for(const knob of [windKnob,fxKnob,scoreKnob]){
  knob.oninput=reflectLevels
- knob.onchange=()=>{try{localStorage.setItem(soundKey,JSON.stringify([windKnob.value,fxKnob.value]))}catch{}
- if(enabled){if(knob===windKnob)gust();else soundFX('time')}}
+ knob.onchange=()=>{try{localStorage.setItem(soundKey,JSON.stringify([windKnob.value,fxKnob.value,scoreKnob.value]))}catch{}
+ if(enabled){if(knob===windKnob)gust();else if(knob===fxKnob)soundFX('time')}}
 }
 displaySound()
 document.addEventListener('visibilitychange',()=>{
  if(!ctx)return
- if(document.hidden){clearTimeout(windTimer);ctx.suspend().catch(()=>{})}
- else if(enabled)ctx.resume().then(gust).catch(()=>{enabled=false;displaySound()})
+ if(document.hidden){clearTimeout(scoreTimer);clearTimeout(windTimer);ctx.suspend().catch(()=>{})}
+ else if(enabled)ctx.resume().then(start8).catch(()=>{enabled=false;displaySound()})
 })
 
 let last=0;function loop(now){requestAnimationFrame(loop);if(now-last<30)return;let dt=Math.min(.1,(now-last)/1000);last=now;if(!stop)t+=dt;easeScene(dt);let k=1-Math.exp(-dt*7);a+=(A-a)*k;e+=(E-e)*k;z+=(Z-z)*k;f+=(F-f)*k;draw()}requestAnimationFrame(loop)
