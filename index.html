@@ -629,7 +629,7 @@ function days(){
 }
 
 // V16. Separate, append-only inboxes. The first run never uploads local letters.
-const store16='heartCay.inbox16',cfg16={url:'',publishable:''}
+const store16='heartCay.inbox16',cfg16={url:'https://fobgodhynbjsefbuajet.supabase.co',publishable:'sb_publishable_jWJb0gJFDFN7fehNKs1POg_BUD81hoH'}
 const journal=$('#journal16'),state16=$('#status16')
 let cloud16=false,db16=null,user16=null,online16=[],limit16=15,selected16=null,parent16=null,busy16=false,epoch16=0,error16='',issue16='',pending16=''
 function id16(){return crypto.randomUUID()}
@@ -676,9 +676,9 @@ function render16(){
  $('#session16').hidden=!cloud16||!ready
  $('#tools16').hidden=!ready;$('#import16').hidden=cloud16
  $('#more16').hidden=rows.length<=limit16;$('#export16').disabled=!rows.length
- $('#foot16').textContent=cloud16?'共同信匣只顯示分享的信件。本機舊信不會自動上傳。':'只保存在這個瀏覽器。清除網站資料前，請先匯出備份。'
+ $('#foot16').textContent=cloud16?'共同信匣開啟時每 30 秒同步。本機舊信不會自動上傳。':'只保存在這個瀏覽器。清除網站資料前，請先匯出備份。'
  const date=rows.find(r=>r.since)?.since,n=date?Math.round((Date.parse(localDay())-Date.parse(date))/86400000)+1:0
- state16.textContent=error16||(!cloud16&&issue16)||(ready?(cloud16?'兩人共享':'本機')+' · '+rows.length+' 封信'+(n>0?'　相伴第 '+n+' 天':''):cfg16.url?'請使用已獲授權的帳號登入。關閉或重新整理網頁後需重新登入。':'共同信匣尚未連接雲端。現在可以先在本機寫信、回信和備份。')
+ state16.textContent=error16||(!cloud16&&issue16)||(ready?(cloud16?'兩人共享':'本機')+' · '+rows.length+' 封信'+(n>0?'　相伴第 '+n+' 天':''):cfg16.url?'使用心嶼專用的信箱與密碼登入。重新整理後需再次登入。':'共同信匣尚未連接雲端。現在可以先在本機寫信、回信和備份。')
  list.replaceChildren()
  for(const row of rows.slice(0,limit16)){
  let b=document.createElement('button')
@@ -779,7 +779,7 @@ async function sync16(){
  const job=++job16,db=db16
  try{
  const access=await db.rpc('heart_access')
- if(access.error||access.data!==true)throw Error()
+ if(access.error||access.data!==true){online16=[];throw Error()}
  let all=[]
  for(;;){
  let {data,error}=await db.from('heart_letters').select('*').order('created_at',{ascending:false}).order('id',{ascending:false}).range(all.length,all.length+199)
@@ -822,7 +822,7 @@ $('#login16').onsubmit=async e=>{
  db16=db;user16=data.user;form.reset();error16='';await sync16()
  }catch{
  if(db)db.auth.signOut({scope:'local'}).catch(()=>{})
- if(cloud16)state16.textContent='無法登入，請確認網路、帳號或共同信匣權限。'
+ if(cloud16)state16.textContent=db?'無法登入，請確認帳號已建立、密碼及信箱權限正確。':'無法載入登入服務，請確認網路後再試。'
  }finally{form.elements[1].value='';btn.disabled=false}
 }
 $('#logout16').onclick=()=>{
