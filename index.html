@@ -8,12 +8,45 @@ aside button,nav{background:#20264182}header{text-shadow:0 1px 6px #382438ab}out
 @media(max-height:600px){#say{top:3%}#hint{display:none}body.near nav{top:auto;bottom:8px}}
 </style>
 <canvas id="view" aria-label="可以拖曳旋轉的心形小島"></canvas>
-<header><small>ÎLE D’AMOUR</small><h1>心嶼</h1><p>有你的地方，時間慢了一點。</p></header>
-<aside><button id="focus" title="情侶特寫"><span>靠近我們</span></button><button id="pause" title="暫停動畫"></button></aside>
+<header><small>ÎLE D’AMOUR</small><h1>心嶼</h1><p>有你的地方，時間慢了一點。</p><span id="days"></span></header>
+<aside><button id="focus" title="情侶特寫"><span>靠近我們</span></button><button id="pause" title="暫停動畫"></button><button id="open" title="情書、紀念日、音樂與更多功能">手記</button></aside>
 <nav><button title="放大"></button><button title="縮小"></button><button title="重置視角"></button></nav>
 <div id="tip">拖曳旋轉　·　滾輪縮放</div><footer><output></output><section><button>晨曦</button><button>午後</button><button>夕陽</button><button>星夜</button></section></footer>
-<div id="say" role="status"></div><div id="hint" hidden>點男生對望 · 點女生依偎 · 點愛心擁抱</div><script>
-const $=x=>document.querySelector(x), c=$('canvas'),g=c.getContext('2d'),B=[...document.querySelectorAll('button')],pi=Math.PI,{cos,sin,abs,pow}=Math;
+<div id="say" role="status"></div><div id="hint" hidden>點男生對望 · 點女生依偎 · 點愛心擁抱</div><style>
+#open{padding:0 15px;font-size:14px}aside{gap:7px}#days{display:block;margin-top:10px;font:14px system-ui;letter-spacing:2px}
+dialog{width:min(410px,93vw);max-height:88dvh;overflow:auto;border:1px solid #fff8;border-radius:26px;background:#20213cf7;color:#fff8e7;padding:22px;box-shadow:0 18px 70px #20132988;scrollbar-width:thin}
+dialog::backdrop{background:#12152a60;backdrop-filter:blur(5px)}
+dialog button{background:#ffffff0d;padding:0 14px;border:1px solid #ffffff32;cursor:pointer}
+dialog h2{font:24px Georgia,'Songti TC',serif;letter-spacing:3px;margin:7px 0 20px}#close{position:absolute;right:16px;top:15px;font-size:22px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.grid button{border-radius:14px;min-height:48px}
+#paper{border-radius:18px;display:block;width:100%;background:linear-gradient(130deg,#fff8e7,#f9ddbd);color:#613437;min-height:113px;height:auto;padding:16px;text-align:left;margin-bottom:14px}
+#paper b{font-size:17px;letter-spacing:2px}#excerpt{display:block;line-height:1.65;white-space:pre-line;overflow-wrap:anywhere;max-height:8em;overflow:hidden;margin-top:7px}
+dialog label,dialog summary{display:block;margin:14px 0 6px;line-height:1.6}dialog summary{cursor:pointer;padding:9px 0;border-top:1px solid #fff2}dialog summary:after{content:'＋';float:right}dialog details[open] summary:after{content:'−'}
+dialog input,dialog textarea{font:16px system-ui;display:block;background:#11142b;color:white;border:1px solid #ffffff40;border-radius:10px;padding:9px;width:100%;color-scheme:dark;min-width:0}dialog textarea{resize:vertical}dialog input[type=range]{accent-color:#ffbc98;padding:0}dialog audio{width:100%;height:40px;margin-top:6px}dialog p{font:13px/1.65 system-ui;letter-spacing:.04em;color:#e1cfcc;margin:10px 0}#save{background:#ffe3be;color:#562536;width:100%}
+#note{background:#fff1d6;color:#602b36}#note button{background:#713340;color:white}#letterBody{white-space:pre-wrap;overflow-wrap:anywhere;font:18px/1.9 'Songti TC',serif;color:#653b35;user-select:text}#signature{text-align:right;margin:16px 0;color:#9d5446}#toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);border-radius:30px;background:#221e39de;padding:10px 16px;white-space:nowrap;pointer-events:none}#leave{display:none;position:fixed;top:5%;right:5%;padding:0 18px;background:#101633a8}
+body.cinema :is(aside,header,nav,footer,#hint,#tip,#say){display:none}body.cinema #leave{display:flex;opacity:.15}body.cinema #leave:is(:hover,:focus){opacity:1}
+@media(max-width:600px){#open{padding:0 11px;font-size:13px}aside{gap:5px}header small{letter-spacing:2px}#days{font-size:12px}#toast{top:28%;font-size:12px}}
+</style>
+<dialog id="panel" aria-label="島嶼手記"><button id="close" aria-label="關閉">×</button><h2>島嶼手記</h2>
+<button id="paper"><b>♡　漂流瓶裡的信　↗</b><span id="excerpt"></span></button>
+<div class="grid">
+<button id="edit">寫信與紀念日</button><button id="snap">儲存風景照</button>
+<button id="tree" aria-pressed="false">聖誕燈樹</button><button id="wish">許願與煙火</button>
+<button id="tour">環島電影</button><button id="clock" aria-pressed="false">跟隨當地時間</button>
+</div>
+<details><summary>音樂與海浪聲</summary><p>從裝置選擇音檔，可分別循環播放。關閉手記後會繼續播放，重新整理後需重新選檔。</p>
+<label>背景音樂<input type="file" accept="audio/*" id="song"></label><audio controls loop id="music"></audio>
+<label>海浪或其他環境音<input type="file" accept="audio/*" id="sea"></label><audio controls loop id="surf"></audio></details>
+<p>點海上的漂流瓶可讀信。環島時點一下畫面，即可回到手動操作。</p></dialog>
+<dialog id="editor"><h2>我們的紀念日</h2><form id="memory">
+<div class="grid"><label>署名<input id="fromName" maxlength="10" placeholder="我的名字"></label><label>收信人<input id="toName" maxlength="10" placeholder="你的名字"></label></div>
+<label>在一起的第一天<input type="date" id="since"></label><label>給你的信<textarea id="words" rows="5" maxlength="1000"></textarea></label>
+<p>只存在這台裝置的瀏覽器。分享網址不會帶出內容。風景照會保留沙灘刻字。</p>
+<button id="save" type="submit">儲存並讀信</button><div class="grid" style="margin-top:10px"><button type="button" id="cancel">返回</button><button type="button" id="clear">清除個人設定</button></div></form></dialog>
+<dialog id="note"><small>ÎLE D’AMOUR</small><h2 id="recipient"></h2><p id="letterBody"></p><div id="signature"></div><div class="grid"><button id="reply">編輯手記</button><button id="fold">收起信紙</button></div></dialog>
+<button id="leave">結束環島</button><div id="toast" role="status" hidden></div><script>
+const $=x=>document.querySelector(x), c=$('canvas'),g=c.getContext('2d'),B=[...document.querySelectorAll('aside button:not(#open),nav button,footer button')],pi=Math.PI,{cos,sin,abs,pow}=Math;
 function icon(i,d){B[i].querySelector('svg')?.remove();B[i].insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>');B[i].ariaLabel=B[i].title||B[i].textContent}
 let paths=['M12 21L3 12C-2 5 7 0 12 7C17 0 26 5 21 12Z','M8 5V19M16 5V19','M5 12H19M12 5V19','M5 12H19','M4 4V10H10M4 10A8.5 8.5 0 1 1 5 17','M2 16H22M6 20H18M6 16A6 6 0 0 1 18 16M12 3V6M3 7L5 9M21 7L19 9','M17 12A5 5 0 1 1 7 12A5 5 0 1 1 17 12M12 2V4M12 20V22M2 12H4M20 12H22M5 5L6 6M18 18L19 19M5 19L6 18M18 6L19 5','M2 15H22M5 19H19M6 15A6 6 0 0 1 18 15M12 2V6M10 4L12 6L14 4','M20 15A9 9 0 0 1 9 4A9 9 0 1 0 20 15ZM17 3V9M14 6H20'];paths.forEach((d,i)=>icon(i,d))
 let W,H,S,t=0,stop=false,A=0,a=0,Z=1,z=1,E=.54,e=.54,F=0,f=0,mode=2,seed=21;
@@ -44,17 +77,18 @@ function feelings(){
 }
 choose(2);function reset(){B[0].ariaLabel=B[0].title="情侶特寫";document.body.classList.remove("near");$("#hint").hidden=true;$("#focus span").textContent="靠近我們";act=-100;idle=t;A=Math.round(a/6.283)*6.283;Z=1;E=.54;F=0}
 function zoom(v){Z=Math.min(8,Math.max(.65,Z*v))}
-B.forEach((b,i)=>b.onclick=()=>i>4?choose(i-5):[()=>{if(F)return reset();reset();near()},()=>{stop=!stop;b.title=stop?'播放動畫':'暫停動畫';icon(1,stop?'M7 4L20 12L7 20Z':paths[1])},()=>zoom(1.25),()=>zoom(.8),reset][i]())
+B.forEach((b,i)=>b.onclick=()=>i>4?(clockOn&&clockSet(false),choose(i-5)):[()=>{if(F)return reset();reset();near()},()=>{stop=!stop;b.title=stop?'播放動畫':'暫停動畫';icon(1,stop?'M7 4L20 12L7 20Z':paths[1])},()=>zoom(1.25),()=>zoom(.8),reset][i]())
 let pts=new Map(),dist=()=>{let [[x,y],[u,v]]=[...pts.values()];return Math.hypot(x-u,y-v)||1}
-c.onpointerdown=r=>{c.setPointerCapture(r.pointerId);pts.set(r.pointerId,[r.x,r.y]);tap=pts.size===1?[r.x,r.y]:null;idle=t}
+c.onpointerdown=r=>{if(orbit){exitTour();return}c.setPointerCapture(r.pointerId);pts.set(r.pointerId,[r.x,r.y]);tap=pts.size===1?[r.x,r.y]:null;idle=t}
 c.onpointerup=r=>{
  if(!tap||Math.hypot(r.x-tap[0],r.y-tap[1])>7)return
  tap=null
+ if(!orbit&&z<=1.55&&f<=.1&&Math.hypot(r.x-bottleXY[0],r.y-bottleXY[1]+12)<29){readLetter();return}
  let [u,v]=pt(0,191),x=(r.x-W/2)/S-u,y=(r.y-H*(.525+.075*f))/S-v
  if(abs(x)<Math.max(34,22/S)&&y>-80-6/S&&y<19+6/S){
  if(!F&&S<1.9){reset();near();return}
  interact(y< -55||abs(x)<4?2:x<0?0:1)
- }else if(mode===3&&r.y<H*.29)meteor=t
+ }else if(mode===3&&r.y<H*.29){awake();meteor=t;party=t}
 }
 c.onpointermove=r=>{let p=pts.get(r.pointerId);if(!p)return;if(tap&&Math.hypot(r.x-tap[0],r.y-tap[1])>7)tap=null;idle=t;let d=pts.size>1&&dist();pts.set(r.pointerId,[r.x,r.y]);if(d)zoom(dist()/d);else{A+=(r.x-p[0])*.008;E=Math.min(.86,Math.max(.19,E+(r.y-p[1])*.003))}}
 c.onlostpointercapture=c.onpointercancel=r=>pts.delete(r.pointerId);c.onwheel=r=>zoom(Math.exp(-r.deltaY*.001))
@@ -150,10 +184,10 @@ function garden(add){
  })
 }
 function sky(P){
-let h=H*(.291-(e-.54)*.34),x=W*(.64+.09*sin(a)),y=h*[.57,.43,.78,.56][mode],R=Math.min(W,H)*.052;
+let h=H*(.291-(e-.54)*.34),x=W*(.64+.09*sin(a)),y=h*alt,R=Math.min(W,H)*.052;
 g.fillStyle=grad(0,h,...P.slice(0,3));g.fillRect(0,0,W,h+1)
-if(mode===3)for(let i=0;i<260;i++)oval(rand()*W,rand()*h,rand()*1.2,.7,'#ffffffaa')
-if(mode===3)heavens(h);glow(x,y,R*5,R*5,P[9]+'aa');glow(x,y,R*2,R*2,P[9]);oval(x,y,R,R,P[9])
+g.save();g.globalAlpha=darkness;for(let i=0;i<260;i++)oval(rand()*W,rand()*h,rand()*1.2,.7,'#ffffffaa')
+if(darkness>.01)heavens(h);g.restore();glow(x,y,R*5,R*5,P[9]+'aa');glow(x,y,R*2,R*2,P[9]);oval(x,y,R,R,P[9])
 for(let i=0;i<33;i++){let u=((rand()*1.5+t*.002)%1.5-.25)*W,v=h*(.28+.7*rand()),b=rand()*W*.12;for(let j=0;j<16;j++)oval(u+rand()*b,v+rand()*6,b*rand()*.7,rand()*h*.022,'#fff4e014')}
 for(let j=0;j<3;j++){g.fillStyle=['#65377726','#52346636','#30295245'][j];g.beginPath();g.moveTo(0,h);for(let i=0;i<=W;i+=2)g.lineTo(i,h-(.5+.24*sin(i*.016+j*4)+.11*cos(i*.048)+.06*rand())*h*.37*pow(abs(i/W-.55)*1.85,1.5));g.lineTo(W,h);g.fill()}
 g.fillStyle=grad(h,H,P[3],P[4],P[5],P[6]);g.fillRect(0,h,W,H-h)
@@ -304,7 +338,7 @@ if(look)for(let j=0;j<5;j++){
 let y=-67+3*sin(t*2);glow(0,y,18,16,'#ff9268aa');g.beginPath();g.moveTo(0,y+6);g.bezierCurveTo(-16,y-4,-4,y-11,0,y-5);g.bezierCurveTo(4,y-11,16,y-4,0,y+6);g.fillStyle='#ff465d';g.fill()
 }
 function draw(){
-feelings();seed=31;let P=palettes[mode];sky(P);seed=413;S=Math.min(W/810,H/665)*z;g.save();g.translate(W*.5,H*(.525+.075*f));g.scale(S,S);g.lineCap='round'
+feelings();seed=31;let P=paint;sky(P);seed=413;S=Math.min(W/810,H/665)*z;g.save();g.translate(W*.5,H*(.525+.075*f));g.scale(S,S);g.lineCap='round'
 for(let i=12;i>=0;i--)shore(1.03+i*.018,-14,'#5affef0c',0,.009)
 reef();for(let i=0;i<3;i++){let k=(i+t*.39)%3;shore(1+k*.044,-15,'rgba(255,252,226,'+(.75-k*.24)+')',3-k*.7,.009)}
 shore(1,-16,'#fff2cc');shore(1,-12,P[8]);shore(.998,-6,P[8]);shore(.99,0,grad(-155,160,P[7],'#fff0bd',P[7]))
@@ -325,13 +359,150 @@ for(let j=0;j<20;j++){
 let d=78+j*10;poly(j%2?'#b76843':'#c78051',...pt(-37,d),...pt(37,d),...pt(37,d+9.8),...pt(-37,d+9.8));line(...pt(-37,d),...pt(37,d),'#754134',1);line(...pt(-30,d+3),...pt(21,d+3),'#f9b779',.8)
 if(j%5===0)for(let s of [-1,1])add(s*37,d,0,()=>{line(0,0,0,-16,'#6f3635',7);oval(0,-16,4,2,'#ffdf94');glow(0,-18,15,15,'#ffc247cc')})
 }
-garden(add);add(0,191,0,couple);add(-175,-70,0,lighthouse)
+if(mem.fromName||mem.toName){
+ let names=[mem.fromName,mem.toName].filter(Boolean).join('  ♡  ')
+ g.save();g.translate(...pt(0,12));g.rotate(Math.atan2(e*sin(a),cos(a)));g.textAlign='center';g.font='italic bold 20px Georgia,serif';g.fillStyle='#fff3b6';g.fillText(names,0,1.3,152);g.fillStyle='#9d562f';g.fillText(names,0,0,152);g.restore()
+}
+festival(add);garden(add);add(0,191,0,couple);add(-175,-70,0,lighthouse)
 for(let [x,d,s] of [[-109,43,1],[109,43,-1],[193,-98,-1],[236,-76,1],[-236,-52,1]]){
 let [u,v]=pt(x,d);oval(u-34,v+8,55,9,'#652c4432',-.21);add(x,d,0,()=>{g.scale(abs(x)>200?.64:1,abs(x)>200?.64:1);palm(s)})}
 for(let i=0;i<=24;i++){let u=i/24,x=(u-.5)*218;add(x,44,0,()=>{let y=-109+34*sin(pi*u);if(i<24)line(0,y,218/24*cos(a),-109+34*sin(pi*(u+1/24))+218/24*sin(a)*e,'#573342',1.3);if(i%2){line(0,y,0,y+6,'#553038',1);glow(0,y+7,14,14,'#ffc641');oval(0,y+7,2.6,3.5,'#ffffbd')}})}
 for(let i=0;i<65;i++){let x=rand()*400-200,d=rand()*225-110;if(abs(x)<45&&d>25)continue;add(x,d,0,()=>{let y=-25-20*sin(t+i);glow(0,y,6,6,'#ffe653a1');oval(0,y,1,1,'#ffffbc')})}
 items.sort((a,b)=>a[0]-b[0]).forEach(i=>i[1]());g.restore()
-if(mode===3){g.fillStyle='#16155455';g.fillRect(0,0,W,H);for(let [x,d,y] of [[-175,-70,115],...Array.from({length:12},(_,i)=>[(i-5.5)*218/12,44,102-34*sin(pi*(i+.5)/12)])]){let [u,v]=pt(x,d);glow(W/2+u*S,H*(.525+.075*f)+(v-y)*S,26*S,26*S,'#ffdd78cc')}}
+if(darkness>.001){g.save();g.globalAlpha=darkness;g.fillStyle='#16155455';g.fillRect(0,0,W,H);for(let [x,d,y] of [[-175,-70,115],...Array.from({length:12},(_,i)=>[(i-5.5)*218/12,44,102-34*sin(pi*(i+.5)/12)])]){let [u,v]=pt(x,d);glow(W/2+u*S,H*(.525+.075*f)+(v-y)*S,26*S,26*S,'#ffdd78cc')}g.restore()}
+sparkle();floatingBottle()
 }
-let last=0;function loop(now){requestAnimationFrame(loop);if(now-last<30)return;let dt=Math.min(.1,(now-last)/1000);last=now;if(!stop)t+=dt;let k=1-Math.exp(-dt*7);a+=(A-a)*k;e+=(E-e)*k;z+=(Z-z)*k;f+=(F-f)*k;draw()}requestAnimationFrame(loop)
+const key6='heartCay.v6',defaultLetter='如果能把今天裝進一個瓶子，我想留下海風吹過的聲音，還有你轉過頭對我笑的那一秒。\n\n下次來，我們還坐在這裡，好嗎？'
+let mem={},toastTimer,treeOn=false,orbit=false,bottleXY=[],party=-50,clockOn=false,previous=2,paint=palettes[2].slice(),alt=.78,darkness=0,clockKey='',orbitStart=0
+try{mem=JSON.parse(localStorage.getItem(key6)||'{}')||{}}catch{}
+const panel=$('#panel'),editor=$('#editor'),note=$('#note')
+function popup(id){for(let d of [panel,editor,note])if(d.open)d.close();if(id)id.showModal()}
+function info(s){clearTimeout(toastTimer);$('#toast').textContent=s;$('#toast').hidden=false;toastTimer=setTimeout(()=>$('#toast').hidden=true,2600)}
+function localDay(){let d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+function days(){
+ let n=Math.round((Date.parse(localDay())-Date.parse(mem.since))/86400000)
+ $('#days').textContent=Number.isFinite(n)&&n>=0?'相伴的第 '+(n+1)+' 天':''
+ let message=mem.words||defaultLetter;$('#excerpt').textContent=message.slice(0,43)+(message.length>43?'…':'')
+}
+function readLetter(){
+ $('#recipient').textContent='給'+(mem.toName||'親愛的你')
+ $('#letterBody').textContent=mem.words||defaultLetter
+ $('#signature').textContent='— '+(mem.fromName||'陪你看海的人')
+ popup(note)
+}
+function editLetter(){
+ for(let k of ['fromName','toName','since','words'])$('#'+k).value=mem[k]||''
+ $('#since').max=localDay();$('#words').placeholder=defaultLetter;popup(editor)
+}
+$('#memory').onsubmit=ev=>{
+ ev.preventDefault()
+ let data={}
+ for(let k of ['fromName','toName','since','words'])data[k]=$('#'+k).value.trim()
+ try{localStorage.setItem(key6,JSON.stringify(data))}catch{alert('無法儲存，請檢查瀏覽器的儲存權限。');return}
+ mem=data;days();readLetter()
+}
+$('#clear').onclick=()=>{if(confirm('清除此瀏覽器的署名、紀念日和信件？')){localStorage.removeItem(key6);mem={};days();popup(panel)}}
+$('#open').onclick=()=>popup(panel);$('#close').onclick=$('#fold').onclick=()=>popup()
+$('#cancel').onclick=()=>popup(panel);$('#paper').onclick=readLetter;$('#edit').onclick=$('#reply').onclick=editLetter
+days()
+for(let pair of [['#song','#music'],['#sea','#surf']]){
+ let input=$(pair[0]),player=$(pair[1]),url
+ player.volume=pair[0]==='#song'?.53:.32
+ input.onchange=()=>{let file=input.files[0];if(!file)return
+ if(url)URL.revokeObjectURL(url)
+ player.src=url=URL.createObjectURL(file);player.play().catch(()=>alert('此音檔無法播放，請選其他格式。'))}
+}
+let playing=[]
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){playing=[$('#music'),$('#surf')].filter(p=>!p.paused);playing.forEach(p=>p.pause())}
+ else{playing.forEach(p=>p.play().catch(()=>{}));playing=[];days()}
+})
+function syncClock(){
+ let d=new Date(),hr=d.getHours(),slot=hr<5||hr>=19?3:hr<11?0:hr<17?1:2
+ if(slot!==mode)choose(slot)
+ $('output').textContent=d.toTimeString().slice(0,5)+' · '+['晨光微醺','晴空蔚藍','落日餘暉','繁星入海'][slot]
+}
+function clockSet(on){clockOn=on;$('#clock').setAttribute('aria-pressed',on);if(on)syncClock();else choose(mode)}
+$('#clock').onclick=()=>{clockSet(!clockOn);popup();info(clockOn?'已跟隨裝置時間':'已切換為手動時段')}
+setInterval(()=>{if(clockOn)syncClock();days()},15000)
+function awake(){if(stop)B[1].click()}
+$('#tree').onclick=()=>{treeOn=!treeOn;$('#tree').setAttribute('aria-pressed',treeOn);popup();reset();if(treeOn){clockSet(false);choose(3);awake()}}
+function celebrate(){awake();clockSet(false);choose(3);reset();party=t;meteor=t}
+$('#wish').onclick=()=>{popup();celebrate()}
+function exitTour(){if(!orbit)return;orbit=false;document.body.classList.remove('cinema');reset()}
+$('#tour').onclick=()=>{popup();awake();reset();orbit=true;orbitStart=t;document.body.classList.add('cinema')}
+$('#leave').onclick=exitTour
+addEventListener('keydown',ev=>{if(ev.key==='Escape')exitTour()})
+$('#snap').onclick=()=>{
+ popup()
+ const link=document.createElement('a')
+ link.download='心嶼-'+localDay()+'.png';link.href=c.toDataURL('image/png');link.click();info('已建立無介面的風景照')
+}
+function easeScene(dt){
+ if(orbit){
+  let u=(t-orbitStart)*Math.PI/25
+  A=(Math.round((A-u)/6.283))*6.283+u
+  E=.52+.17*sin(u*2);Z=1+.12*sin(u*3)+.12*(1-cos(u))
+ }
+ let dest=palettes[mode]
+ if(previous===mode&&transition>=1)return
+ if(previous!==mode){previous=mode;origin=paint.slice();transition=0;startAlt=alt;startDark=darkness}
+ transition=Math.min(1,transition+dt*.64)
+ let v=transition**2*(3-2*transition)
+ paint=dest.map((end,i)=>'#'+[1,3,5].map(j=>Math.round(parseInt(origin[i].slice(j,j+2),16)*(1-v)+parseInt(end.slice(j,j+2),16)*v).toString(16).padStart(2,'0')).join(''))
+ alt=startAlt+([.57,.43,.78,.56][mode]-startAlt)*v;darkness=startDark+((mode===3?1:0)-startDark)*v
+}
+let origin=paint.slice(),transition=1,startAlt=alt,startDark=0
+function floatingBottle(){
+ let X=W*(.21+.018*sin(t*.52)),Y=H*(W<H?.688:.78)+4*sin(t*1.5)
+ bottleXY=[X,Y];if(f>.1||z>1.55||orbit)return
+ g.save();g.translate(X,Y);g.scale(.98,.98)
+ glow(0,-10,38,38,'#ffdf9977')
+ oval(0,4,24,3,'#ffffff55');oval(0,5,17,1.8,'#39254866')
+ g.rotate(-.42+.12*sin(t*1.6))
+ art('M-5 -29L5 -29V-22Q11 -19 11 -14V0Q11 5 6 5H-6Q-11 5 -11 0V-14Q-11 -19 -5 -22Z','#66e5ddb8','#e9fff8',1.6)
+ poly('#cf874d',-4,-34,4,-34,3,-27,-3,-27)
+ art('M-7 -14L6 -17L8 -3L-5 -1Z','#fff1cf')
+ art('M0 -5 C-10 -11 -2 -13 0 -10 C3 -14 8 -11 0 -5','#df4356')
+ line(-8,-15,-8,-5,'white',1.8);line(-6,-26,6,-26,'#ffdb80',2.5);g.restore()
+}
+function festival(add){
+ if(!treeOn)return
+ add(0,-90,0,()=>{
+ g.save();g.scale(.92,.92)
+ glow(0,-80,122,140,'#ffbe5066')
+ line(0,-25,0,0,'#7a442a',15)
+ for(let j=0;j<4;j++){
+ let y=-10-j*30,b=61-j*10
+ poly(grad(y-61,y,'#488570','#0c4c48'),-b,y,0,y-68,b,y)
+ for(let i=0;i<=12;i++){
+ let u=i/6-1,x=u*b*.93,v=y-6-u*u*17
+ if(i)line(x-b*.155,y-6-(u-1/6)**2*17,x,v,'#fada83',1.5)
+ glow(x,v,11,11,'#ffca5988');oval(x,v,2.2+sin(i+j+t*2)*.55,2.2,'#fff4aa')
+ if(i%3===1)oval(x,v-10,3.8,4,i%2?'#f35760':'#fdc048')
+ }
+ }
+ glow(0,-163,45,45,'#ffcc60');art('M0 -181L4 -168L19 -166L7 -157L11 -144L0 -152L-11 -144L-7 -157L-19 -166L-4 -168Z','#fff5b5','#ffbd52',1.6)
+ g.restore()
+ })
+}
+function sparkle(){
+ if(treeOn)for(let j=0;j<86;j++){
+ let x=W*((j*.618+sin(j+t*.7)*.023+1)%1),y=(j*173+t*(12+j%21))%H
+ oval(x,y,1+j%3*.5,1+j%3*.5,'#fffeefaa')
+ }
+ for(let j=0;j<4;j++){
+ let u=(t-party-j*1.17)/2.7
+ if(u<0||u>=1)continue
+ const x=W*[.52,.29,.75,.5][j],y=H*(.135+j%2*.046),s=Math.min(H,W)*.0075*(1-(1-u)**4)
+ g.save();g.globalAlpha=Math.min(1,3*(1-u));let color=['#ff8baf','#ffe593','#94eeff','#ffb6ce'][j]
+ for(let i=0;i<84;i++){
+ let [dx,dy]=heart(i*pi/42,s/20),X=x+dx,Y=y+dy+u*u*32
+ line(X,Y,X-dx*(1-u)*.11,Y-dy*(1-u)*.11,color,1.4);oval(X,Y,1.4,1.4,'#fff9db')
+ if(i%3===0)glow(X,Y,8,8,color)
+ }
+ g.restore()
+ }
+}
+let last=0;function loop(now){requestAnimationFrame(loop);if(now-last<30)return;let dt=Math.min(.1,(now-last)/1000);last=now;if(!stop)t+=dt;easeScene(dt);let k=1-Math.exp(-dt*7);a+=(A-a)*k;e+=(E-e)*k;z+=(Z-z)*k;f+=(F-f)*k;draw()}requestAnimationFrame(loop)
 </script></html>
