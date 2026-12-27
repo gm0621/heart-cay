@@ -101,14 +101,20 @@ body.film:after{inset:auto 0 0}
 #journal16 #letters16 .fresh18 small{color:#ffe5ac}
 #last18{color:#a9e3d7;font-size:12px}
 </style>
-<dialog id="bottles18" aria-label="海上的漂流瓶">
+<style>
+dialog .home19{margin:12px 0 0;width:100%;min-height:44px;border-radius:14px;justify-content:center}
+#note button.home19{background:#f8e4ca;color:#693e35;border:1px solid #a9715559}
+#editor .x19,#note .x19{position:absolute;right:12px;top:12px;width:42px;height:42px;padding:0;justify-content:center;font:22px system-ui;border-radius:50%}
+#note .x19{color:#66372a;background:#f8e4ca}
+#editor h2,#note h2,#bottles18 h2{padding-right:34px;overflow-wrap:anywhere}
+</style><dialog id="bottles18" aria-label="海上的漂流瓶">
 <button id="leave18" aria-label="收起漂流瓶">×</button>
 <small>POSTE　·　心嶼</small><h2>海上的漂流瓶</h2>
 <p id="message18" role="status"></p>
 <button id="drift18" hidden>讀新信</button>
 <div class="grid"><button id="mine18">讀本機的信</button><button id="box18">共同信匣</button></div>
 <button id="send18">寫一封瓶中信</button>
-<p>把信交給海，也可以約好哪一天再拆。寄出的信會收藏在小木屋的共同信匣。</p>
+<p>把信交給海，也可以約好哪一天再拆。寄出的信會收藏在小木屋的共同信匣。</p><button class="home19" type="button">回到小島</button>
 </dialog><dialog id="journal16" aria-label="兩個人的手記">
 <button id="exit16" aria-label="關閉信匣">×</button><small>LETTERS　·　心嶼</small><h2>兩個人的手記</h2>
 <div class="grid"><button id="local16">本機信匣</button><button id="shared16">共同信匣</button></div>
@@ -117,7 +123,7 @@ body.film:after{inset:auto 0 0}
 <p id="last18"></p><div id="session16" class="grid" hidden><button id="sync16">重新同步</button><button id="logout16">登出</button></div>
 <div id="tools16" class="grid"><button class="accent" id="new16">寫一封信</button><button id="export16">匯出備份</button><button id="import16">匯入到本機</button><button id="more16">載入更多</button></div>
 <input hidden id="file16" type="file" accept=".json,application/json">
-<button hidden id="compose18">♡　寫瓶中信或時光膠囊</button><div id="sealed18" hidden></div><div id="letters16"></div><p id="foot16"></p></dialog><dialog id="panel" aria-label="島嶼手記"><button id="close" aria-label="關閉">×</button><h2>島嶼手記</h2>
+<button hidden id="compose18">♡　寫瓶中信或時光膠囊</button><div id="sealed18" hidden></div><div id="letters16"></div><p id="foot16"></p><button type="button" class="home19">回到小島</button></dialog><dialog id="panel" aria-label="島嶼手記"><button id="close" aria-label="關閉">×</button><h2>島嶼手記</h2>
 <button id="film15">▷　陪我一下 <small>45 SEC</small></button>
 <div id="climate" role="group" aria-label="島上天氣"></div>
 <div class="grid"><button id="full15">全螢幕沉浸</button><button id="wall15">紀念桌布</button></div>
@@ -134,12 +140,12 @@ body.film:after{inset:auto 0 0}
 <label>自選背景音樂<input type="file" accept="audio/*" id="song"></label><audio controls loop id="music"></audio>
 <label>海浪或其他環境音<input type="file" accept="audio/*" id="sea"></label><audio controls loop id="surf"></audio></details>
 <p>點小木屋開信匣，點海上的漂流瓶讀信。環島時點一下畫面，即可回到手動操作。</p></dialog>
-<dialog id="editor"><h2>我們的紀念日</h2><form id="memory">
+<dialog id="editor"><button class="x19" type="button" aria-label="關閉寫信，回到小島">×</button><h2>我們的紀念日</h2><form id="memory">
 <div class="grid"><label>署名<input id="fromName" maxlength="10" placeholder="我的名字"></label><label>收信人<input id="toName" maxlength="10" placeholder="你的名字"></label></div>
 <label>在一起的第一天<input type="date" id="since"></label><label>給你的信<textarea id="words" rows="5" maxlength="1000"></textarea></label>
 <div id="timer18" hidden><label><input type="checkbox" id="later18">指定開信日期</label><input id="date18" aria-label="開信日期" type="date" hidden disabled><p>以台灣時間當天凌晨 0 點開啟。到期前，雙方都看不到信件內容。</p></div><p id="draft16"></p>
 <button id="save" type="submit">儲存並讀信</button><div class="grid" style="margin-top:10px"><button type="button" id="cancel">返回</button><button type="button" id="clear">清除個人設定</button></div></form></dialog>
-<dialog id="note"><small>ÎLE D’AMOUR</small><h2 id="recipient"></h2><p id="context16"></p><p id="letterBody"></p><div id="signature"></div><div class="grid"><button hidden id="share16">轉寄為瓶中信</button><button id="reply">編輯手記</button><button id="fold">收起信紙</button></div></dialog>
+<dialog id="note"><button class="x19" type="button" aria-label="收起信件，回到小島">×</button><small>ÎLE D’AMOUR</small><h2 id="recipient"></h2><p id="context16"></p><p id="letterBody"></p><div id="signature"></div><div class="grid"><button hidden id="share16">轉寄為瓶中信</button><button id="reply">編輯手記</button><button id="fold">回信匣</button></div><button class="home19" type="button">回到小島</button></dialog>
 <dialog id="postcard"><h2>這一刻的心嶼</h2><img id="capture" alt="心嶼風景照" style="display:block;width:100%;max-height:54dvh;object-fit:contain;user-select:auto;-webkit-touch-callout:default"><p>可長按圖片儲存，或點下方下載 PNG。</p><div class="grid"><a id="getPhoto" style="background:#ffe0af;color:#57312e;border-radius:24px;display:grid;place-items:center;text-decoration:none">下載 PNG</a><button id="dismiss">回到島上</button></div></dialog><button id="leave">結束環島</button><div id="toast" role="status" hidden></div><script>
 const $=x=>document.querySelector(x), c=$('canvas'),g=c.getContext('2d'),B=[...document.querySelectorAll('aside button:not(#open):not(#audioSwitch),nav button,footer button')],pi=Math.PI,{cos,sin,abs,pow}=Math;
 function icon(i,d){B[i].querySelector('svg')?.remove();B[i].insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>');B[i].ariaLabel=B[i].title||B[i].textContent}
@@ -762,7 +768,7 @@ function dock18(){
  after18=false;refresh18();popup(seaPost);soundFX('letter')
  if(user16)sync16()
 }
-$('#leave18').onclick=()=>popup()
+
 $('#box18').onclick=()=>open16(true)
 $('#mine18').onclick=readLetter
 $('#drift18').onclick=()=>{
@@ -854,18 +860,28 @@ function edit16(reply=false,copy=null,asBottle=false){
  $('#timer18').hidden=!bottle18;clock18.checked=false;date18.value=''
  date18.min=new Date(Date.parse(day18())+86400000).toISOString().slice(0,10);setTimer18()
  if(bottle18)$('#editor h2').textContent=reply?'寄回一封瓶中信':'寫一封瓶中信'
- $('#clear').hidden=cloud16||!rows.length;popup(editor);editor.scrollTop=0
+ $('#clear').hidden=cloud16||!rows.length;start19=draft19();popup(editor);editor.scrollTop=0
 }
 $('#book16').onclick=()=>open16(!!user16)
 $('#local16').onclick=()=>open16()
 $('#shared16').onclick=()=>open16(true)
-$('#exit16').onclick=()=>popup(panel)
+function island19(){
+ if(busy16)return
+ if(editor.open&&changed19()&&!confirm('這封信尚未儲存，要放棄修改並回到小島嗎？'))return
+ after18=false;popup();idle=t
+}
+let start19=''
+function draft19(){return JSON.stringify(['fromName','toName','since','words','date18'].map(k=>$('#'+k).value).concat(clock18.checked))}
+function changed19(){return start19!==draft19()}
+for(const b of document.querySelectorAll('.home19,.x19,#exit16,#leave18'))b.onclick=island19
+for(const d of [seaPost,note,journal,editor])d.addEventListener('cancel',ev=>{ev.preventDefault();island19()})
 $('#new16').onclick=()=>edit16()
 $('#edit').onclick=()=>{cloud16=false;edit16(false,mem)}
 $('#more16').onclick=()=>{limit16+=15;render16()}
 $('#reply').onclick=()=>edit16(true)
 $('#share16').onclick=()=>{if(user16){cloud16=true;edit16(false,selected16,true)}}
-$('#fold').onclick=$('#cancel').onclick=()=>open16(cloud16)
+$('#fold').onclick=()=>open16(cloud16)
+$('#cancel').onclick=()=>{if(!busy16&&(!changed19()||confirm('這封信尚未儲存，要放棄修改並回信匣嗎？')))open16(cloud16)}
 $('#paper').onclick=dock18
 $('#close').onclick=()=>popup()
 function readLetter(){
