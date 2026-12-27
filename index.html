@@ -45,7 +45,7 @@ body.cinema :is(aside,header,nav,footer,#hint,#tip,#say){display:none}body.cinem
 <p>只存在這台裝置的瀏覽器。分享網址不會帶出內容。風景照會保留沙灘刻字。</p>
 <button id="save" type="submit">儲存並讀信</button><div class="grid" style="margin-top:10px"><button type="button" id="cancel">返回</button><button type="button" id="clear">清除個人設定</button></div></form></dialog>
 <dialog id="note"><small>ÎLE D’AMOUR</small><h2 id="recipient"></h2><p id="letterBody"></p><div id="signature"></div><div class="grid"><button id="reply">編輯手記</button><button id="fold">收起信紙</button></div></dialog>
-<button id="leave">結束環島</button><div id="toast" role="status" hidden></div><script>
+<dialog id="postcard"><h2>這一刻的心嶼</h2><img id="capture" alt="心嶼風景照" style="display:block;width:100%;max-height:54dvh;object-fit:contain;user-select:auto;-webkit-touch-callout:default"><p>可長按圖片儲存，或點下方下載 PNG。</p><div class="grid"><a id="getPhoto" style="background:#ffe0af;color:#57312e;border-radius:24px;display:grid;place-items:center;text-decoration:none">下載 PNG</a><button id="dismiss">回到島上</button></div></dialog><button id="leave">結束環島</button><div id="toast" role="status" hidden></div><script>
 const $=x=>document.querySelector(x), c=$('canvas'),g=c.getContext('2d'),B=[...document.querySelectorAll('aside button:not(#open),nav button,footer button')],pi=Math.PI,{cos,sin,abs,pow}=Math;
 function icon(i,d){B[i].querySelector('svg')?.remove();B[i].insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>');B[i].ariaLabel=B[i].title||B[i].textContent}
 let paths=['M12 21L3 12C-2 5 7 0 12 7C17 0 26 5 21 12Z','M8 5V19M16 5V19','M5 12H19M12 5V19','M5 12H19','M4 4V10H10M4 10A8.5 8.5 0 1 1 5 17','M2 16H22M6 20H18M6 16A6 6 0 0 1 18 16M12 3V6M3 7L5 9M21 7L19 9','M17 12A5 5 0 1 1 7 12A5 5 0 1 1 17 12M12 2V4M12 20V22M2 12H4M20 12H22M5 5L6 6M18 18L19 19M5 19L6 18M18 6L19 5','M2 15H22M5 19H19M6 15A6 6 0 0 1 18 15M12 2V6M10 4L12 6L14 4','M20 15A9 9 0 0 1 9 4A9 9 0 1 0 20 15ZM17 3V9M14 6H20'];paths.forEach((d,i)=>icon(i,d))
@@ -376,7 +376,7 @@ const key6='heartCay.v6',defaultLetter='如果能把今天裝進一個瓶子，�
 let mem={},toastTimer,treeOn=false,orbit=false,bottleXY=[],party=-50,clockOn=false,previous=2,paint=palettes[2].slice(),alt=.78,darkness=0,clockKey='',orbitStart=0
 try{mem=JSON.parse(localStorage.getItem(key6)||'{}')||{}}catch{}
 const panel=$('#panel'),editor=$('#editor'),note=$('#note')
-function popup(id){for(let d of [panel,editor,note])if(d.open)d.close();if(id)id.showModal()}
+function popup(id){for(let d of [panel,editor,note,$('#postcard')])if(d.open)d.close();if(id)id.showModal()}
 function info(s){clearTimeout(toastTimer);$('#toast').textContent=s;$('#toast').hidden=false;toastTimer=setTimeout(()=>$('#toast').hidden=true,2600)}
 function localDay(){let d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
 function days(){
@@ -435,9 +435,10 @@ $('#leave').onclick=exitTour
 addEventListener('keydown',ev=>{if(ev.key==='Escape')exitTour()})
 $('#snap').onclick=()=>{
  popup()
- const link=document.createElement('a')
- link.download='心嶼-'+localDay()+'.png';link.href=c.toDataURL('image/png');link.click();info('已建立無介面的風景照')
+ const link=$('#getPhoto')
+ link.download='心嶼-'+localDay()+'.png';link.href=c.toDataURL('image/png');$('#capture').src=link.href;popup($('#postcard'))
 }
+$('#dismiss').onclick=()=>popup()
 function easeScene(dt){
  if(orbit){
   let u=(t-orbitStart)*Math.PI/25
