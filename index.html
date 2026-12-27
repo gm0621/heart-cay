@@ -36,7 +36,7 @@ canvas{-webkit-touch-callout:none;-webkit-user-select:none}
 </style>
 <button id="hint" hidden aria-label="心動手冊"><svg viewBox="0 0 40 40"><defs><clipPath id="glass"><path d="M20 36C13 30 1 22 2 12C3 2 15 1 20 9C25 1 37 2 38 12C39 22 27 30 20 36Z"/></clipPath></defs><g clip-path="url(#glass)"><rect width="40" height="40" fill="#ffc5b84d"/><rect id="liquid" width="40" height="40" y="36" fill="#fa5975"/><ellipse cx="11" cy="10" rx="5" ry="2.5" transform="rotate(-32 11 10)" fill="#fffa"/></g><path stroke="#ffe6ce" d="M20 36C13 30 1 22 2 12C3 2 15 1 20 9C25 1 37 2 38 12C39 22 27 30 20 36Z"/></svg><span id="percent">0%</span><span>心動互動　›</span></button>
 <dialog id="moments" aria-label="心動手冊"><button id="closeMom" aria-label="關閉心動手冊">×</button><h2>心動時刻</h2><p id="progress10"></p>
-<div class="grid" id="actions10"></div><p>每次互動增加 10%，點亮的驚喜可以重播。</p><div id="rewards"></div><p>靜靜待一會兒，看看她靠在肩上睡著的樣子。進度只保存在此瀏覽器。</p></dialog><style>
+<div class="grid" id="actions10"></div><p>每次互動增加 10%，點亮的驚喜可以重播。</p><div id="rewards"></div><p>靜靜待一會兒，兩人會偷偷互動。進度只保存在此瀏覽器。</p></dialog><style>
 #open{padding:0 15px;font-size:14px}aside{gap:7px}#days{display:block;margin-top:10px;font:14px system-ui;letter-spacing:2px}
 dialog{width:min(410px,93vw);max-height:88dvh;overflow:auto;border:1px solid #fff8;border-radius:26px;background:#20213cf7;color:#fff8e7;padding:22px;box-shadow:0 18px 70px #20132988;scrollbar-width:thin}
 dialog::backdrop{background:#12152a60;backdrop-filter:blur(5px)}
@@ -52,8 +52,23 @@ dialog input,dialog textarea{font:16px system-ui;display:block;background:#11142
 body.cinema :is(aside,header,nav,footer,#hint,#tip,#say){display:none}body.cinema #leave{display:flex;opacity:.15}body.cinema #leave:is(:hover,:focus){opacity:1}
 @media(max-width:600px){#open{padding:0 11px;font-size:13px}aside{gap:5px}header small{letter-spacing:2px}#days{font-size:12px}#toast{top:28%;font-size:12px}}
 </style>
-<dialog id="panel" aria-label="島嶼手記"><button id="close" aria-label="關閉">×</button><h2>島嶼手記</h2>
-<button id="paper"><b>♡　漂流瓶裡的信　↗</b><span id="excerpt"></span></button>
+<style>
+#film15{width:100%;margin:2px 0 12px;height:56px;justify-content:space-between;background:linear-gradient(115deg,#edb296,#fbdcbd);color:#502839;border-radius:16px;font:600 17px serif;letter-spacing:2px}
+#film15 small{font:12px Georgia;letter-spacing:2px}
+#climate{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:0 0 13px}
+#climate button{font-size:13px;padding:0;border-radius:12px;min-width:0}
+#climate [aria-pressed=true]{color:#ffe6bc;border-color:#ffc99a;background:#db95612e}
+#verse{position:fixed;bottom:9%;width:100%;text-align:center;white-space:pre-line;pointer-events:none;font:clamp(16px,2vw,26px)/1.9 'Songti TC',serif;letter-spacing:.1em;color:#fff6de;text-shadow:0 2px 5px #150e27,0 0 14px #110e24}
+body.film #leave,body.cinema #toast{display:none}
+body.film canvas{cursor:pointer}
+body.film:before,body.film:after{content:'';position:fixed;inset:0 0 auto;height:5vh;background:#100f1c;pointer-events:none;z-index:3}
+body.film:after{inset:auto 0 0}
+#panel button:focus-visible{outline:2px solid #fff3ca}
+</style><div id="verse" aria-live="polite"></div><dialog id="panel" aria-label="島嶼手記"><button id="close" aria-label="關閉">×</button><h2>島嶼手記</h2>
+<button id="film15">▷　陪我一下 <small>45 SEC</small></button>
+<div id="climate" role="group" aria-label="島上天氣"></div>
+<div class="grid"><button id="full15">全螢幕沉浸</button><button id="wall15">紀念桌布</button></div>
+<p>選天氣看兩人的小動作。播放「陪我一下」時，點畫面即可結束。開啟喇叭可聽見海浪與配樂。</p><button id="paper"><b>♡　漂流瓶裡的信　↗</b><span id="excerpt"></span></button>
 <button id="moment">心動時刻</button><div class="grid">
 <button id="edit">寫信與紀念日</button><button id="snap">儲存風景照</button>
 <button id="tree" aria-pressed="false">聖誕燈樹</button><button id="wish">許願與煙火</button>
@@ -61,7 +76,7 @@ body.cinema :is(aside,header,nav,footer,#hint,#tip,#say){display:none}body.cinem
 </div>
 <details><summary>浪漫配樂與音效</summary>
 <button id="soundPanel" aria-pressed="false">開啟配樂與音效</button>
-<label for="scoreVolume">原創配樂 · 靠近一點</label><div class="level"><input id="scoreVolume" type="range" min="0" max="100" value="61"><span></span></div><p>跟著日照變換琴聲，靠近彼此或讀信時多一層和聲。</p><label for="windVolume">微風與玻璃風鈴</label><div class="level"><input id="windVolume" type="range" min="0" max="100" value="46"><span></span></div>
+<label for="scoreVolume">原創配樂 · 靠近一點</label><div class="level"><input id="scoreVolume" type="range" min="0" max="100" value="61"><span></span></div><p>跟著日照變換琴聲，靠近彼此或讀信時多一層和聲。</p><label for="windVolume">海浪、雨聲與風鈴</label><div class="level"><input id="windVolume" type="range" min="0" max="100" value="46"><span></span></div>
 <label for="effectVolume">互動音效</label><div class="level"><input id="effectVolume" type="range" min="0" max="100" value="55"><span></span></div><p>播放自選音樂時，內建配樂會淡出。暫停自選音樂即可恢復。自選音檔只在這次開啟期間有效。</p>
 <label>自選背景音樂<input type="file" accept="audio/*" id="song"></label><audio controls loop id="music"></audio>
 <label>海浪或其他環境音<input type="file" accept="audio/*" id="sea"></label><audio controls loop id="surf"></audio></details>
@@ -120,7 +135,7 @@ function show10(n){
  if(n===2){if(!F){reset();near()}petals=t}
  if(n===3){reset();pairTime=t}
  if(n===4){reset();cloudTime=t}
- if(n===5){reset();near();finalTime=t;petals=t;kind=10;act=idle=t;words10=[]}
+ if(n===5){setWeather(0);reset();near();finalTime=t;petals=t;kind=10;act=idle=t;words10=[]}
  if(n!==5)info(['','20% · 眼裡都是你','40% · 一場花雨','60% · 看左邊的海豚','80% · 天上的心形雲'][n])
 }
 function interact(i){
@@ -142,13 +157,19 @@ function interact(i){
 function smooth10(n){n=Math.min(1,Math.max(0,n));return n*n*(3-2*n)}
 let finaleWide=false
 function feelings(){
- if(t-idle>16&&t-act>8&&F&&!document.querySelector('dialog[open]')){idle=act=t;kind=9;words10=talk10[9]}
- if(queued&&t-act>4.85&&!document.querySelector('dialog[open]'))show10(queued)
+ if(!film&&!stop)daily15()
+ if(!film&&queued&&t-act>4.85&&!document.querySelector('dialog[open]'))show10(queued)
  let dt=t-act,duration=kind===9?8:5.75
  pose=smooth10(dt/.93)*smooth10((duration-dt)/1.1)
- look=pose;lean=[1,2,9,10].includes(kind)?pose:0;hug=kind===2?pose:0
+ look=pose;lean=[1,2,9,10,17,23].includes(kind)?pose:0;hug=[2,23].includes(kind)?pose:0
+ wind15=sin(t*1.86)*.07+.026*sin(t*3.2)
+ if(kind===15)lean=pose*.33*sin(dt*6)
+ if(kind===14)look=pose*smooth10((dt-1)*2)
+ if(kind===11)look=pose*(1-1.85*smooth10((dt-2.3)*2))
+ if(kind===20)hug=pose*smooth10(dt-2)
+ if(kind===21)lean=pose*.4
  speech=words10[dt>2.42&&words10.length>1?1:0]||''
- let visible=dt<duration-.6&&F&&speech
+ let visible=dt<duration-.6&&F&&speech&&!film
  let elapsed=t-finalTime
  if(elapsed>=0&&elapsed<12){
   if(elapsed>=5&&!finaleWide){finaleWide=true;reset();clockSet(false);choose(3);party=meteor=t;soundFX('stars');petals=t}
@@ -175,10 +196,10 @@ function armPress(r){
  if(action>=0)pressTimer=setTimeout(()=>{if(tap&&pts.size===1){tap=null;clearTaps();interact(action)}},610)
 }
 choose(2);function reset(){clearTaps();clearTimeout(pressTimer);B[0].ariaLabel=B[0].title="情侶特寫";document.body.classList.remove("near");$("#hint").hidden=true;$("#focus span").textContent="靠近我們";act=-100;idle=t;A=Math.round(a/6.283)*6.283;Z=1;E=.54;F=0}
-function zoom(v){Z=Math.min(8,Math.max(.65,Z*v))}
+function zoom(v){if(film)return;Z=Math.min(8,Math.max(.65,Z*v))}
 B.forEach((b,i)=>b.onclick=()=>i>4?(soundFX("time"),clockOn&&clockSet(false),choose(i-5)):[()=>{if(F)return reset();reset();near()},()=>{stop=!stop;b.title=stop?'播放動畫':'暫停動畫';icon(1,stop?'M7 4L20 12L7 20Z':paths[1])},()=>zoom(1.25),()=>zoom(.8),reset][i]())
 let pts=new Map(),dist=()=>{let [[x,y],[u,v]]=[...pts.values()];return Math.hypot(x-u,y-v)||1}
-c.onpointerdown=r=>{if(orbit){exitTour();return}c.setPointerCapture(r.pointerId);pts.set(r.pointerId,[r.x,r.y]);tap=pts.size===1?[r.x,r.y]:null;idle=t;armPress(r)}
+c.onpointerdown=r=>{if(film||quiet){tap=null;leave15();return}if(orbit){exitTour();return}c.setPointerCapture(r.pointerId);pts.set(r.pointerId,[r.x,r.y]);tap=pts.size===1?[r.x,r.y]:null;idle=t;armPress(r)}
 c.oncontextmenu=r=>r.preventDefault()
 c.onpointerup=r=>{clearTimeout(pressTimer);
  if(!tap||Math.hypot(r.x-tap[0],r.y-tap[1])>7)return
@@ -290,16 +311,24 @@ function garden(add){
  })
 }
 function sky(P){
-let h=H*(.291-(e-.54)*.34),x=W*(.64+.09*sin(a)),y=h*alt,R=Math.min(W,H)*.052;
+let h=H*(.291-(e-.54)*.34),x=W*(.64+.09*sin(a)),y=h*(alt+(film?.27*smooth10((t-film.start-4)/7)*(1-smooth10((t-film.start-11)/6)):0)),R=Math.min(W,H)*.052;
 g.fillStyle=grad(0,h,...P.slice(0,3));g.fillRect(0,0,W,h+1)
 g.save();g.globalAlpha=darkness;for(let i=0;i<260;i++)oval(rand()*W,rand()*h,rand()*1.2,.7,'#ffffffaa')
-if(darkness>.01)heavens(h);g.restore();glow(x,y,R*5,R*5,P[9]+'aa');glow(x,y,R*2,R*2,P[9]);oval(x,y,R,R,P[9])
+if(darkness>.01)heavens(h);g.restore();sky15(h);glow(x,y,R*5,R*5,P[9]+'aa');glow(x,y,R*2,R*2,P[9]);oval(x,y,R,R,P[9])
 for(let i=0;i<33;i++){let u=((rand()*1.5+t*.002)%1.5-.25)*W,v=h*(.28+.7*rand()),b=rand()*W*.12;for(let j=0;j<16;j++)oval(u+rand()*b,v+rand()*6,b*rand()*.7,rand()*h*.022,'#fff4e014')}
 for(let j=0;j<3;j++){g.fillStyle=['#65377726','#52346636','#30295245'][j];g.beginPath();g.moveTo(0,h);for(let i=0;i<=W;i+=2)g.lineTo(i,h-(.5+.24*sin(i*.016+j*4)+.11*cos(i*.048)+.06*rand())*h*.37*pow(abs(i/W-.55)*1.85,1.5));g.lineTo(W,h);g.fill()}
 g.fillStyle=grad(h,H,P[3],P[4],P[5],P[6]);g.fillRect(0,h,W,H-h)
 glow(x,h,R*3,H*.64,P[9]+'77')
+if(darkness>.02){
+ g.save();g.globalAlpha=darkness*.62
+ for(let i=0;i<126;i++){
+ let p=i/126,l=sin(i*17+t)*R*.43,v=h+p*(H-h)*.84,u=x+l*(1+p*2)
+ oval(u,v,R*(.4+.32*sin(t*2+i))*(1+p),.83,'#ffeac777')
+ }
+ g.restore()
+}
 for(let i=0;i<(W<600?2100:3700);i++){let v=rand()**2,u=rand(),l=(.2+v)*rand()*38,Y=h+v*(H-h),X=i<(W<600?480:1100)?x+(u-.5)*(R*2+v*W*.47):u*W;X+=sin(i+t*1.2)*l*.45;oval(X,Y+sin(i+t)*v*3,l,.35+v*1.45,i<(W<600?480:1100)?P[9]+(sin(i+t*2)>.3?'bb':'33'):i%2?'#ffffff25':'#221a4b18')}
-cloud10(h);voyage(h);for(let i=0;i<6;i++){let u=W*(.39+i*.026)+18*sin(t*.19+i*.4),v=h*(.54+sin(i*4)*.09)+sin(t+i)*4;for(let j of [-1,1])line(u,v,u+6*j,v-3+sin(t*3+i)*2,'#402941bb',1.4)}
+cloud10(h);if(!(kind===13&&t-act<5))voyage(h);for(let i=0;i<6;i++){let u=W*(.39+i*.026)+18*sin(t*.19+i*.4),v=h*(.54+sin(i*4)*.09)+sin(t+i)*4;for(let j of [-1,1])line(u,v,u+6*j,v-3+sin(t*3+i)*2,'#402941bb',1.4)}
 }
 function pt(x,d,h=0){return [(x*cos(a)-d*sin(a)),(x*sin(a)+d*cos(a)-f*177)*e-h*Math.sqrt(1-e*e)]}
 function heart(u,k=1){return [320*sin(u)**3*k,(-13*cos(u)+5*cos(2*u)+2*cos(3*u)+cos(4*u)-2)*20*k]}
@@ -412,13 +441,13 @@ function cloud10(h){
  g.restore()
 }
 function couple(){
-const kiss=kind===5?pose:0,cheek=kind===4?pose:0,brow=kind===10?pose:0
+const steal=kind===14?pose*smooth10((3-(t-act))*1.8):0,kiss=kind===5?pose:0,cheek=kind===4?pose:0,brow=kind===10?pose:0
 const ink='#36202a',skin='#ffbd94',dark='#242536'
 g.save();g.lineJoin='round'
 oval(0,1,36,7,'#3d23396b')
 for(const side of [-1,1]){
  const her=side===1
- g.save();g.translate(side*12,0);line(0,-19,0,-27,skin,6.5)
+ g.save();g.translate(side*12,0);g.scale(1,1+.018*sin(1.7*t+side));line(0,-19,0,-27,skin,6.5)
  for(const j of [-1,1]){
   const y=14+sin(t*1.7+side+j)*1.8
   line(j*5,0,j*6,y,her?'#414056':'#34415b',6.6)
@@ -426,7 +455,7 @@ for(const side of [-1,1]){
   oval(j*6,y+1,4,2.6,'#f4e2cc');oval(j*6,y,4,2.2,her?'#c08168':dark)
  }
  if(her)art('M-11 -36 Q-16 -19 -10 -13 Q0 -4 15 -11 Q12 -19 13 -34Z','#432536')
- g.save();g.translate(side*7,-18);g.rotate(side*hug*.58);g.globalAlpha=1-hug-(her&&kind===8?pose:0)
+ g.save();g.translate(side*7,-18);g.rotate(side*hug*.58);g.globalAlpha=Math.max(0,1-hug-(her&&kind===8||kind===18||kind===20||!her&&kind===13?pose:0)-(!her&&weather===1&&kind!==2?1:0))
  line(0,0,side*10,16,her?'#403444':'#222b47',7)
  line(side*9,15,side*10,17,her?'#655564':'#e7decc',5.6)
  oval(side*11,18,3.4,2.45,skin,side*.4)
@@ -450,7 +479,7 @@ for(const side of [-1,1]){
   g.restore()
  }else{
   g.save();g.clip(new Path2D(torso))
-  for(let i=-10;i<=10;i+=1.2)line(i,-20,i*1.2,4,'#f9d6c61a',.31)
+  g.transform(1,wind15*.35,0,1,0,0);for(let i=-10;i<=10;i+=1.2)line(i,-20,i*1.2,4,'#f9d6c61a',.31)
   art('M-7 -21 L0 -9 L7 -21Z',skin)
   art('M-8 -20 L1 -6 M7 -20 L-2 -6',null,'#655565',2)
   art('M-5 -21 Q-4 -15 0 -14 Q4 -15 5 -21',null,'#ffe09f',.34)
@@ -466,11 +495,11 @@ g.save();g.globalAlpha=1-hug;oval(-1.1,-4,3.1,2.35,'#e99974',.25);oval(1.4,-4.4,
 line(-1,-5,1,-4,'#eb9a77',.7)
 g.restore();for(const her of (cheek+brow>.5?[true,false]:[false,true])){
  g.save()
- g.translate(her?12.8-3.7*lean-1.2*kiss: -12.8-.6*lean+1.2*kiss+6*cheek+5*brow,(her?-33+7*lean-2*kiss:-37-1.5*lean+2*kiss+3.7*cheek-3*brow)+.35*sin(t*1.7+Number(her)))
- if(kiss>.53||(!her&&cheek+brow>.55)){g.rotate(brow*.26);profile10(her);g.restore();continue}
+ if(her)g.translate(-4.7*steal,-1.2*steal);else if(kind===14)g.translate(0,-1.2*look);g.translate(her?12.8-3.7*lean-1.2*kiss: -12.8-.6*lean+1.2*kiss+6*cheek+5*brow,(her?-33+7*lean-2*kiss:-37-1.5*lean+2*kiss+3.7*cheek-3*brow)+.35*sin(t*1.7+Number(her)))
+ if((her&&steal>.54)||kiss>.53||(!her&&cheek+brow>.55)){g.rotate(brow*.26);profile10(her);g.restore();continue}
  g.rotate((her?.12-.19*look-.32*lean:-.09+.20*look)+.014*sin(t*1.5))
  const hair=her?grad(-15,20,'#78483a','#412736','#874833'):grad(-16,0,'#40333a','#191929')
- if(her){g.save();g.transform(1,0,.055*sin(t*2),1,0,0);art('M-12 1 Q-15 -14 0 -15 C16 -16 14 -1 15 7 Q16 15 20 15 Q14 19 10 15 Q13 21 16 21 Q7 23 6 9 L-9 11 Q-11 14 -14 13Z',hair,ink);g.restore()}
+ if(her){g.save();g.transform(1,0,wind15,1,0,0);art('M-12 1 Q-15 -14 0 -15 C16 -16 14 -1 15 7 Q16 15 20 15 Q14 19 10 15 Q13 21 16 21 Q7 23 6 9 L-9 11 Q-11 14 -14 13Z',hair,ink);g.restore()}
  for(let j of [-1,1])oval(j*11.7,2,2,3.2,'#eea17b')
  art('M-12 -3 C-12 -16 11 -16 12 -3 C13 6 8 12 0 12 Q-12 11 -12 -3Z',grad(-11,12,'#e8956f','#ffdbb1','#ffb38f'),'#bf6a52')
  g.save();g.translate((her?-1:1)*look*1.28,0)
@@ -478,7 +507,7 @@ g.restore();for(const her of (cheek+brow>.5?[true,false]:[false,true])){
   g.save();g.scale(j,1)
   oval(7,4,2.95,1.44,'#f87b6788');if(her&&[8,4,5,10].includes(kind))glow(7,4,5,3,'#ff556c'+Math.round(pose*203).toString(16).padStart(2,'0'))
   art('M2 -3 Q5 -5 8 -3.2',null,her?'#764336':'#39252a',her?.65:1)
-  if((her?lean+cheek:hug)>.7||(t+(her?.38:0))%4.7<.14)art('M2 1 Q5 -1 7 1',null,ink,.8)
+  if((kind===21&&pose>.6)||(her?lean+cheek:hug)>.7||(t+(her?.38:0))%4.7<.14)art('M2 1 Q5 -1 7 1',null,ink,.8)
   else{
    g.save();g.translate((her?-1:1)*j*look*.93,0);oval(4.8,.8,her?1.64:1.42,her?2.16:1.65,'#38202a')
    oval(4.8,1.65,1,.62,'#90503a');oval(4.27,.05,.51,.51,'white');g.restore()
@@ -492,7 +521,7 @@ g.restore();for(const her of (cheek+brow>.5?[true,false]:[false,true])){
  }
  if(!her)art('M-1.2 -.8 Q0 -1.4 1.2 -.8',null,ink,.8)
  art('M-.45 2.5 Q-1 3.6 .65 3.3',null,'#d17e63',.42)
- g.save();if(her)g.scale(.84,.85)
+ g.save();g.translate(0,5);g.scale(.85+.15*Math.abs(look),.72+.28*Math.abs(look));g.translate(0,-5);if(her)g.scale(.84,.85)
  art('M-5 5 Q0 6.6 5 5 Q.4 12.6 -5 5Z','#8d3940','#af5147')
  art('M-4.5 5.35 Q0 6.53 4.5 5.35 Q.4 9.4 -4.5 5.35Z','#fff8e9')
  g.restore();g.restore()
@@ -518,16 +547,16 @@ if(hug>.01){
  }
  g.restore()
 }
-gifts10();if(look)for(let j=0;j<5;j++){
+gifts10();gesture15();if(weather===1)canopy15();if(look>0)for(let j=0;j<5;j++){
  let p=((t-act)*.52+j/5)%1
  g.save();g.globalAlpha=look*sin(pi*p);g.translate((j%2?-1:1)*(24+10*p),-33-35*p);g.scale(.6+p,.6+p);art('M0 2C-7 -2 -2 -5 0 -3C3 -5 6 -2 0 2','#ff617c','#ffefd1',.35);g.restore()
 }
-let y=-67+3*sin(t*2);glow(0,y,18,16,'#ff9268aa');g.beginPath();g.moveTo(0,y+6);g.bezierCurveTo(-16,y-4,-4,y-11,0,y-5);g.bezierCurveTo(4,y-11,16,y-4,0,y+6);g.fillStyle='#ff465d';g.fill()
+let y=-67+3*sin(t*2);if(film)return;if(weather===1){glow(0,y,12,10,"#fff3ce55")}glow(0,y,18,16,'#ff9268aa');g.beginPath();g.moveTo(0,y+6);g.bezierCurveTo(-16,y-4,-4,y-11,0,y-5);g.bezierCurveTo(4,y-11,16,y-4,0,y+6);g.fillStyle='#ff465d';g.fill()
 }
 function draw(){
 feelings();seed=31;let P=paint;sky(P);seed=413;S=Math.min(W/810,H/665)*z;g.save();g.translate(W*.5,H*(.525+.075*f));g.scale(S,S);g.lineCap='round'
 for(let i=12;i>=0;i--)shore(1.03+i*.018,-14,'#5affef0c',0,.009)
-reef();for(let i=0;i<3;i++){let k=(i+t*.39)%3;shore(1+k*.044,-15,'rgba(255,252,226,'+(.75-k*.24)+')',3-k*.7,.009)}
+reef();foam15();for(let i=0;i<3;i++){let k=(i+t*.39)%3;shore(1+k*.044,-15,'rgba(255,252,226,'+(.75-k*.24)+')',3-k*.7,.009)}
 shore(1,-16,'#fff2cc');shore(1,-12,P[8]);shore(.998,-6,P[8]);shore(.99,0,grad(-155,160,P[7],'#fff0bd',P[7]))
 g.save();g.clip()
 seed=525;for(let i=0;i<1800;i++){let x=rand()*660-330,y=rand()*640-320;oval(...pt(x,y),rand()*2+.2,.7,i%2?'#ae5e393b':'#ffffff66')}
@@ -546,7 +575,7 @@ for(let j=0;j<20;j++){
 let d=78+j*10;poly(j%2?'#b76843':'#c78051',...pt(-37,d),...pt(37,d),...pt(37,d+9.8),...pt(-37,d+9.8));line(...pt(-37,d),...pt(37,d),'#754134',1);line(...pt(-30,d+3),...pt(21,d+3),'#f9b779',.8)
 if(j%5===0)for(let s of [-1,1])add(s*37,d,0,()=>{line(0,0,0,-16,'#6f3635',7);oval(0,-16,4,2,'#ffdf94');glow(0,-18,15,15,'#ffc247cc')})
 }
-if(mem.fromName||mem.toName){
+tracks15();if(mem.fromName||mem.toName){
  let names=[mem.fromName,mem.toName].filter(Boolean).join('  ♡  ')
  g.save();g.translate(...pt(0,12));g.rotate(Math.atan2(e*sin(a),cos(a)));g.textAlign='center';g.font='italic bold 20px Georgia,serif';g.fillStyle='#fff3b6';g.fillText(names,0,1.3,152);g.fillStyle='#9d562f';g.fillText(names,0,0,152);g.restore()
 }
@@ -557,7 +586,7 @@ for(let i=0;i<=24;i++){let u=i/24,x=(u-.5)*218;add(x,44,0,()=>{let y=-109+34*sin
 for(let i=0;i<65;i++){let x=rand()*400-200,d=rand()*225-110;if(abs(x)<45&&d>25)continue;add(x,d,0,()=>{let y=-25-20*sin(t+i);glow(0,y,6,6,'#ffe653a1');oval(0,y,1,1,'#ffffbc')})}
 items.sort((a,b)=>a[0]-b[0]).forEach(i=>i[1]());g.restore()
 if(darkness>.001){g.save();g.globalAlpha=darkness;g.fillStyle='#16155455';g.fillRect(0,0,W,H);for(let [x,d,y] of [[-175,-70,115],...Array.from({length:12},(_,i)=>[(i-5.5)*218/12,44,102-34*sin(pi*(i+.5)/12)])]){let [u,v]=pt(x,d);glow(W/2+u*S,H*(.525+.075*f)+(v-y)*S,26*S,26*S,'#ffdd78cc')}g.restore()}
-sparkle();shower10();floatingBottle()
+if(kind===13&&t-act<5)voyage(H*(.291-(e-.54)*.34));sparkle();shower10();if(!film)floatingBottle();air15()
 }
 const key6='heartCay.v6',defaultLetter='如果能把今天裝進一個瓶子，我想留下海風吹過的聲音，還有你轉過頭對我笑的那一秒。\n\n下次來，我們還坐在這裡，好嗎？'
 let mem={},toastTimer,treeOn=false,orbit=false,bottleXY=[],party=-50,clockOn=false,previous=2,paint=palettes[2].slice(),alt=.78,darkness=0,clockKey='',orbitStart=0
@@ -617,9 +646,9 @@ $('#tree').onclick=()=>{treeOn=!treeOn;$('#tree').setAttribute('aria-pressed',tr
 function celebrate(){soundFX('stars');awake();clockSet(false);choose(3);reset();party=t;meteor=t}
 $('#wish').onclick=()=>{popup();celebrate()}
 function exitTour(){if(!orbit)return;orbit=false;document.body.classList.remove('cinema');reset()}
-$('#tour').onclick=()=>{popup();awake();reset();orbit=true;orbitStart=t;document.body.classList.add('cinema')}
+$('#tour').onclick=()=>{popup();awake();reset();orbit=true;$('#leave').textContent='結束環島';orbitStart=t;document.body.classList.add('cinema')}
 $('#leave').onclick=exitTour
-addEventListener('keydown',ev=>{if(ev.key==='Escape')exitTour()})
+addEventListener('keydown',ev=>{if(ev.key==='Escape')leave15()})
 $('#snap').onclick=()=>{soundFX('photo');
  popup()
  const link=$('#getPhoto')
@@ -635,7 +664,7 @@ function easeScene(dt){
  let dest=palettes[mode]
  if(previous===mode&&transition>=1)return
  if(previous!==mode){previous=mode;origin=paint.slice();transition=0;startAlt=alt;startDark=darkness}
- transition=Math.min(1,transition+dt*.64)
+ transition=Math.min(1,transition+dt*(film&&mode===3?.14:.64))
  let v=transition**2*(3-2*transition)
  paint=dest.map((end,i)=>'#'+[1,3,5].map(j=>Math.round(parseInt(origin[i].slice(j,j+2),16)*(1-v)+parseInt(end.slice(j,j+2),16)*v).toString(16).padStart(2,'0')).join(''))
  alt=startAlt+([.57,.43,.78,.56][mode]-startAlt)*v;darkness=startDark+((mode===3?1:0)-startDark)*v
@@ -761,7 +790,7 @@ function playStep8(){
  const slice=step8%6,index=Math.floor(step8/6)%16,second=step8>=96
  const row=bars8[index],at=next8
  barChord=row
- tempo8+=([.316,.291,.333,.372][mode]-tempo8)*.08
+ tempo8+=((film?.35:[0,.394,.286,.313,.416,.365,.302,.406][weather]||[.316,.291,.333,.372][mode])-tempo8)*.08
  if(+scoreKnob.value&&$('#music').paused){
   const lull=kind===9&&pose>.1,hush=(mode===3?.73:1)*(lull?.57:t-finalTime<12?1.2:1),close=F||note.open||look>.4
   let slot=(second?[0,2,3,4,2,1]:[0,1,2,4,3,2])[slice]
@@ -778,7 +807,7 @@ function playStep8(){
   if(lead){
    strike8(lead,at+.018,(slice===0?.25:.186)*hush,3.19,.16)
    if((close||second)&&slice===0)strike8(row[3],at+.074,.091,2.95,-.23)
-   if(treeOn&&slice===0&&index%2===0)strike8(lead+12,at+.092,.041,2.2,.43)
+   if((treeOn||weather>=4||film)&&slice===0&&index%2===0)strike8(lead+12,at+.092,.041,2.2,.43)
   }
  }
  step8=(step8+1)%192
@@ -829,7 +858,7 @@ function setupSound(){
  air=ctx.createBufferSource();air.buffer=noiseBuffer;air.loop=true
  const filter=ctx.createBiquadFilter();filter.type='bandpass';filter.frequency.value=540;filter.Q.value=.67
  airLevel=ctx.createGain();airLevel.gain.value=.017
- air.connect(filter);filter.connect(airLevel);airLevel.connect(windBus);air.start()
+ air.connect(filter);filter.connect(airLevel);airLevel.connect(windBus);air.start();surf15()
  reflectLevels()
 }
 function voice(hz,end,delay,life,power,bus=fxBus,pan=0,attack=.012){
@@ -921,5 +950,229 @@ document.addEventListener('visibilitychange',()=>{
  else if(enabled)ctx.resume().then(start8).catch(()=>{enabled=false;displaySound()})
 })
 
-let last=0;function loop(now){requestAnimationFrame(loop);if(now-last<30)return;let dt=Math.min(.1,(now-last)/1000);last=now;if(!stop)t+=dt;easeScene(dt);let k=1-Math.exp(-dt*7);a+=(A-a)*k;e+=(E-e)*k;z+=(Z-z)*k;f+=(F-f)*k;draw()}requestAnimationFrame(loop)
+
+// Weather scenes and unscripted moments share the existing character rig.
+let weather=0,weatherAt=-99,film=null,quiet=false,scene=0,prev15=-1,wind15=0,sea15,rain15
+const names15=['晴朗','細雨','彩虹','花雨','初雪','流星','螢火','極光']
+const lines15={
+11:['看什麼？','沒什麼，剛好喜歡的人在這邊。'],
+12:['別動，頭髮跑到眼睛裡了。','好啦，換你靠過來。'],
+13:['看那邊！兩隻一起跳起來了。','牠們也來約會嗎？'],
+14:['啾。','等一下，我還沒準備好笑。'],
+15:['欸，偷戳我！','誰叫你一直偷看我。'],
+16:['有點涼了。','外套給妳，口袋借我放手。'],
+17:['你的肩膀都淋濕了。','那妳再靠過來一點。'],
+18:['妳看，彩虹。','真的耶，從海裡長出來了。'],
+19:['有一片花瓣，落在妳頭上。','幫我留著，當今天的書籤。'],
+20:['接到了！','手好冰，給我暖一下。'],
+21:['快許願。','我許好了。明年也要坐這裡。'],
+22:['牠們好像在畫什麼。','是我們這座島的形狀。'],
+23:['再靠近一點。','想把這片天空一起記住。']}
+function moment15(n){
+ scene=n;kind=n;act=idle=t;words10=lines15[n]||talk10[n]
+ if(n===13)pairTime=t
+ if(n===19)petals=t
+ if(n===21)meteor=t
+ if(n===14&&enabled)bell(1174,1,.045,fxBus,.15)
+}
+function daily15(){
+ if(orbit||queued||pts.size||t-idle<15||t-act<9||t-finalTime<13||document.querySelector('dialog[open]'))return
+ const list=[11,1,12,13,14,15,16,9,...(weather?[weather+16,weather+16]:[])]
+ let n=list[Math.floor(Math.random()*list.length)]
+ if(n===prev15)n=list[(list.indexOf(n)+1)%list.length]
+ prev15=n;moment15(n)
+}
+function setWeather(n){
+ weather=n;weatherAt=t
+ document.querySelectorAll('#climate button').forEach((b,i)=>b.setAttribute('aria-pressed',i===n))
+ if(rain15)rain15.gain.setTargetAtTime(n===1?.135:0,ctx.currentTime,.35)
+}
+names15.forEach((label,n)=>{
+ const b=document.createElement('button');b.textContent=label;$('#climate').append(b)
+ b.onclick=()=>{
+  popup();awake();queued=0;finalTime=-100;reset();setWeather(n);clockSet(false)
+  choose([2,0,1,2,0,3,3,3][n]);if(n){near();moment15(n+16)}
+  soundFX('time')
+ }
+})
+setWeather(0)
+function hide15(){
+ quiet=false;document.body.classList.remove('cinema')
+ if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})
+}
+$('#full15').onclick=async()=>{
+ popup();quiet=true;document.body.classList.add('cinema');$('#leave').textContent='退出沉浸'
+ try{await document.documentElement.requestFullscreen()}catch{}
+}
+document.addEventListener('fullscreenchange',()=>{if(quiet&&!document.fullscreenElement)hide15()})
+$('#wall15').onclick=()=>{
+ popup();soundFX('photo')
+ const k=Math.min(2.8,3000/Math.max(W,H)),w=c.width,h=c.height
+ try{
+ c.width=Math.round(W*k);c.height=Math.round(H*k);g.setTransform(k,0,0,k,0,0);draw()
+ g.textAlign='center';g.fillStyle='#fff5db';g.shadowColor='#201438';g.shadowBlur=7
+ g.font='20px Georgia,serif';g.fillText('心　嶼',W/2,H*.9)
+ g.font='12px Georgia';g.fillText('ÎLE D’AMOUR   ·   '+localDay().replaceAll('-',' . '),W/2,H*.9+21)
+ const link=$('#getPhoto');link.download='心嶼-'+names15[weather]+'-'+localDay()+'.png'
+ $('#capture').src=link.href=c.toDataURL('image/png');popup($('#postcard'))
+ }finally{resize();draw()}
+}
+const verse=$('#verse')
+$('#film15').onclick=()=>{
+ popup();let paused=stop;awake();clearTaps();queued=0;finalTime=party=petals=pairTime=cloudTime=-100
+ film={start:t,mode,weather,clockOn,A,E,Z,F,paused,index:-1,base:Math.round(a/(2*pi))*2*pi}
+ reset();clockSet(false);choose(2);setWeather(0);document.body.classList.add('cinema','film');soundFX('near')
+}
+function end15(){
+ if(!film)return
+ const old=film;film=null;document.body.classList.remove('cinema','film');verse.textContent=''
+ reset();if(old.F)near()
+ A=old.A;Z=old.Z;E=old.E;F=old.F;choose(old.mode);clockSet(old.clockOn);setWeather(old.weather)
+ party=petals=meteor=-100;if(old.paused)B[1].click()
+}
+function direct15(){
+ const u=t-film.start
+ if(u>=45){end15();return}
+ const ramp=(x,d)=>smooth10((u-x)/d),close=ramp(1,9)-ramp(33,11)
+ A=film.base+.24*(1-ramp(0,9))-.12*ramp(36,9)
+ F=close;E=.54-.24*close;Z=.84+.16*ramp(0,4)+(Math.min(9,Math.max(4.9,H/W*4.2))-1)*close
+ let beats=[0,6,11,16,21,26,31,36,41],i=beats.filter(x=>u>=x).length-1
+ if(i!==film.index){
+  film.index=i;kind=[0,0,1,3,10,2,1,0,0][i];act=idle=t;words10=[]
+  if(i===2)choose(3)
+  if(i===3)soundFX('lean')
+  if(i===4){petals=t;soundFX('hug')}
+  if(i===5||i===7){party=t;soundFX('stars')}
+  if(i===6)meteor=t
+  verse.textContent=['','陪我看一會兒海，好嗎？','','','我沒有辦法把全世界送給妳，','所以，偷偷為妳建了一座島。','這裡沒有別人，','只有我、妳，和我們的以後。','心　嶼　♡'][i]
+ }
+ verse.style.opacity=Math.min(ramp(beats[i],.85),1-ramp((beats[i+1]||45)-.85,.85))
+}
+function leave15(){if(film)end15();else if(quiet)hide15();else exitTour()}
+$('#leave').onclick=leave15
+
+function sky15(h){
+ g.save()
+ if(weather===2){
+ g.translate(W*.48,h*1.15);g.scale(W*.45,h*.95)
+ for(let j=0;j<7;j++){
+ g.strokeStyle=['#ff817e','#ffb07d','#fff39d','#89efbd','#85e7fc','#a5baff','#e2a4ff'][j];g.globalAlpha=.52
+ g.lineWidth=.026;g.beginPath();g.arc(0,0,1-j*.025,pi,2*pi);g.stroke()
+ }
+ }
+ if(weather===7){
+ g.globalCompositeOperation='screen'
+ for(let j=0;j<2;j++){
+ let q=grad(0,h*.82,'#8985ff00',j?'#69ffd933':'#7fcfff42','#a998ff00')
+ for(let i=0;i<120;i++){
+ let x=i*W/117,y=h*(.46+.17*sin(i*.061+t*.31+j)+.08*cos(i*.15-t*.2))
+ g.globalAlpha=.56+.27*cos(i*3.4+t);g.fillStyle=q;g.fillRect(x,y-h*.61,W/110,y*.11+h*.6)
+ }
+ }
+ }
+ if(weather===5)for(let i=0;i<12;i++){
+ let p=(t*.67+i*.383)%1,x=W*((i*.314%1)+.23-.41*p),y=h*(p*.78+.16*sin(i))
+ g.globalAlpha=sin(p*pi);let q=g.createLinearGradient(x,y,x+W*.11,y-h*.21)
+ q.addColorStop(0,'#fff5d2');q.addColorStop(1,'#bddfff00');line(x,y,x+W*.11,y-h*.21,q,1.3);oval(x,y,1.5,1.5,'#fff')
+ }
+ g.restore()
+}
+function foam15(){
+ for(let i=0;i<205;i++){
+ let p=(t*.38+i*.371)%1,u=i*2.4
+ let [x,y]=pt(...heart(u,1.01+p*.094+.012*sin(u*17+t)),-15)
+ oval(x,y,1.1+2*sin(i)**2,.4+sin(p*pi),'#fffff699',.24*sin(i))
+ }
+}
+function tracks15(){
+ for(let s of [-1,1])for(let i=0;i<10;i++){
+ let x=s*(10+i*.84)+(i%2?3:-3),d=65-i*5
+ for(let [j,k,l] of [[0,2,1.55],[0,-1,2],[-1.3, -3.5,.62],[.5,-3.7,.71],[2,-3,.52]]){
+ let [u,v]=pt(x+j,d+k)
+ oval(u,v+.9,l,l*.78,'#fffad997');oval(u,v,l,l*.7,'#99593970')
+ }
+ }
+}
+function air15(){
+ g.save()
+ if(weather===1||weather===4||weather===3){
+ const rain=weather===1,snow=weather===4
+ if(rain){g.fillStyle='#384a712e';g.fillRect(0,0,W,H)}
+ let [u,v]=pt(0,191),cx=W/2+S*u,cy=H*(.525+.075*f)+v*S
+ for(let i=0;i<(W<600?110:193);i++){
+ let p=(i*.717+t*(rain?.84:snow?.085:.07)*(1+i%5*.13))%1
+ let x=W*((1+i*.618034-p*.135)%1)+sin(i+t)*(rain?1:28),y=p*H
+ if(abs(x-cx)<34*S&&y>cy-62*S&&y<cy+13*S)continue
+ g.globalAlpha=(.35+i%5*.11)*sin(pi*p)
+ if(rain)line(x,y,x+2,y-12,'#d7edff',.9)
+ else if(snow)oval(x,y,1+i%3*.6,1+i%3*.6,'#fcffff')
+ else oval(x,y,3+i%4,1.6+sin(i+3*t),'#ffb4c5',i+t*1.8)
+ }
+ }
+ if(weather===6){
+ const mix=smooth10((t-weatherAt)%13/4)*smooth10((13-(t-weatherAt)%13)/3)
+ g.globalCompositeOperation='lighter'
+ for(let i=0;i<72;i++){
+ const [u,v]=heart(i*pi/36,Math.min(W,H)*.00037)
+ let x=(W*.5+u)*mix+(W*(i*.618%1)+24*sin(i+t))*(1-mix)+3*sin(i+t)
+ let y=(H*.33+v*.82)*mix+(H*(i*.357%1)+28*cos(i+t))*(1-mix)+3*cos(i+t)
+ g.globalAlpha=.64+.33*sin(t*2+i);glow(x,y,10,10,'#ffcc4899');oval(x,y,1.55,1.55,'#fff8a2')
+ }
+ }
+ if(film){g.fillStyle=grad(H*.69,H,'#13132a00','#19172bca');g.fillRect(0,H*.69,W,H*.31)}
+ g.restore()
+}
+function canopy15(){
+ g.save();g.translate(4+sin(t)*.7,-59)
+ line(-29,0,-34,46,'#493447',1.7);line(-29,0,-34,46,'#ffd886',.75)
+ oval(0,-24,1.4,3,'#edbd76')
+ art('M-40 2 Q-34 -23 0 -23 Q33 -23 40 2 Q28 -4 20 2 Q10 -4 0 2 Q-10 -4 -20 2 Q-30 -4 -40 2Z',grad(-24,2,'#ffbcad','#ba425b'),'#ffd59a',.8)
+ art('M-20 2Q-19 -15 0 -23Q-6 -12 0 2Q-10 -4 -20 2M20 2Q19 -15 0 -23Q30 -17 40 2Q28 -4 20 2','#ffe1b4')
+ for(let x of [-40,-20,0,20,40])oval(x,2,.9,1.2,'#fff2d2')
+ g.restore()
+}
+function gesture15(){
+ g.save();g.lineCap='round'
+ if(weather===1&&kind!==2){
+ line(-19,-17,-27,-7,'#21273b',6);line(-27,-7,-30,-15,'#334062',5);oval(-30,-15,3,3.2,'#ffc89c')
+ }
+ let p=pose
+ if(p>.001&&kind>=11){
+ g.globalAlpha=p
+ if(kind===12||kind===19||kind===15){
+ let x=kind===15?4+1.6*sin(t*8):4+4*sin(t*2),y=kind===15?-10:-43+2*sin(t*3)
+ art('M-6 -16Q-2 '+(y+7)+' '+x+' '+y,null,'#252d46',4.6)
+ oval(x,y,3.5,2,'#ffbf8e',-.28);line(x,y,x+3,y-.7,'#ffd5a0',1.6)
+ if(kind===19)oval(x+2,y-2,2,1,'#ff80a1',-.2)
+ }
+ if(kind===13||kind===18||kind===20){
+ for(let s of (kind===13?[-1]:[-1,1])){
+ let y=(kind===13?-10:kind===18?-34:-21)+1.5*sin(t*3)
+ line(19*s,-17,28*s,-11,'#322f45',6);line(28*s,-11,34*s,y,'#413b56',5)
+ oval(35*s,y,3.8,2.5,'#ffc194')
+ if(kind===20)oval(35*s,y-3,1.3,1.3,'#fff')
+ else line(35*s,y,40*s,y+(kind===13?1:-5),'#ffceaa',1.65)
+ }
+ }
+ if(kind===16){
+ art('M3 -18 Q11 -12 22 -20 L30 -1 Q22 4 16 2L12 -10L9 2L1 0Z',grad(-16,4,'#415373','#17203a'),'#172136')
+ art('M2 -19 Q12 -10 23 -20M18 0L28 -2',null,'#f7d398',1)
+ }
+ }
+ g.restore()
+}
+function surf15(){
+ const bed=(hz,type)=>{
+ const filter=ctx.createBiquadFilter(),level=ctx.createGain()
+ filter.type=type;filter.frequency.value=hz;level.gain.value=0
+ air.connect(filter);filter.connect(level);level.connect(windBus);return level
+ }
+ sea15=bed(780,'lowpass');rain15=bed(3200,'bandpass')
+ rain15.gain.value=weather===1?.135:0
+ const tide=ctx.createOscillator(),v=ctx.createGain()
+ tide.frequency.value=.126;v.gain.value=.078;sea15.gain.value=.12
+ tide.connect(v);v.connect(sea15.gain);tide.start()
+}
+let last=0;document.addEventListener('visibilitychange',()=>last=performance.now())
+function loop(now){requestAnimationFrame(loop);if(document.hidden||now-last<(W<600&&!film?37:30))return;if(stop&&transition===1&&abs(Z-z)+abs(A-a)+abs(E-e)+abs(F-f)<.001&&now-last<200)return;let dt=Math.min(.1,(now-last)/1000);last=now;if(!stop)t+=dt;if(film)direct15();easeScene(dt);let k=1-Math.exp(-dt*7);a+=(A-a)*k;e+=(E-e)*k;z+=(Z-z)*k;f+=(F-f)*k;draw()}requestAnimationFrame(loop)
 </script></html>
