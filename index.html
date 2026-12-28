@@ -260,6 +260,10 @@ B.forEach((b,i)=>b.onclick=()=>i>4?(soundFX("time"),clockOn&&clockSet(false),cho
 let pts=new Map(),dist=()=>{let [[x,y],[u,v]]=[...pts.values()];return Math.hypot(x-u,y-v)||1}
 c.onpointerdown=r=>{if(film||quiet){tap=null;leave15();return}if(orbit){exitTour();return}c.setPointerCapture(r.pointerId);pts.set(r.pointerId,[r.x,r.y]);tap=pts.size===1?[r.x,r.y]:null;idle=t;armPress(r)}
 c.oncontextmenu=r=>r.preventDefault()
+// pointerup opens the dialog before the browser synthesizes a click at the same spot.
+c.addEventListener('touchend',ev=>{
+ if(ev.cancelable&&(seaPost.open||journal.open))ev.preventDefault()
+},{passive:false})
 c.onpointerup=r=>{clearTimeout(pressTimer);
  if(!tap||Math.hypot(r.x-tap[0],r.y-tap[1])>7)return
  tap=null
