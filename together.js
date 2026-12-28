@@ -28,16 +28,21 @@ function createTogether(){
  function refresh(){
   const n=total(),level=stage(n),active=!!state
   const sync=$('#treeSync')
-  sync.textContent=!user16?'目前使用本機進度':offline||!session?'同步失敗，請重新連線':active?sync.dataset.saved:'正在同步…'
+  const syncLabel=!user16?'目前使用本機進度':offline||!session?'同步失敗，請重新連線':active?sync.dataset.saved:'正在同步…'
+  if(sync.textContent!==syncLabel)sync.textContent=syncLabel
   $('#refreshTree').hidden=!user16
   $('#treeLogin').hidden=!!user16
-  $('#treeMeter').textContent=active&&state.rounds?'共同甜蜜度 · 第 '+(state.rounds+1)+' 輪':user16?'共同甜蜜度':'本機甜蜜度'
+  $('#treeMeter strong').textContent=user16?'共同甜蜜度':'本機甜蜜度'
+  $('#treeMeter small').textContent=active?'第 '+(state.rounds+1)+' 輪':''
   $('#treePercent').textContent=points+'%'
+  $('.sugar').setAttribute('aria-valuenow',points)
   $('.sugar div').style.width=points+'%'
   $('#growthName').textContent='♥ '+n+' 顆　·　'+(stages[level-1]?.[2]||'等待萌芽')
-  const rewardHint=active&&state.rounds&&points===0?'上一輪已滿 100%，獲得 1 顆愛心和 1 張驚喜券。':'再互動 '+((100-points)/10)+' 次，就能獲得 1 顆愛心和 1 張驚喜券。'
-  $('#nextTreat').textContent=active?rewardHint:'登入後每滿 100%，愛情之樹就會長大一點。'
-  $('#treeActions').textContent=active?'選個心動互動　＋10%':'心動互動'
+  $('#stepsLeft').textContent=active?'再互動 '+Math.ceil((100-points)/10)+' 次可得':
+   user16?'等待同步共同進度':'登入後一起累積，滿 100% 可獲得愛心和驚喜券。'
+  $('#treats').hidden=!active
+  $('#lastRound').hidden=!(active&&state.rounds&&points===0)
+  $('#treeActions').textContent=active?'選擇互動　＋10%':'心動互動'
   $('#treeActions').disabled=!!user16&&(!state||offline)
   $('#toGo').textContent=stages[level]?'再 '+(stages[level][0]-n)+' 顆 · '+stages[level][2]:'已解鎖雙人鞦韆'
   if(drawn!==level){
@@ -196,7 +201,10 @@ function createTogether(){
     if(old&&data.beats>old.beats&&sheet.open&&pane==='beat'){
      joined()
     }else if(old&&data.rounds>old.rounds){
-     if(sheet.open)message('甜蜜度滿 100%！愛心 ＋1，驚喜券 ＋1')
+     if(sheet.open){
+      // The growth pane already confirms a completed round below the meter.
+      if(pane!=='grow'||data.points!==0)message('甜蜜度滿 100%！愛心 ＋1，驚喜券 ＋1')
+     }
      else if(!document.querySelector('dialog[open]')&&!film&&!recording){
       queued=5
       info('甜蜜度滿 100%　♥ ＋1　驚喜券 ＋1')
@@ -307,7 +315,10 @@ function createTogether(){
  $('#refreshTree').onclick=async()=>{
   if(!session&&user16)connect(db16)
   const result=await send('visit')
-  if(result&&sheet.open)message('已更新共同進度。')
+  if(result&&sheet.open){
+   const sync=$('#treeSync')
+   sync.textContent='已更新 · '+sync.dataset.saved
+  }
  }
  $('#addMemory').onclick=()=>{$('#memoryForm').hidden=false;$('#memoryText').focus()}
  $('#noMemory').onclick=()=>{$('#memoryForm').hidden=true;$('#memoryForm').reset()}

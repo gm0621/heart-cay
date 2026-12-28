@@ -2,9 +2,9 @@
 function createNotices(){
  const sheet=$('#notices'),rows=$('#noticeRows'),status=$('#noticeStatus'),bell=$('#bellCay')
  const enable=$('#nEnable'),test=$('#nTest'),banner=$('#nBanner')
- const miss=$('#missYou'),feedback=$('#missFeedback'),undo=$('#undoMiss'),beat=$('#sendBeat')
+ const miss=$('#missYou'),feedback=$('#missFeedback'),beat=$('#sendBeat')
  const grace=3500
- feedback.style.setProperty('--grace',grace+'ms')
+ miss.style.setProperty('--grace',grace+'ms')
  let queuedMiss=null,feedbackTimer,cooldown,beatTimer,sendingMiss=false
  const demo=!!cfg16.demoSeat
  const apple=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)
@@ -84,8 +84,13 @@ function createNotices(){
   bell.setAttribute('aria-label','島上消息'+(count?'，'+count+' 則未讀':''))
   if(!cayOnline()&&queuedMiss)return cancelMiss('離線中，想念未送出')
   beat.disabled=!db||busy||!cayOnline()
-  miss.disabled=!!(busy||sendingMiss||queuedMiss||cooldown)||!cayOnline()
-  miss.querySelector('span').textContent=cooldown?'已送出':queuedMiss?'待送出':sendingMiss?'送出中':'想你了'
+  // A refresh must not disable undo, restart its animation or repeat the live announcement.
+  miss.disabled=!queuedMiss&&(!!(busy||sendingMiss||cooldown)||!cayOnline())
+  const stage=queuedMiss?'undo':sendingMiss?'sending':cooldown?'sent':'idle'
+  if(miss.dataset.stage!==stage){
+   miss.dataset.stage=stage
+   miss.querySelector('span').textContent={undo:'撤銷送出',sending:'送出中',sent:'已送出',idle:'想你了'}[stage]
+  }
   if(!sheet.open)return
   $('#nLogin').hidden=!!db
   $('#nFeed').hidden=options||!db
@@ -200,11 +205,10 @@ function createNotices(){
   beatTimer=setTimeout(()=>label.hidden=true,4500)
  }
  // Keep the grace period entirely on the device. A cancelled tap makes no RPC.
- function missResult(text='',waiting=false){
+ function missResult(text=''){
   clearTimeout(feedbackTimer)
-  feedback.hidden=!text;undo.hidden=!waiting
-  $('#missResult').textContent=text
-  if(text&&!waiting)feedbackTimer=setTimeout(()=>missResult(),3200)
+  feedback.hidden=!text;feedback.textContent=text
+  if(text)feedbackTimer=setTimeout(()=>missResult(),3200)
  }
  function cancelMiss(text=''){
   if(!queuedMiss)return
@@ -229,20 +233,18 @@ function createNotices(){
   }
   if(miss.disabled||queuedMiss||sendingMiss||cooldown||!cayOnline())return
   const client=db
-  missResult('即將送出想念',true)
+  missResult()
   queuedMiss=setTimeout(async()=>{
    queuedMiss=null
    if(client!==db||document.hidden||!cayOnline()||busy||document.querySelector('dialog[open]')){
     missResult('想念未送出');update();return
    }
    sendingMiss=true
-   missResult('正在送出想念…')
    const data=await perform('miss',{id:id16()})
    if(client!==db)return
    sendingMiss=false
    if(data){
-    miss.dataset.stage='sent'
-    cooldown=setTimeout(()=>{cooldown=null;delete miss.dataset.stage;update()},60000)
+    cooldown=setTimeout(()=>{cooldown=null;update()},60000)
     missResult(demo?'已送到範例搭檔的小島':'想念已送到對方的小島')
     releaseHearts()
    }
@@ -250,7 +252,6 @@ function createNotices(){
   },grace)
   update()
  }
- undo.onclick=()=>{cancelMiss('已撤銷，沒有送出');miss.focus({preventScroll:true})}
  window.addEventListener('pagehide',()=>cancelMiss())
  window.addEventListener('offline',()=>cancelMiss('離線中，想念未送出'))
  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelMiss('已取消，想念未送出')})
@@ -340,7 +341,7 @@ function createNotices(){
  test.onclick=async()=>{
   if(await perform('test')&&!demo)message('已排入傳送，請查看這台裝置的通知。')
  }
- miss.onclick=queueMiss
+ miss.onclick=()=>queuedMiss?cancelMiss('已撤銷，沒有送出'):queueMiss()
  beat.onclick=()=>signal('beat')
  bell.onclick=()=>show()
  $('#notificationPrefs').onclick=()=>show(true)
@@ -366,7 +367,7 @@ function createNotices(){
  }
  function clear(){
   cancelMiss();missResult();clearTimeout(cooldown);cooldown=null;sendingMiss=false
-  delete miss.dataset.stage;$('#beatStatus').hidden=true
+  $('#beatStatus').hidden=true
   db=null;model=null;sub=null;pending='';wantsPanel=false;serial++
   busy=loading=false
   banner.hidden=true;rows.replaceChildren();message();update()

@@ -40,10 +40,15 @@ footer button:hover{background:#fae8e4}
 footer button:focus-visible{outline:3px solid #d79056;outline-offset:1px}
 footer svg{width:20px;height:20px;flex:none;stroke-width:1.8}
 #mailCount{top:-3px;right:7%}
-#missYou{color:#fff8e9;background:#a33958;box-shadow:0 3px 9px #9c314927}
-#missYou:enabled:hover{background:#91304f}
+#missYou{color:#fff8e9;background:#a33958;box-shadow:0 3px 9px #9c314927;transition:transform .15s}
+#missYou:enabled:hover:not([data-stage=undo]){background:#91304f}
 #missYou:active:enabled{transform:scale(.96)}
-#missYou svg{fill:currentColor;stroke-width:1}
+#missYou .loveIcon{fill:currentColor;stroke-width:1}
+#missYou .undoIcon,#missYou[data-stage=undo] .loveIcon{display:none}
+#missYou[data-stage=undo] .undoIcon{display:block;width:17px;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#missYou[data-stage=undo]{background:#69314d;gap:4px;font-size:14px;letter-spacing:0}
+#missYou[data-stage=undo]:after{content:"";position:absolute;bottom:5px;left:15%;width:70%;height:3px;background:#ffd0b5;border-radius:4px;transform-origin:left;animation:undoTime var(--grace) linear both}
+@keyframes undoTime{to{transform:scaleX(0)}}
 #missYou:disabled{background:#874e64;cursor:default}
 #missYou[data-stage=sent] svg{animation:hearCay .7s ease-out}
 @keyframes hearCay{45%{transform:scale(1.4)}}
@@ -52,10 +57,7 @@ footer svg{width:20px;height:20px;flex:none;stroke-width:1.8}
  bottom:calc(var(--dock-bottom) + 78px);z-index:3;min-height:44px;width:max-content;max-width:94vw;
  padding:0 16px;color:#fff7df;background:#32213ff5;box-shadow:0 5px 16px #36273c32;border-radius:25px;text-align:center
 }
-#undoMiss{background:none;border:0;padding:0 6px;color:#ffbfb8;font-weight:650;margin-left:11px;min-height:44px;backdrop-filter:none}
-#undoMiss[hidden],#missFeedback[hidden]{display:none}
-#missFeedback:has(#undoMiss:not([hidden])):after{content:"";position:absolute;bottom:1px;height:2px;border-radius:3px;background:#ffb5ae;width:82%;animation:undoTime var(--grace) linear both}
-@keyframes undoTime{to{transform:scaleX(0)}}
+#missFeedback[hidden]{display:none}
 .missHeart{position:absolute;pointer-events:none;font-size:21px;left:50%;bottom:72%;color:#ffb3a8;filter:drop-shadow(0 2px 4px #b83959);opacity:0;animation:flyHearts 1.8s ease-out forwards}
 @keyframes flyHearts{
  10%{opacity:1}
@@ -67,18 +69,52 @@ body.near:has(#missFeedback:not([hidden])) #hint{visibility:hidden}
 body:has(#missFeedback:not([hidden])) #cayFlag{visibility:hidden}
 body.capturing #missFeedback,body.cinema #missFeedback{visibility:hidden}
 #tip{max-width:calc(43vw - 190px);font-size:12px;line-height:1.7;letter-spacing:.04em;color:#fff9e9;text-shadow:0 1px 6px #14122b;bottom:calc(var(--dock-bottom) + 20px)}
-/* A row of time presets stays alongside the weather presets. */
-#periods{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-#periods button,#climate button{flex-direction:column;gap:5px;height:64px;min-width:0;padding:0;border-radius:15px;font-size:14px}
-#periods svg,#climate svg{height:23px;width:23px;color:#f9d0af}
-#climate svg{color:#b9e8fe}
-#periods [aria-pressed=true],#climate [aria-pressed=true]{color:#632f39;background:#ffe3bf;font-weight:650;box-shadow:none}
-#periods [aria-pressed=true] svg,#climate [aria-pressed=true] svg{color:inherit}
-.sceneTitle{display:flex;justify-content:space-between;gap:4px;align-items:center;margin:16px 0 9px;font-weight:600;letter-spacing:.07em}
-.sceneTitle output{font:13px system-ui;letter-spacing:.04em;color:#fdd9b7}
-#weatherInfo{margin:12px 0;color:#e4d5d6;font-size:13px}
-#panel #clock,#panel #pause{height:44px}
-#panel #pause{margin-top:8px}
+/* Only the selected preset needs a filled tile. */
+#panel{
+ --fx-line:#eee2ff2b;--fx-warm:#ffdab7;--fx-muted:#d9d6e4;
+ background:radial-gradient(ellipse at top right,#394e6a,transparent 72%),linear-gradient(160deg,#2b2845,#1c1d35);
+ border:none
+}
+#panel h2{margin:3px 0 10px}
+#panel button{background:none;backdrop-filter:none;border:0;border-radius:12px;min-height:44px;box-shadow:none;color:inherit;transition:none}
+#panel #close{padding:0;width:44px}
+#fxTabs{display:flex;margin-bottom:14px;border-bottom:1px solid var(--fx-line)}
+#fxTabs button{position:relative;flex:1;padding:0;letter-spacing:.07em;color:var(--fx-muted)}
+#fxTabs [aria-selected=true]{color:var(--fx-warm);font-weight:650}
+#fxTabs [aria-selected=true]:after{content:"";position:absolute;bottom:-1px;width:2em;height:3px;background:currentColor;border-radius:3px}
+#periods,#climate,#romance{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#panel [role=group] button{flex-direction:column;gap:5px;height:64px;min-width:0;padding:0;font-size:14px}
+#panel [role=group] svg{height:23px;width:23px;color:var(--fx-warm)}
+#climate[role=group] svg{color:#b9e8fe}
+#romance[role=group] svg{color:#ffc6cc}
+#panel [role=group] [aria-pressed=true]{color:#602f3a;background:#ffe3bf;font-weight:650}
+#panel [role=group] [aria-pressed=true] svg{color:inherit}
+.sceneTitle{display:flex;justify-content:space-between;gap:4px;align-items:center;margin:14px 0 6px;font-weight:600;letter-spacing:.07em}
+.sceneTitle :is(output,span){font:13px system-ui;letter-spacing:.025em;color:var(--fx-muted)}
+#panel [role=tabpanel]>button{
+ width:100%;height:48px;padding:0 5px;justify-content:flex-start;gap:11px;
+ border-radius:0;font-size:15px;letter-spacing:.025em
+}
+#panel [role=tabpanel]>button svg,#photoPane .grid svg{width:20px;height:20px;color:var(--fx-warm)}
+#panel [role=tabpanel]>button small{margin-left:auto;font:13px system-ui;color:var(--fx-muted);font-variant-numeric:tabular-nums;letter-spacing:0}
+#panel #focus span{display:inline}
+#panel :is(#focus,#clock){margin-top:12px;border-top:1px solid var(--fx-line)}
+#panel :is(.switchRow,#wish,#moment):after{margin-left:auto;flex:none}
+#panel :is(#moment,#wish):after{content:'›';font:22px Georgia;color:var(--fx-warm)}
+#panel #moment:after{margin-left:0}
+#panel #moment small{color:var(--fx-warm)}
+#panel #film15{color:var(--fx-warm);font-weight:650}
+#panel #recordIsland:disabled{opacity:.6;cursor:default}
+#panel p{font:13px/1.65 system-ui;letter-spacing:.015em;color:var(--fx-muted);margin:4px 0 10px}
+#photoPane .grid{gap:4px;padding:8px 0;border-block:1px solid var(--fx-line)}
+#photoPane .grid button{padding:0 5px;justify-content:flex-start;gap:10px;height:48px}
+#panel #soundPanel{margin:0;border-bottom:1px solid var(--fx-line)}
+#soundPane label{margin:12px 0 4px}
+#soundPane .level input{height:36px}
+#panel #clipHelp{margin-top:0}
+@media(hover:hover){
+ #panel button:enabled:hover:not([aria-pressed=true]){background:#ffffff12}
+}
 #panel:has(#weatherPane:not([hidden]))::backdrop{backdrop-filter:none;background:#16163529}
 /* Settings are separate from both the effects and the incoming feed. */
 #prefsPane{padding:12px 20px 20px;max-height:90dvh}
@@ -113,12 +149,10 @@ body.capturing #missFeedback,body.cinema #missFeedback{visibility:hidden}
  #days{font-size:13px}
  #treeLink{font-size:13px;margin-top:10px}
  #panel,#prefsPane{margin:auto auto 0;width:100%;max-width:100%;border-radius:26px 26px 0 0;padding:16px 20px max(20px,calc(12px + env(safe-area-inset-bottom)))}
- #panel{border:0}
- #panel h2{font-size:21px;margin:5px 0 15px}
- #panel #close{right:12px;top:10px;border:0;background:transparent}
- #fxTabs{margin-bottom:12px}
- #fxTabs button{height:41px}
- #panel .sceneTitle{margin:12px 0 8px}
+ #panel h2{font-size:21px;margin:5px 0 8px}
+ #panel #close{right:12px;top:10px}
+ #fxTabs{margin-bottom:10px}
+ #panel .sceneTitle{margin:12px 0 6px}
 }
 @media(max-width:370px),(max-height:600px){
  header h1{font-size:29px}
@@ -128,8 +162,8 @@ body.capturing #missFeedback,body.cinema #missFeedback{visibility:hidden}
  footer svg{width:18px;height:18px}
  #mailCount{right:1px;top:-6px;min-width:18px;font-size:11px;line-height:16px}
  #prefsPane,#panel{padding-inline:15px}
- #periods,#climate{gap:5px}
- #periods button,#climate button{height:55px}
+ #periods,#climate,#romance{gap:5px}
+ #panel [role=group] button{height:56px}
 }
 @media(max-height:550px){
  :root{--dock-bottom:max(8px,env(safe-area-inset-bottom))}
@@ -144,5 +178,6 @@ body.capturing #missFeedback,body.cinema #missFeedback{visibility:hidden}
 }
 @media(prefers-reduced-motion:reduce){
  .missHeart{display:none}
- #missYou,#missYou[data-stage] svg,#missFeedback:has(#undoMiss:not([hidden])):after{transition:none;animation:none}
+ #missYou,#missYou[data-stage] svg{transition:none;animation:none}
+ #missYou[data-stage=undo]:after{animation-timing-function:steps(7,end)}
 }

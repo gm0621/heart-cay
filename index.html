@@ -15,7 +15,6 @@
 aside button,nav{background:#20264182}header{text-shadow:0 1px 6px #382438ab}
 @media(max-width:930px){#say{top:23%;font-size:13px}body.near nav{bottom:auto;top:13vh;flex-direction:row;right:4vw}#hint{bottom:18%}}
 @media(max-height:600px){#say{top:3%}#hint{display:none}body.near nav{top:auto;bottom:8px}}
-#soundPanel{width:100%;margin-top:14px}
 .level{display:grid;grid-template-columns:1fr 46px;align-items:center;gap:5px}
 .level span{text-align:right;font-variant-numeric:tabular-nums}
 .level input{height:28px}dialog summary{font-weight:600}
@@ -33,17 +32,21 @@ aside button,nav{background:#20264182}header{text-shadow:0 1px 6px #382438ab}
 <footer aria-label="常用功能">
 <button id="book16" title="信匣、漂流瓶與紀念日" aria-haspopup="dialog" aria-controls="journal16">
 <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m3 6 9 7 9-7"/></svg>信匣<span id="mailCount" hidden></span></button>
-<button id="missYou"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3 12C-3 4 7-1 12 6c5-7 15-2 9 6Z"/></svg><span>想你了</span></button>
+<button id="missYou">
+ <svg class="loveIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3 12C-3 4 7-1 12 6c5-7 15-2 9 6Z"/></svg>
+ <svg class="undoIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4-6 6 6 6M3 10h11a7 7 0 0 1 7 7v2"/></svg>
+ <span aria-live="polite" aria-atomic="true">想你了</span>
+</button>
 <button id="open" title="時段、天氣、浪漫、留念與聲音" aria-haspopup="dialog" aria-controls="panel">
 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 3c1 7 2 8 9 9-7 1-8 2-9 9-1-7-2-8-9-9 7-1 8-2 9-9Z M19 1v6m-3-3h6m-3 13v5m-2.5-2.5h5"/></svg>特效</button>
 </footer>
-<div id="missFeedback" hidden><span id="missResult" role="status" aria-live="polite"></span><button id="undoMiss" hidden>撤銷</button></div>
+<div id="missFeedback" role="status" aria-live="polite" hidden></div>
 <nav aria-label="調整視角"><button title="放大"></button><button title="縮小"></button><button title="重置視角"></button></nav>
 <div id="tip">拖曳旋轉　·　點木屋讀信　·　點海上的漂流瓶拆信</div>
 <div id="say" role="status"></div><style>
 #hint{pointer-events:auto;display:flex;padding:4px 14px 4px 6px;gap:8px;align-items:center;bottom:max(124px,17%);font-size:13px;background:#322034d9;border:1px solid #ffefe365;box-shadow:0 4px 16px #44243323}
 #hint[hidden],body.cinema #hint{display:none}
-#hint svg{width:34px;height:34px;stroke:none}#percent{color:#ffd6be;font:15px Georgia}#moment{border-color:#ffbca586}
+#hint svg{width:34px;height:34px;stroke:none}#percent{color:#ffd6be;font:15px Georgia}
 #closeMom{position:absolute;right:16px;top:15px;font-size:22px}#moments{background:linear-gradient(155deg,#452939,#20243c);padding:20px}
 #moments .grid button{font-size:14px;flex-direction:column;gap:0;padding:6px;min-height:54px}
 #moments em{font:11px system-ui;color:#ffcebc;letter-spacing:.5px}#rewards{display:flex;gap:4px;flex-wrap:wrap}
@@ -76,40 +79,15 @@ body.cinema :is(aside,header,nav,footer,#hint,#tip,#say){display:none}body.cinem
 @media(max-width:600px){#days{font-size:12px}#toast{top:28%;font-size:12px}}
 </style>
 <style>
-#film15{width:100%;margin:2px 0 12px;height:56px;justify-content:space-between;background:linear-gradient(115deg,#edb296,#fbdcbd);color:#502839;border-radius:16px;font:600 17px serif;letter-spacing:2px}
-#film15 small,#recordIsland small{font:12px system-ui;letter-spacing:1px}
-#recordIsland{width:100%;justify-content:space-between;border-radius:14px}
-#clipHelp{margin:6px 0 16px}
 body.capturing :is(aside,header,nav,footer,#hint,#tip,#say,#toast,#demo){display:none}
 #stopClip[hidden]{display:none}
 #stopClip{position:fixed;z-index:3;top:max(20px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#321e38e8;white-space:nowrap;padding-inline:18px;font-variant-numeric:tabular-nums}
 #stopClip:before{content:'';width:11px;height:11px;border-radius:3px;background:#ff8d89}
 #clipPreview video{display:block;width:100%;max-height:55dvh;margin:0 auto 16px;border-radius:12px}
 #getClip{background:#ffe0af;color:#57312e;border-radius:16px;display:grid;place-items:center;text-decoration:none}
-#panel{background:radial-gradient(ellipse at top right,#405778,transparent 65%),linear-gradient(165deg,#292943,#1d1d35)}
-#fxTabs{display:flex;gap:3px;background:#10112466;padding:4px;border-radius:15px;margin:0 0 20px}
-#fxTabs button{border:0;background:transparent;flex:1;min-width:0;padding:0;border-radius:11px;letter-spacing:.09em;backdrop-filter:none;transition:none}
-#fxTabs [aria-selected=true]{background:#fce1bd;color:#542d38;font-weight:600}
-#climate,#romance{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-:is(#climate,#romance) button{height:80px;flex-direction:column;font-size:14px;padding:0;border-radius:16px;min-width:0}
-:is(#climate,#romance) svg{width:26px;height:26px;color:#c4def9}
-#romance svg{color:#ffc6cc}
-:is(#climate,#romance) [aria-pressed=true]{color:#ffe6bc;border-color:#ffc99a;background:#db95612e;box-shadow:none}
-:is(#climate,#romance) [aria-pressed=true] svg{color:#ffd69e}
-#weatherInfo{margin:18px 2px 0;color:#f9e3d4}
-#panel #weatherPane{min-height:145px}
-#panel :is(#focus,#pause){width:100%;border-radius:14px;height:48px}
-#panel #focus span{display:inline}
-#pause,#mailSettings .grid,#mailSettings .mailActions{margin-top:10px}
-@media(max-width:370px){#panel{padding:16px}#fxTabs button{font-size:13px;letter-spacing:0}}
-#panel :is(.switchRow,#moment,#wish,#soundPanel){width:100%;height:48px;border-radius:14px;margin:0}
-#panel :is(.switchRow,#moment,#wish){justify-content:space-between;padding:0 16px}
-#panel :is(#moment,#wish):after{content:'›';font-size:21px;color:#ffd6b5}
-#playPane:not([hidden]){display:grid;gap:10px;align-content:start}
+#mailSettings .grid,#mailSettings .mailActions{margin-top:10px}
 .switchRow:after{content:'';width:34px;height:20px;border-radius:12px;background:radial-gradient(circle at 10px,#ffefd8 7px,transparent 8px),#080d2080}
 .switchRow[aria-pressed=true]:after{background:radial-gradient(circle at 24px,#ffefd8 7px,transparent 8px),#237467}
-#panel button:hover:not([aria-selected=true],[aria-pressed=true],#film15){background:#ffffff1f}
-#panel [role=tabpanel]{min-height:210px}
 dialog [hidden]{display:none!important}
 @media(max-height:500px){dialog p{display:block}}
 #verse{position:fixed;bottom:9%;width:100%;text-align:center;white-space:pre-line;pointer-events:none;font:clamp(16px,2vw,26px)/1.9 'Songti TC',serif;letter-spacing:.1em;color:#fff6de;text-shadow:0 2px 5px #150e27,0 0 14px #110e24}
@@ -154,18 +132,23 @@ dialog.station{--ink:#3d3047;--soft:#705e73;--rule:#e6d9de;--paper:#fffaf4;--tin
 .mailActions button{flex:1}
 .mailRow{gap:0;min-height:80px}
 #journal16 .mailRow+.mailRow,#sealed18:not([hidden]){border-top:1px solid var(--rule)}
-#journal16 .mailRow:has(.fresh18){background:#ffecde;border-radius:16px;border-top-color:transparent}
+#journal16 .mailRow:has(.fresh18){background:#fbe8e4;border-radius:14px;border-top-color:transparent}
+#journal16 .mailRow:has(.fresh18)+.mailRow:has(.fresh18){margin-top:5px}
 #journal16 .mailRow:has(.fresh18)+.mailRow{border-top-color:transparent}
 #journal16 .mailRow .manage,#bottles18 .manage{font-size:17px;letter-spacing:1px;flex:none;width:44px;padding:0;color:var(--soft)}
 #journal16 .mailRow .letter,#journal16 .mailRow .sealed{flex:1;min-width:0;display:flex;align-items:center;text-align:left;gap:10px;padding:12px 4px 12px 10px;min-height:78px}
 #journal16 .mailRow svg,#writeChoices svg{stroke:none;width:38px;height:42px;flex-shrink:0}
 #journal16 .copy{flex:1;min-width:0}
-#journal16 .copy>span{display:flex;align-items:center;gap:3px;justify-content:space-between;line-height:1.45}
-#journal16 .copy b{font-size:15px;font-weight:550;overflow-wrap:anywhere}
-#journal16 .copy time{font-size:12px;font-variant-numeric:tabular-nums;flex-shrink:0;color:var(--soft)}
-#journal16 .copy small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--soft);font:13px/1.5 system-ui;letter-spacing:0;margin-top:4px}
-#journal16 .fresh18 .copy small{color:#964936}
-#journal16 .fresh18 .copy b{font-weight:650}
+#journal16 .copy>span{display:flex;align-items:baseline;gap:6px;justify-content:space-between;line-height:1.45}
+#journal16 .copy b{font-size:15px;font-weight:550;overflow-wrap:anywhere;line-break:strict}
+#journal16 .copy time{font-size:12px;font-variant-numeric:tabular-nums;flex-shrink:0;color:var(--soft);letter-spacing:0}
+#journal16 .copy small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--soft);font:13px/1.5 system-ui;letter-spacing:0;margin-top:5px}
+#journal16 .fresh18 .copy small{color:#913852;font-weight:600}
+#journal16 .fresh18 .copy small:before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#b33050;margin-right:6px;vertical-align:2px}
+#journal16 .fresh18 .copy b{font-weight:700}
+#journal16 .mailRow:has(.manage) .letter{padding-right:0}
+#journal16 .mailRow:not(:has(.manage)) .letter{padding-right:10px}
+#letters16:has(.manage) .mailRow:not(:has(.manage)) .copy>span{padding-right:34px}
 .mailBar,#mailFeedback{position:sticky;bottom:0;background:var(--paper);min-height:78px;padding:12px 18px 16px;justify-content:space-between;border-top:1px solid var(--rule);z-index:1;color:var(--soft)}
 #journal16 .mailBar button,#bottles18 .mailBar button{padding:8px;gap:5px;border-radius:26px}
 #journal16 .accent,#bottles18 .accent,#journal16 #undoHide{color:#fff8eb;background:var(--berry);font-weight:600;min-height:46px;width:49%;letter-spacing:1px}
@@ -316,29 +299,32 @@ dialog .home19{margin:12px 0 0;width:100%;min-height:44px;border-radius:14px;jus
 <div id="weatherPane" role="tabpanel" aria-labelledby="weatherTab">
 <div class="sceneTitle">時段<output></output></div>
 <div id="periods" role="group" aria-label="切換時段"><button>晨曦</button><button>午後</button><button>夕陽</button><button>星夜</button></div>
-<div class="sceneTitle">天氣</div>
+<div class="sceneTitle">天氣<span id="weatherInfo"></span></div>
 <div id="climate" role="group" aria-label="島上天氣"></div>
-<p id="weatherInfo"></p>
-<button class="switchRow" id="clock" aria-pressed="false">日夜跟隨當地時間</button>
+<button class="switchRow" id="clock" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>跟隨當地時間</button>
 <button id="pause" title="暫停動畫"><span>暫停動畫</span></button>
 </div>
 <div id="playPane" role="tabpanel" aria-labelledby="playTab" hidden>
 <div id="romance" role="group" aria-label="浪漫特效"></div>
 <button id="focus" title="情侶特寫"><span>靠近我們</span></button>
-<button id="moment">心動時刻</button>
-<button id="wish">許願與煙火</button>
-<button class="switchRow" id="tree" aria-pressed="false">聖誕燈樹</button>
+<button id="moment"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>心動時刻<small></small></button>
+<button id="wish"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 3q0 8-7 8 7 0 7 9 0-9 7-9-7 0-7-8ZM18 2v6m-3-3h6m-2 10v6m-3-3h6"/></svg>許願與煙火</button>
+<button class="switchRow" id="tree" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 6 8h-3l5 8H4l5-8H6Zm0 16v4"/></svg>聖誕燈樹</button>
 </div>
 <div id="photoPane" role="tabpanel" aria-labelledby="photoTab" hidden>
-<button id="film15">▷　陪我一下 <small>45 秒</small></button>
-<button id="recordIsland">錄製島景 <small>最多 30 秒</small></button>
-<p id="clipHelp">只錄小島畫面，包含沙灘刻字。影片沒有聲音。</p>
-<div class="grid"><button id="tour">環島電影</button><button id="full15">全螢幕沉浸</button>
-<button id="snap">儲存風景照</button><button id="wall15">紀念桌布</button></div>
-<p>播放影片或環島時，輕點畫面就能回到小島。</p>
+<button id="film15"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4v16l13-8Z"/></svg>陪我一下<small>45 秒</small></button>
+<button id="recordIsland"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4"/></svg>錄製島景<small>最多 30 秒</small></button>
+<p id="clipHelp">只錄小島和沙灘刻字，影片無聲。</p>
+<div class="grid">
+ <button id="tour"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 10 20 0M9 4l3 6m3-6 3 6M3 4l3 6"/></svg>環島電影</button>
+ <button id="full15"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>全螢幕沉浸</button>
+ <button id="snap"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2Z"/><circle cx="12" cy="13" r="4"/></svg>儲存風景照</button>
+ <button id="wall15"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="m5 16 5-5 4 4 2-2 3 3"/><circle cx="14" cy="7" r="1.5"/></svg>紀念桌布</button>
+</div>
+<p>播放時輕點畫面，即可回到小島。</p>
 </div>
 <div id="soundPane" role="tabpanel" aria-labelledby="soundTab" hidden>
-<button id="soundPanel" aria-pressed="false">開啟配樂與音效</button>
+<button id="soundPanel" class="switchRow" aria-pressed="false">配樂與音效</button>
 <label for="scoreVolume">原創配樂 · 靠近一點</label><div class="level"><input id="scoreVolume" type="range" min="0" max="100" value="61"><span></span></div><p>跟著日照變換琴聲，靠近彼此或讀信時多一層和聲。</p><label for="windVolume">海浪、雨聲與風鈴</label><div class="level"><input id="windVolume" type="range" min="0" max="100" value="46"><span></span></div>
 <label for="effectVolume">互動音效</label><div class="level"><input id="effectVolume" type="range" min="0" max="100" value="55"><span></span></div><p>播放自選音樂時，內建配樂會淡出。暫停自選音樂即可恢復。自選音檔只在這次開啟期間有效。</p>
 <details><summary>自選音檔</summary>
@@ -398,9 +384,16 @@ dialog .home19{margin:12px 0 0;width:100%;min-height:44px;border-radius:14px;jus
  <div id="gardenBody">
   <div id="treeMessage" role="status" hidden></div>
   <div id="growPane">
-   <div class="twigRow"><strong id="treeMeter">共同甜蜜度</strong><b id="treePercent"></b></div>
-   <div class="sugar"><div></div></div>
-   <p id="nextTreat"></p>
+   <div class="twigRow"><div id="treeMeter"><strong>共同甜蜜度</strong><small></small></div><b id="treePercent"></b></div>
+   <div class="sugar" role="progressbar" aria-labelledby="treeMeter" aria-valuemin="0" aria-valuemax="100"><div></div></div>
+   <div id="nextTreat">
+    <span id="stepsLeft"></span>
+    <span id="treats" hidden>
+     <span><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M12 21 3 12C-3 4 7-1 12 6c5-7 15-2 9 6Z"/></svg>愛心 × 1</span>
+     <span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5h20v4a3 3 0 0 0 0 6v4H2v-4a3 3 0 0 0 0-6ZM15 6v2m0 3v2m0 3v2"/></svg>驚喜券 × 1</span>
+    </span>
+    <small id="lastRound" role="status" hidden>上一輪已滿 100%，獎勵已入帳。</small>
+   </div>
    <button id="treeActions" class="plum">一起累積甜蜜度　＋10%</button>
    <div id="branching"><div class="twigRow"><strong>成長足跡</strong><span id="toGo"></span></div>
    <ol id="stages"></ol></div>
@@ -431,7 +424,7 @@ dialog .home19{margin:12px 0 0;width:100%;min-height:44px;border-radius:14px;jus
    <ol id="timeline"></ol>
   </div>
   <div id="treeLogin" hidden><p>登入共同信匣後，就能一起養樹、送券、同步心跳和寫回憶。每次登入都會比對兩人各裝置的舊進度，只補上較高的差額。</p><button class="plum">登入共同信匣</button></div>
-  <div class="twigRow" id="treeFooter"><span id="treeSync" data-saved="已存到共同小島"></span><button id="refreshTree">重新同步</button></div>
+  <div class="twigRow" id="treeFooter"><span id="treeSync" role="status" data-saved="已存到共同小島"></span><button id="refreshTree">重新同步</button></div>
  </div>
 </dialog>
 <dialog id="cayPanel" class="station" aria-labelledby="cayTitle">
@@ -563,7 +556,7 @@ function update10(){
  $('#liquid').setAttribute('y',36-points*.33);$('#percent').textContent=points+'%'
  $('#momentSave').textContent=sharedRounds?'甜蜜度重新累積，解鎖的時刻都可以重播。':'在愛情之樹登入，就能與對方共同累積。'
  $('#progress10').textContent='甜蜜度 '+points+'%　·　點選動作，或直接碰觸畫面'
- $('#moment').textContent='♡　心動時刻　'+points+'%'
+ $('#moment small').textContent=points+'%'
  $('#rewards').innerHTML=rewards10.map((name,k)=>'<button data-stage="'+(k+1)+'" '+(!sharedRounds&&points<(k+1)*20?'disabled':'')+'>'+((k+1)*20)+'%<br>'+name+'</button>').join('')
 }
 $('#actions10').innerHTML=acts10.map(([name,hint],i)=>'<button data-action="'+i+'">'+name+'<em>'+hint+'</em></button>').join('')
@@ -1198,10 +1191,19 @@ const shortStamp=value=>new Date(value).toLocaleString('zh-TW',{
  month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false
 })
 const typeOfMail=row=>row.opens?'時光膠囊':row.bottle?'瓶中信':'信'
-const titleOfMail=row=>{
+const titleOfMail=(row,compact=false)=>{
  if(!cloud16)return (row.fromName||'我')+' → '+(row.toName||'你')
- const owner=row.author===user16?.id?'我寄':(row.fromName||'對方')
- return owner+'的'+(row.parent&&!row.bottle?'回信':typeOfMail(row))
+ const owner=row.author===user16?.id?(compact?'我':'我寄'):(row.fromName||'對方')
+ const kind=row.parent&&!row.bottle?'回信':typeOfMail(row)
+ return compact?owner+' · '+(kind==='信'?'一般信':kind):owner+'的'+kind
+}
+// Use the viewer's local date for sent mail. Capsule unlocks use the island's Taipei date.
+function listStamp16(value,today){
+ const date=new Date(value),pad=n=>String(n).padStart(2,'0')
+ const time=pad(date.getHours())+':'+pad(date.getMinutes())
+ if(date.toDateString()===today.toDateString())return time
+ const day=pad(date.getMonth()+1)+'/'+pad(date.getDate())
+ return date.getFullYear()===today.getFullYear()?day+' '+time:date.getFullYear()+'/'+day
 }
 let seaID=null,unfolding=null
 const seaRows=()=>user16?online16.filter(r=>r.bottle):[]
@@ -1399,8 +1401,8 @@ function sealList18(){
   const body=document.createElement('div')
   body.className='sealed'
   body.innerHTML='<svg aria-hidden="true"><use href="#capsuleArt"/></svg><span class="copy"><b></b><small></small></span>'
-  body.querySelector('b').textContent=l.mine?'我寄的時光膠囊':'給你的時光膠囊'
-  body.querySelector('small').textContent=fmt18(l.opens)+' 開啟'
+  body.querySelector('b').textContent=(l.mine?'我':'對方')+' · 時光膠囊'
+  body.querySelector('small').textContent=new Date(l.opens).toLocaleDateString('zh-TW',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'})+' 開啟'
   item.append(body)
   if(hiddenBottles!==null)item.append(manageButton(l))
   list.append(item)
@@ -1445,8 +1447,9 @@ function render16(){
  $('#mailList').hidden=!ready
  $('#more16').hidden=rows.length<=limit16
  sealList18();hiddenList();refresh18()
- const count=unread18.size
- state16.textContent=cloud16?(!ready?'兩人共享':error16?'同步異常':!stamp18?'同步中…':'已同步 · '+(count?count+' 封未讀':rows.length+locked18.length+' 封信')):'僅此裝置 · '+rows.length+' 封信'
+ const count=unread18.size,today=new Date()
+ const summary=count?count+' 封未讀':rows.length+locked18.length+' 封信'
+ state16.textContent=cloud16?(!ready?'兩人共享':error16?'同步異常':!stamp18?'同步中…':summary):'僅此裝置 · '+rows.length+' 封信'
  const issue=$('#mailIssue')
  issue.textContent=!ready?(cfg16.url?'使用心嶼專用的信箱與密碼登入。':'共同信匣尚未連接雲端。'):cloud16?error16:issue16
  if(cloud16&&!cayOnline())issue.textContent='目前離線，連線後才能登入或更新共同信匣。'
@@ -1466,11 +1469,14 @@ function render16(){
   if(fresh)b.classList.add('fresh18')
   const art=row.opens?'capsule':row.bottle?'bottle':'plain'
   b.innerHTML='<svg aria-hidden="true"><use href="#'+art+'Art"/></svg><span class="copy"><span><b></b><time></time></span><small></small></span>'
-  b.querySelector('b').textContent=titleOfMail(row)
+  const title=titleOfMail(row,true)
+  b.querySelector('b').textContent=title
   const time=b.querySelector('time')
-  time.dateTime=row.created;time.textContent=shortStamp(row.created)
-  b.querySelector('small').textContent=fresh?'未讀 · 輕觸拆信':
-   (row.parent?'回信 · ':'')+(row.words||'紀念日 · '+row.since)
+  time.dateTime=row.created;time.textContent=listStamp16(row.created,today)
+  time.title=shortStamp(row.created)
+  if(fresh)b.setAttribute('aria-label',title+'，未讀，'+time.title+'，拆信')
+  b.querySelector('small').textContent=fresh?'輕觸拆信':
+   (row.parent&&(!cloud16||row.bottle||row.opens)?'回信 · ':'')+(row.words||'紀念日 · '+row.since)
   b.onclick=()=>read16(row);item.append(b)
   if(cloud16&&row.bottle&&hiddenBottles!==null)item.append(manageButton(row))
   fragment.append(item)
@@ -2245,8 +2251,6 @@ function soundFX(kind){
 }
 function displaySound(){
  soundSwitch.setAttribute('aria-pressed',String(enabled))
- soundSwitch.title=soundSwitch.ariaLabel=enabled?'關閉配樂與音效':'開啟配樂與音效'
- soundSwitch.textContent=soundSwitch.ariaLabel
 
 }
 async function flipSound(){
@@ -2314,7 +2318,7 @@ function daily15(){
 function setWeather(n){
  weather=n;weatherAt=t
  document.querySelectorAll('[data-weather]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.weather)===n))
- $('#weatherInfo').textContent='島上現在是'+names15[n]+'。'+(n===0?'試試細雨、彩虹或初雪。':'選擇晴朗，讓天空恢復明亮。')
+ $('#weatherInfo').textContent='目前 · '+names15[n]
  if(rain15)rain15.gain.setTargetAtTime(n===1?.135:0,ctx.currentTime,.35)
 }
 const weatherIcons=[

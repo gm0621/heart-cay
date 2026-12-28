@@ -59,6 +59,14 @@ for(const engine of [chromium,webkit])test('island and shared mail · '+engine.n
   await visible('#journal16[open]')
   await visible('.fresh18')
   assert.doesNotMatch(await a.locator('#letters16').textContent(),/小木屋前|給未來/)
+  assert.equal(await a.textContent('#status16'),'1 封未讀')
+  assert.equal(await a.textContent('.fresh18 b'),'小滿 · 瓶中信')
+  assert.match(await a.getAttribute('.fresh18','aria-label'),/未讀/)
+  assert.equal(await a.textContent('#sealed18 b'),'我 · 時光膠囊')
+  assert.deepEqual(await a.evaluate(()=>{
+   const today=new Date(2026,11,28)
+   return [[2026,11,28],[2026,11,27],[2025,11,26]].map(d=>listStamp16(new Date(...d,0,7).toISOString(),today))
+  }),['00:07','12/27 00:07','2025/12/26'])
   await shot('box')
   await tap('.mailRow:has(.fresh18) .manage')
   assert.equal(await a.locator('#recallBottle').isVisible(),false)
@@ -105,7 +113,13 @@ for(const engine of [chromium,webkit])test('island and shared mail · '+engine.n
   for(const key of ['weather','play','photo','sound']){
    await tap('#'+key+'Tab')
    await visible('#'+key+'Pane')
+   assert.ok(await a.locator('#panel').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+   assert.equal(await a.getAttribute('#'+key+'Tab','aria-selected'),'true')
    await shot(key)
+   await a.setViewportSize({width:320,height:568})
+   assert.ok(await a.locator('#panel').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+   await shot(key+'320')
+   await a.setViewportSize({width:390,height:844})
   }
   assert.equal(await a.locator('#climate button').count(),4)
   assert.equal(await a.locator('#fxTabs button').count(),4)
@@ -116,6 +130,9 @@ for(const engine of [chromium,webkit])test('island and shared mail · '+engine.n
   await shot('night')
   await tap('#periods button:nth-child(3)')
   assert.equal(await a.locator('#romance button').count(),4)
+  await tap('#playTab')
+  await tap('#moment');await visible('#moments[open]');await tap('#closeMom')
+  await tap('#open')
   await tap('#photoTab')
   if(await a.isEnabled('#recordIsland')){
    await tap('#recordIsland')
