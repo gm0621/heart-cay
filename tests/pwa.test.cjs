@@ -79,7 +79,7 @@ for(const engine of [chromium,webkit])test('Heart Cay PWA · '+engine.name(),asy
   await click('#skipLaunch')
   await click('#checkCay');await text('#cayUpdateText','最新版本')
   await click('#closeCay')
-  const expected=['','icons/heart-180.png','icons/heart-192.png','icons/heart-512.png','manifest.webmanifest','pwa.css','pwa.js','together.css','together.js'].map(p=>url+p).sort()
+  const expected=['','icons/heart-180.png','icons/heart-192.png','icons/heart-512.png','manifest.webmanifest','notices.css','notices.js','pwa.css','pwa.js','together.css','together.js'].map(p=>url+p).sort()
   assert.deepEqual(await cacheList(),expected)
   await page.goto(url)
   await login(false)

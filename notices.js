@@ -1,0 +1,312 @@
+// Cloud events are re-read from the authenticated RPC. No letter body in push data or URLs.
+function createNotices(){
+ const sheet=$('#notices'),rows=$('#noticeRows'),status=$('#noticeStatus'),bell=$('#bellCay')
+ const enable=$('#nEnable'),test=$('#nTest'),banner=$('#nBanner')
+ const demo=!!cfg16.demoSeat
+ const apple=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)
+ const home=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true
+ const icons={
+  love:'M12 21 3 12C-3 4 7-1 12 6c5-7 15-2 9 6Z',
+  mail:'M2 5h20v14H2zM3 6l9 7 9-7',
+  gift:'M3 9h18v4H3zM5 13v8h14v-8M12 9v12M12 9C0 10 5-4 12 9c7-13 12 1 0 0',
+  beat:'M2 12h5l3-8 4 16 3-8h5',
+  bell:'M5 10a7 7 0 0 1 14 0c0 4 2 5 2 7H3c0-2 2-3 2-7M10 20q2 3 4 0',
+  bottle:'M15 2l7 7M16 4l-5 5-3 1-6 6q-1 2 2 4t4 2l6-6 1-3 5-5M6 13l6 5'
+ }
+ const kinds={
+  miss:['想念','另一半想你了','love'],hug:['回抱','收到一個溫暖的擁抱','love'],
+  bottle:['瓶中信','有一封漂流瓶靠岸了','bottle'],letter:['一般信','共同信匣有新信','mail'],
+  reply:['回信','你收到一封回信','mail'],capsule:['時光膠囊','時光膠囊可以拆開了','bottle'],
+  gift:['驚喜券','另一半送來一張驚喜券','gift'],full:['甜蜜度滿 100%','愛情之樹長出一顆心','love'],
+  beat:['同步心跳邀請','一起來同步心跳吧','beat'],arrival:['另一半登島','另一半回到小島了','bell'],
+  test:['測試','心嶼測試通知','bell']
+ }
+ const choices={private:'鎖定畫面隱藏內容',quiet:'夜間勿擾',...Object.fromEntries(Object.entries(kinds).filter(([k])=>k!=='test').map(([k,v])=>[k,v[0]]))}
+ const defaults={private:true,quiet:true,arrival:false}
+ const buttons=new Map()
+ const node=(tag,txt)=>{const el=document.createElement(tag);if(txt!=null)el.textContent=txt;return el}
+ const idOk=id=>typeof id==='string'&&/^[a-f0-9-]{36}$/.test(id)
+ let db=null,sub=null,model=null,options=false,busy=false,loading=false,serial=0,noticeTimer,bannerTimer
+ let pending=location.hash.startsWith('#notice=')?location.hash.slice(8):''
+ if(!idOk(pending))pending=''
+ let wantsPanel=demo&&location.hash==='#preview'
+ const preview=wantsPanel
+ $('#nDemo').hidden=!preview
+ const supported=()=>isSecureContext&&'PushManager'in window&&'Notification'in window&&'serviceWorker'in navigator
+ const enabled=()=>model?.enabled&&sub&&(demo||Notification.permission==='granted')
+ const titleFor=item=>kinds[item.kind]?.[1]||'小島有新消息'
+ function message(s='',persistent=false){
+  clearTimeout(noticeTimer);status.hidden=!s;status.textContent=s
+  if(s&&!persistent)noticeTimer=setTimeout(()=>{status.hidden=true},4500)
+ }
+ function renderRows(){
+  const list=document.createDocumentFragment()
+  if(!model?.items.length){
+   const empty=node('div',model?'海面很安靜。送一句「想你了」給對方吧。':'正在等海風送來消息…')
+   empty.className='nEmpty';list.append(empty)
+  }
+  for(const item of model?.items||[]){
+   const row=node('div'),btn=node('button'),art=node('span'),copy=node('span')
+   const kind=kinds[item.kind]||kinds.test
+   row.className='nRow';row.dataset.kind=item.kind
+   btn.className='nRead';btn.onclick=()=>visit(item.id)
+   art.className='nArt'
+   art.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[kind[2]]+'"/></svg>'
+   const date=new Date(item.at)
+   const when=date.toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})
+   const stamp=node('time',when+(item.seen?'':'　·　未讀'))
+   stamp.dateTime=date.toISOString()
+   copy.append(node('strong',titleFor(item)),stamp)
+   btn.append(art,copy);row.append(btn)
+   if(item.kind==='miss'){
+    const reply=node('button',item.replied?'已回抱':'回抱')
+    reply.className='nHug';reply.disabled=item.replied||!cayOnline()||busy
+    reply.onclick=()=>signal('hug',item.id)
+    row.append(reply)
+   }else{
+    const more=node('i','›');more.setAttribute('aria-hidden','true');btn.append(more)
+   }
+   list.append(row)
+  }
+  rows.replaceChildren(list)
+ }
+ function update(){
+  const count=model?.items.filter(x=>!x.seen).length||0
+  bell.querySelector('span').hidden=!count
+  bell.setAttribute('aria-label','島上消息與想你了'+(count?'，'+count+' 則未讀':''))
+  if(!sheet.open)return
+  $('#nLogin').hidden=!!db
+  $('#nFeed').hidden=options||!db
+  $('#nOptions').hidden=!options||!db
+  $('#nTabs').hidden=!db
+  $('#nSetup').setAttribute('aria-pressed',String(options))
+  $('#nInbox').setAttribute('aria-pressed',String(!options))
+  const blocked=busy||!cayOnline()||!model
+  for(const b of sheet.querySelectorAll('#missYou,#sendBeat,[data-sample]'))b.disabled=blocked
+  $('#nRefresh').disabled=busy||!cayOnline()
+  if(!cayOnline())message('目前離線，連線後才能接收或傳送消息。',true)
+  else if(status.textContent.startsWith('目前離線'))message()
+  if(!options)return
+  const active=enabled(),needHome=!demo&&apple&&!home,denied=!demo&&supported()&&Notification.permission==='denied'
+  const hint=demo?'本機模擬只在這裡顯示，不會通知手機或真實帳號。':needHome?'請先加入主畫面，從心嶼圖示開啟後再允許通知。':
+   !supported()?'這個瀏覽器不支援推播，仍可在島上查看消息。':denied?'已封鎖通知，請到裝置設定允許心嶼傳送通知。':
+   !model?'正在檢查裝置…':!model.key?'推播服務尚未啟用，仍可在島上查看消息。':
+   active?'已開啟。即使離開小島，也能收到提醒。':'允許後，只有你選擇的消息會通知這台裝置。'
+  $('#nSupport').textContent=hint
+  enable.textContent=needHome?'查看安裝方式':(active?'關閉':'開啟')+(demo?'模擬通知':'這台裝置的通知')
+  enable.disabled=blocked||(!demo&&!needHome&&!active&&(!supported()||denied||!model?.key))
+  test.hidden=!active;test.disabled=blocked
+  for(const [k,button]of buttons){
+   button.setAttribute('aria-checked',String(model?.flags[k]??defaults[k]??true))
+   button.disabled=blocked
+  }
+ }
+ for(const [key,label]of Object.entries(choices)){
+  const button=node('button'),labelBox=node('span',label)
+  if(key==='private')$('#nChoices').append(node('h3','隱私與時段'))
+  if(key==='miss')$('#nChoices').append(node('h3','想收到的通知'))
+  if(key==='quiet')labelBox.append(node('small','台灣時間 23:00 – 08:00，早上再提醒'))
+  button.setAttribute('role','switch')
+  button.append(labelBox,node('i'));buttons.set(key,button)
+  button.onclick=()=>perform('set',{key,value:button.getAttribute('aria-checked')!=='true'})
+  $('#nChoices').append(button)
+ }
+ function show(settings=false){
+  options=settings;message()
+  popup(sheet);sheet.scrollTop=0;renderRows();update();sync()
+ }
+ function showBanner(item){
+  const masked=model?.flags.private!==false&&item.kind!=='test'
+  const text=masked?'小島有新消息，回來看看吧。':titleFor(item)
+  clearTimeout(bannerTimer)
+  if(sheet.open){
+   message('模擬通知　'+text)
+   return
+  }
+  banner.textContent='心嶼　·　'+text
+  banner.onclick=()=>{banner.hidden=true;visit(item.id)}
+  banner.hidden=false
+  bannerTimer=setTimeout(()=>{banner.hidden=true},5500)
+ }
+ async function call(client,op,params={}){
+  const {data,error}=await client.rpc('heart_alert',{op,params:{...params,endpoint:params.endpoint??sub?.endpoint??null}})
+  if(error||!data)throw Error('notice service')
+  return data
+ }
+ function apply(data){
+  const old=model
+  model=data
+  if(demo&&enabled()&&old&&data.items[0]&&!old.items.some(x=>x.id===data.items[0].id)){
+   const item=data.items[0],h=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Taipei',hour:'2-digit',hourCycle:'h23'}).format())
+   if(item.kind==='test'||((data.flags[item.kind]??true)&&(!data.flags.quiet||h>=8&&h<23)))showBanner(item)
+  }
+  if(!old||JSON.stringify(old.items)!==JSON.stringify(data.items))renderRows()
+  update()
+ }
+ async function sync(){
+  if(!db||loading||busy||!cayOnline()||document.hidden)return
+  const client=db,seq=++serial
+  loading=true
+  try{
+   const data=await call(client,'list')
+   if(seq!==serial||client!==db)return
+   apply(data)
+   if(pending)await visit(pending)
+  }catch{
+   if(seq===serial&&sheet.open)message('無法更新消息，請稍後再試。',true)
+  }finally{if(client===db)loading=false}
+ }
+ async function perform(op,params={},task){
+  if(!db||busy||!cayOnline())return
+  const client=db
+  ++serial;busy=true;message();update()
+  try{
+   const data=task?await task(client):await call(client,op,params)
+   if(client!==db)return
+   if(data)apply(data)
+   if(data?.status==='wait'){message('剛剛已經送過了，等一下再試。');return}
+   return data
+  }catch(e){
+   if(client===db)message(e?.name==='NotAllowedError'?'尚未允許通知，請在裝置設定中開啟。':'這次未能完成，請確認連線後再試。')
+  }finally{
+   if(client===db){busy=false;update();renderRows()}
+  }
+ }
+ function embrace(received){
+  popup();awake();reset();near();kind=2;act=idle=petals=t;finalTime=-100
+  words10=received?['收到了嗎？','嗯，好暖。']:['這個擁抱給你。','再抱一下。']
+  info(received?'收到另一半的擁抱':'已回送一個擁抱')
+ }
+ async function signal(op,id=id16()){
+  const data=await perform(op,{id})
+  if(!data||!sheet.open)return
+  if(op==='hug'){embrace(false);return}
+  if(op==='beat'){together.open('beat');info('已送出同步心跳邀請');return}
+  const button=$('#missYou')
+  button.classList.remove('sent');void button.offsetWidth;button.classList.add('sent')
+  message(demo?'想念已送出。':'想念已送到對方的小島。')
+  if(preview){
+   const partner=$('#demo a')?.cloneNode(true)
+   if(partner){partner.textContent='切換成對方，試試回抱 ›';status.append(partner)}
+  }
+ }
+ async function visit(id){
+  if(!idOk(id))return
+  pending=id
+  if(location.hash.startsWith('#notice='))history.replaceState(null,'',location.pathname+location.search)
+  if(!db){wantsPanel=true;open16(true);return}
+  if(!cayOnline()){show();return}
+  if(editor.open||recording||!$('#memoryForm').hidden||busy16){
+   pending='';info('先完成手上的事，再從鈴鐺查看消息。');return
+  }
+  if(busy)return
+  pending=''
+  const data=await perform('seen',{id})
+  if(!db)return
+  if(!data){show();message('無法更新消息，請稍後再試。');return}
+  const item=data.items.find(row=>row.id===id)
+  if(!item){show();message('這則消息已失效或無法查看。');return}
+  if(['letter','bottle','reply','capsule'].includes(item.kind)){
+   const client=db
+   if(!await sync16()||client!==db||!db){if(client===db)show();return}
+   const mail=online16.find(row=>row.id===item.ref)
+   if(!mail){show();message('這封信已不在共同信匣。');return}
+   cloud16=true
+   if(mail.bottle)dock18(mail.id)
+   else read16(mail)
+  }else if(item.kind==='gift')together.open('ticket',item.ref)
+  else if(item.kind==='full')together.open('grow')
+  else if(item.kind==='beat'||item.kind==='arrival')together.open('beat')
+  else if(item.kind==='hug')embrace(true)
+  else{
+   show()
+   const row=rows.children[data.items.indexOf(item)]
+   row?.scrollIntoView({block:'nearest'})
+   row?.querySelector('button')?.focus({preventScroll:true})
+  }
+ }
+ async function readSubscription(){
+  if(demo)return cfg16.mockPush?.current()||null
+  if(!supported())return null
+  const reg=await navigator.serviceWorker.getRegistration(new URL('./',location.href).href)
+  if(!reg||reg.scope!==new URL('./',location.href).href)return null
+  return reg.pushManager.getSubscription()
+ }
+ async function disable(client){
+  const current=sub||await readSubscription().catch(()=>null)
+  if(!current)return true
+  const remote=client&&cayOnline()?Promise.race([call(client,'off',{endpoint:current.endpoint}).catch(()=>null),new Promise(resolve=>setTimeout(()=>resolve(null),3000))]):null
+  let local=false
+  try{local=await current.unsubscribe()}catch{}
+  const data=await remote
+  if(current===sub&&(data||local))sub=null
+  return !!(data||local)
+ }
+ enable.onclick=async()=>{
+  if(!demo&&apple&&!home){$('#openCay').click();return}
+  const active=enabled()
+  const result=await perform('subscribe',{},async client=>{
+   if(active){
+    if(!await disable(client))throw Error('disable')
+    return call(client,'list')
+   }
+   if(demo)sub=cfg16.mockPush.create()
+   else{
+    if(await Notification.requestPermission()!=='granted'||client!==db){message('未允許通知，設定保持不變。');return}
+    const reg=await navigator.serviceWorker.ready
+    if(reg.scope!==new URL('./',location.href).href||client!==db)throw Error('registration')
+    const key=Uint8Array.from(atob(model.key.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))
+    if(sub&&!model.enabled)await sub.unsubscribe()
+    const created=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key})
+    if(db!==client){await created.unsubscribe();return}
+    sub=created
+   }
+   const current=sub
+   try{return await call(client,'subscribe',current.toJSON())}
+   catch(e){await current.unsubscribe().catch(()=>{});if(sub===current)sub=null;throw e}
+  })
+  if(result)message(active?'已關閉這台裝置的通知。':demo?'模擬已開啟，可以傳送測試通知。':'已開啟通知。')
+ }
+ test.onclick=async()=>{
+  if(await perform('test')&&!demo)message('已排入傳送，請查看這台裝置的通知。')
+ }
+ $('#missYou').onclick=()=>signal('miss')
+ $('#sendBeat').onclick=()=>signal('beat')
+ $('#nInbox').onclick=bell.onclick=()=>show()
+ $('#notificationPrefs').onclick=$('#nSetup').onclick=()=>show(true)
+ $('#nRefresh').onclick=()=>sync()
+ $('#noticeLogin').onclick=()=>{wantsPanel=true;open16(true)}
+ $('#closeNotices').onclick=()=>popup()
+ $('#nDemo').onclick=async e=>{
+  const sample=e.target.closest('button')?.dataset.sample
+  if(!preview||!sample)return
+  const result=await perform('sample',{},async client=>{
+   const ok=await cfg16.simulate(sample)
+   if(!ok){message(sample==='gift'?'範例券已送完。':'剛送過了，稍後再試。');return}
+   return call(client,'list')
+  })
+  if(result){sync16();together.reconnect();if(status.hidden)message('已收到一則範例消息。')}
+ }
+ async function connect(client){
+  db=client
+  const existing=await readSubscription().catch(()=>null)
+  if(client!==db)return
+  sub=existing
+  if(wantsPanel){wantsPanel=false;show()}else await sync()
+ }
+ function clear(){
+  db=null;model=null;sub=null;pending='';wantsPanel=false;serial++
+  busy=loading=false
+  banner.hidden=true;rows.replaceChildren();message();update()
+  if(sheet.open)sheet.close()
+ }
+ navigator.serviceWorker?.addEventListener('message',e=>{
+  if(e.source===navigator.serviceWorker.controller&&e.data?.type==='heart-notice')visit(e.data.id)
+ })
+ addEventListener('hashchange',()=>{if(location.hash.startsWith('#notice='))visit(location.hash.slice(8))})
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()})
+ setInterval(sync,demo?4500:30000)
+ if(pending&&!wantsCayLogin())queueMicrotask(()=>visit(pending))
+ if(preview&&!wantsCayLogin())queueMicrotask(()=>$('#login16').requestSubmit())
+ return {connect,sync,disable,clear,update}
+}

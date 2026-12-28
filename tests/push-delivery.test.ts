@@ -1,0 +1,29 @@
+// deno test --allow-env --no-lock tests/push-delivery.test.ts. All network sends are stubs.
+import {strict as assert} from 'node:assert'
+import {createECDH, randomBytes} from 'node:crypto'
+import webpush from 'npm:web-push@3.6.7'
+import {sendOne} from '../supabase/functions/heart-push/dispatch.mjs'
+
+Deno.test('VAPID push is sealed before transport, no redirects, status mapped for jobs',async()=>{
+ const device=createECDH('prime256v1')
+ const job={endpoint:'https://web.push.apple.com/demo',id:crypto.randomUUID(),kind:'private',
+  keys:{p256dh:device.generateKeys().toString('base64url'),auth:randomBytes(16).toString('base64url')}}
+ const vapid={subject:'mailto:test@example.invalid',...webpush.generateVAPIDKeys()}
+ const build=webpush.generateRequestDetails.bind(webpush)
+ const sent:RequestInit[]=[]
+ for(const [status,expected] of [[201,'ok'],[410,'gone'],[404,'gone'],[503,'retry'],[429,'retry']] as const){
+  const result=await sendOne(job,build,vapid,async (_url:unknown,opts:RequestInit={})=>{
+   sent.push(opts)
+   return new Response(null,{status})
+  })
+  assert.equal(result,expected)
+ }
+ assert.equal(sent.length,5)
+ const opts=sent[0]
+ assert.equal(opts.redirect,'error')
+ const headers=new Headers(opts.headers)
+ assert.equal(headers.get('Content-Encoding'),'aes128gcm')
+ assert.match(headers.get('Authorization')||'',/^vapid /i)
+ assert.ok(!new TextDecoder().decode(opts.body as Uint8Array).includes(job.id))
+ assert.equal(await sendOne({...job,endpoint:'https://example.invalid/not-a-provider'},build,vapid,async()=>{throw Error('must not run')}),'gone')
+})

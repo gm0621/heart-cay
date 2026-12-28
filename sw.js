@@ -1,6 +1,6 @@
 // Run node tests/version-shell.cjs after editing files in SHELL.
-const VERSION='dac7bdd1f87602c3'
-const SHELL=['./','together.js','together.css','pwa.js','pwa.css','manifest.webmanifest',
+const VERSION='0aa07b3a604a14a0'
+const SHELL=['./','together.js','together.css','pwa.js','pwa.css','notices.js','notices.css','manifest.webmanifest',
  'icons/heart-180.png','icons/heart-192.png','icons/heart-512.png']
 const root=new URL('./',self.location.href)
 const cachePrefix='heart-cay-shell:'+root.pathname+':'
@@ -31,4 +31,35 @@ self.addEventListener('fetch',event=>{
  // Exact-match allowlist also excludes query strings, other GitHub Pages sites and all RPCs.
  if(!files.has(key))return
  event.respondWith(caches.match(key,{cacheName}).then(hit=>hit||fetch(req)))
+})
+
+const hints={
+ private:'小島有新消息，回來看看吧。',test:'測試成功，海風能把消息送到這裡。',
+ bottle:'有一封漂流瓶靠岸了。',letter:'共同信匣有一封新信。',reply:'你收到一封回信。',
+ capsule:'時光膠囊到期了，現在可以拆信。',gift:'另一半送來一張驚喜券。',
+ full:'甜蜜度滿了，愛情之樹長出一顆心。',miss:'另一半想你了，要回一個擁抱嗎？',
+ hug:'你收到了一個溫暖的擁抱。',beat:'另一半邀你一起同步心跳。',arrival:'另一半剛剛回到島上。'
+}
+const validId=id=>typeof id==='string'&&/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(id)
+self.addEventListener('push',event=>{
+ let msg
+ try{msg=event.data.json()}catch{return}
+ if(!validId(msg?.id))return
+ const text=Object.hasOwn(hints,msg.kind)?hints[msg.kind]:hints.private
+ event.waitUntil(self.registration.showNotification('心嶼',{body:text,
+  tag:'cay-'+msg.id,icon:new URL('icons/heart-192.png',root).href,data:{id:msg.id}}))
+})
+self.addEventListener('notificationclick',event=>{
+ event.notification.close()
+ const id=event.notification.data?.id
+ if(!validId(id))return
+ // Reuse a window without navigating away from a draft. The app always rechecks access.
+ event.waitUntil((async()=>{
+  const windows=await self.clients.matchAll({type:'window'})
+  const win=windows.find(w=>w.url.split('#')[0]===root.href)
+  if(win){
+   try{await win.focus();win.postMessage({type:'heart-notice',id});return}catch{}
+  }
+  await self.clients.openWindow(root.href+'#notice='+id)
+ })())
 })

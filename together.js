@@ -283,11 +283,15 @@ function createTogether(){
  window.addEventListener('blur',release)
  document.addEventListener('visibilitychange',()=>{if(document.hidden)release();else if(session)send('visit')})
  sheet.onclose=()=>{release();schedule()}
- function open(next='grow'){
+ function open(next='grow',ticket=null){
   release()
   pane=next;message();refresh()
   popup(sheet);body.scrollTop=0
-  if(session)send('visit')
+  if(session)send('visit').then(()=>{
+   if(!ticket||!sheet.open||pane!=='ticket')return
+   const row=Array.from($('#coupons').children).find(el=>el.dataset.ticket===ticket)
+   if(row){row.scrollIntoView({block:'nearest'});row.classList.add('fromNotice');setTimeout(()=>row.classList.remove('fromNotice'),3500)}
+  })
  }
  $('#treeTabs').onclick=ev=>{
   const btn=ev.target.closest('button')
@@ -392,5 +396,5 @@ function createTogether(){
   clearTimeout(timeout);offline=true;release()
   updateMeter();refresh()
  }
- return {connect,disconnect,returnToTree,act:submit,fireworks,hit,pauseNetwork,reconnect:()=>send('visit'),paint:()=>tree(g,stage(total()),t)}
+ return {open,connect,disconnect,returnToTree,act:submit,fireworks,hit,pauseNetwork,reconnect:()=>send('visit'),paint:()=>tree(g,stage(total()),t)}
 }

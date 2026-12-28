@@ -11,6 +11,7 @@ async function fixture(seed=true) {
   const db = new PGlite()
   await db.exec(`
     create role anon;
+    create role service_role;
     create role authenticated;
     create schema auth;
     create table auth.users(id uuid primary key, email text, email_confirmed_at timestamptz default now(), deleted_at timestamptz);
@@ -40,6 +41,7 @@ async function fixture(seed=true) {
       (4,now()-interval '3 days',1,now()-interval '2 days',null),
       (6,now()-interval '1 day',null,null,null);
   `)
+  await db.exec(read('supabase/migrations/202612280004_island_notices.sql'))
   await db.exec('set role authenticated')
   return db
 }
@@ -53,6 +55,7 @@ async function execute(db,{seat,op,p={}}) {
     if(op==='demo')return {user:{id:uid,email:seat+'@example.invalid'}}
     if(op==='heart_access')return rpc('public.heart_access()')
     if(op==='heart_island')return rpc('public.heart_island($1,$2,$3,$4)',[p.op,p.token,p.detail,p.full_view])
+    if(op==='heart_alert')return rpc('public.heart_alert($1,$2)',[p.op,p.params])
     if(op==='bottle_state')return rpc('public.bottle_state()')
     if(op==='bottle_open')return rpc('public.bottle_open($1)',[p.mid])
     if(op==='bottle_manage')return rpc('public.bottle_manage($1,$2)',[p.mid,p.action])
@@ -121,10 +124,38 @@ function demoPartner(){
     }
   }
 }
+// Local, non-deliverable device stub. Never ask for system permissions in preview.
+function previewNotifications(){
+ const key='fixture-push-'+cfg16.demoSeat
+ const mock=id=>({
+  endpoint:'https://web.push.apple.com/'+id,
+  toJSON(){return {endpoint:this.endpoint,keys:{auth:'a'.repeat(22),p256dh:'a'.repeat(87)}}},
+  async unsubscribe(){sessionStorage.removeItem(key);return true}
+ })
+ cfg16.mockPush={
+  current(){const id=sessionStorage.getItem(key);return id?mock(id):null},
+  create(){const id=crypto.randomUUID();sessionStorage.setItem(key,id);return mock(id)}
+ }
+ cfg16.simulate=async kind=>{
+  const seat=cfg16.demoSeat==='b'?'a':'b'
+  const post=async(op,p)=>{
+   const r=await fetch('/data',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({seat,op,p})})
+   if(!r.ok)throw Error('preview reply')
+   return r.json()
+  }
+  if(kind==='miss')return (await post('heart_alert',{op:'miss',params:{id:crypto.randomUUID()}})).status==='ok'
+  if(kind==='bottle')return post('insert',{id:crypto.randomUUID(),bottle:true,sender:seat==='b'?'小滿':'小嶼',recipient:'你',body:'今天的雲很像一顆愛心。拍下來以前，先想到了你。'})
+  if(kind==='gift'){
+   const island=(op,detail='')=>post('heart_island',{op,detail,full_view:true,token:crypto.randomUUID()})
+   const gift=(await island('visit')).tickets.find(t=>!t.given)
+   return gift&&(await island('gift',String(gift.id))).done
+  }
+ }
+}
 function page(path){
   const pwa=path.startsWith('/heart-cay/')
   const a=path!=='/b'&&!path.endsWith('?seat=b'),name=a?'小嶼':'小滿'
-  const partner=pwa?(a?'./?seat=b':'./'):(a?'/b':'/a')
+  const partner=pwa?(a?'./?seat=b#preview':'./#preview'):(a?'/b':'/a')
   const html=read('index.html')
     .replace(/cfg16=\{url:[^\n]+/,"cfg16={url:'local',demoSeat:'"+(a?'a':'b')+"'}")
     .replace(/const \{createClient\}=await import\([^\n]+/,'const createClient='+mockClient.toString())
@@ -132,16 +163,25 @@ function page(path){
     .replace('<button class="accent">登入共同信匣</button>',`<button class="accent">進入範例信匣 · ${name}</button>`)
     .replace('使用心嶼專用的信箱與密碼登入。','這裡只有範例信件，不會連線到正式信匣。')
     .replace('<canvas id="view"',`<style>header,aside{top:max(39px,6vh)}#demo{position:fixed;top:0;z-index:6;width:100%;text-align:center;background:#26213dcd;color:#fff3df;font:12px/29px system-ui}#demo a{color:#ffdaa1;padding:6px 12px}body.cinema #demo{display:none}</style><div id="demo">本機範例 · ${name}　未連雲端<a href="${partner}">切換成${a?'小滿':'小嶼'} ⇄</a></div><canvas id="view"`)
+    .replace('const alertsCay=createNotices()',()=>';('+previewNotifications.toString()+')()\nconst alertsCay=createNotices()')
     .replace('<!-- local-partner -->','<button id="demoPartner">邀請範例搭檔一起按</button>')
     .replace('已存到共同小島','已存到本機範例')
     .replace('</script></html>',()=>";("+demoPartner.toString()+")()\n"+(pwa?'':"$('#login16').requestSubmit()")+"\n</script></html>")
   if(/supabase\.co|esm\.sh|sb_publishable_|type="password"/.test(html))throw Error('preview isolation failed')
   return html
 }
-async function start(port=0,seed=true) {
+async function start(port=0,seed=true,notices=false) {
   const db=await fixture(seed)
+  if(notices){
+    // Only the explicitly requested interactive demo. These are fictional, actionable events.
+    await execute(db,{seat:'b',op:'insert',p:{id:id(21),sender:'小滿',recipient:'小嶼',body:'今晚的月亮很好看，留一半月光給你。',bottle:true}})
+    await execute(db,{seat:'b',op:'heart_island',p:{op:'gift',detail:'4',token:id(22),full_view:false}})
+    await execute(db,{seat:'b',op:'heart_alert',p:{op:'miss',params:{id:id(23)}}})
+    await db.exec("reset role; update heart_private.notices set due=now()-case kind when 'miss' then interval '3 minutes' when 'gift' then interval '9 minutes' else interval '25 minutes' end; set role authenticated")
+    await db.exec("reset role; insert into heart_private.vouchers(kind,earned) values(2,now()),(4,now()),(6,now());set role authenticated")
+  }
   let revision='',available=true,allowed=true
-  const files=new Set(['pwa.js','pwa.css','sw.js','manifest.webmanifest','together.js','together.css','icons/heart-180.png','icons/heart-192.png','icons/heart-512.png'])
+  const files=new Set(['notices.js','notices.css','pwa.js','pwa.css','sw.js','manifest.webmanifest','together.js','together.css','icons/heart-180.png','icons/heart-192.png','icons/heart-512.png'])
   const types={js:'text/javascript',css:'text/css',png:'image/png',webmanifest:'application/manifest+json'}
   const server=createServer(async (req,res)=>{
     if(!available){req.socket.destroy();return}
@@ -183,4 +223,7 @@ async function start(port=0,seed=true) {
   }
 }
 module.exports={start,fixture,execute}
-if(require.main===module)start(Number(process.argv[2]||8082)).then(({url})=>console.log(url+'/heart-cay/#app'))
+if(require.main===module){
+ const notices=process.argv.includes('--notices')
+ start(Number(process.argv[2]||8082),true,notices).then(({url})=>console.log(url+'/heart-cay/'+(notices?'#preview':'#app')))
+}

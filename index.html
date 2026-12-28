@@ -24,6 +24,7 @@ aside button,nav{background:#20264182}header{text-shadow:0 1px 6px #382438ab}out
 <canvas id="view" aria-label="可以拖曳旋轉的心形小島"></canvas>
 <header><small>ÎLE D’AMOUR</small><h1>心嶼</h1><p>有你的地方，時間慢了一點。</p><span id="days"></span><button id="treeLink" aria-haspopup="dialog" aria-controls="together"><span aria-hidden="true">♥</span><b>0%</b> 愛情之樹 <i aria-hidden="true">›</i></button></header>
 <aside aria-label="小島工具">
+<button id="bellCay" title="島上消息與想你了" aria-label="島上消息與想你了" aria-haspopup="dialog" aria-controls="notices"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 5 3 6 3 8H3c0-2 3-3 3-8Zm4 11q2 3 4 0"/><path d="M12 3V1"/></svg><span hidden></span></button>
 <button id="book16" title="信匣、漂流瓶與紀念日" aria-haspopup="dialog" aria-controls="journal16">
 <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m3 6 9 7 9-7"/></svg>信匣<span id="mailCount" hidden></span></button>
 <button id="open" title="天氣、浪漫、留念、聲音與設定" aria-haspopup="dialog" aria-controls="panel">
@@ -360,6 +361,7 @@ dialog .home19{margin:12px 0 0;width:100%;min-height:44px;border-radius:14px;jus
 </div>
 <div id="prefsPane" role="tabpanel" aria-labelledby="prefsTab" hidden>
 <button id="openCay" aria-haspopup="dialog"><img src="./icons/heart-192.png" width="36" height="36" alt=""><span>心嶼 App<em id="appCaption">安裝、離線與更新</em></span><b aria-hidden="true">›</b></button>
+<button id="notificationPrefs" aria-haspopup="dialog">島上消息與通知設定　›</button>
 <button class="switchRow" id="clock" aria-pressed="false">日夜跟隨當地時間</button>
 <button id="pause" title="暫停動畫"><span>暫停動畫</span></button>
 <div id="mailSettings">
@@ -450,6 +452,7 @@ dialog .home19{margin:12px 0 0;width:100%;min-height:44px;border-radius:14px;jus
     <button data-device="android" aria-pressed="false">Android</button>
     <button data-device="desktop" aria-pressed="false">電腦</button>
    </div>
+   <div id="appleSteps" hidden aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 16V2m-5 5 5-5 5 5M6 10H3v12h18V10h-3"/></svg>分享　›　<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 7v10M7 12h10"/></svg>加入主畫面</div>
    <ol id="installSteps"></ol>
   </div>
   <p id="cayHelp" hidden></p>
@@ -481,6 +484,64 @@ dialog .home19{margin:12px 0 0;width:100%;min-height:44px;border-radius:14px;jus
  <button id="skipLaunch">略過</button>
 </dialog>
 <button id="cayFlag" hidden aria-haspopup="dialog"></button>
+<div id="takeHome" hidden>
+ <button id="quickInstall" aria-label="把心嶼帶回家，安裝心嶼"><img src="./icons/heart-192.png" alt="" width="34" height="34"><span>把心嶼帶回家<small id="quickTip">加入主畫面</small></span>
+ <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg></button>
+ <button id="laterInstall" aria-label="下次再說" title="下次再說">×</button>
+</div>
+<dialog class="station" id="notices" aria-labelledby="noticeTitle">
+ <div class="nSky">
+  <svg aria-hidden="true" viewBox="0 0 420 154" preserveAspectRatio="xMidYMax slice">
+   <defs>
+    <radialGradient id="horizon" cx="82%" cy="100%" r="90%"><stop stop-color="#ffc989"/><stop offset=".38" stop-color="#c96c80"/><stop offset=".75" stop-color="#684067"/><stop offset="1" stop-color="#382d52"/></radialGradient>
+    <linearGradient id="waves" x2="0" y2="1"><stop stop-color="#bc7385"/><stop offset="1" stop-color="#513657"/></linearGradient>
+    <path id="nStar" d="M0-5Q0 0 4 0Q0 0 0 5Q0 0-4 0Q0 0 0-5Z"/>
+   </defs>
+   <path fill="url(#horizon)" d="M0 0h420v154H0z"/>
+   <g fill="#ffe7bc"><use href="#nStar" x="192" y="18"/><use href="#nStar" x="359" y="55"/><use href="#nStar" x="305" y="19"/>
+   <circle cx="237" cy="34" r="1"/><circle cx="82" cy="14" r=".8"/><circle cx="209" cy="54" r="1"/><circle cx="180" cy="86" r="1.1"/><circle cx="269" cy="25" r=".9"/><circle cx="368" cy="82" r="1.5"/></g>
+   <circle fill="#fff2bc" opacity=".88" cx="348" cy="115" r="21"/>
+   <path fill="#764665" d="M0 95q56-9 107 21t84-7q36-19 68 3t76 12q41-18 85-21v51H0"/>
+   <path fill="url(#waves)" d="M0 118q65 11 130 7t290-4v33H0"/>
+   <path stroke="#ffddaa" stroke-width="1.5" d="M321 123h59m-46 4h26m-33 4h42m-27 5h11m-4 6h-8m-26-15h6m-66 6h11m-22 0h4"/>
+   <path fill="#412f51" d="M0 108q48-14 105 12t99 12q16-3 39 8l54 14H0m420-41-42 14 16 4-35 23h61"/>
+   <path d="M125 134C207 142 264 66 236 67c-23 0-11 42 27 27l36-19" fill="none" stroke="#fff0c9" stroke-width="1.5" stroke-dasharray="3 5" opacity=".9"/>
+   <g class="flyCay"><path fill="#fff4de" d="M263 54l83-22-30 64-15-23-16 8 1-16Z"/>
+   <path fill="#febcaa" d="M286 65l60-33-51 37-10 12z"/><path fill="#ce6874" d="M285 81l10-12 7 5z"/>
+   <path fill="#ffe1cc" d="M295 69l51-37-30 64z"/>
+   <path fill="#c34461" d="M309 65c-7-7 1-12 5-7 5-5 11 1 5 6l-5 5Z"/></g>
+  </svg>
+  <div><small>HEART CAY</small><h2 id="noticeTitle">島上消息</h2><p>讓海風替你，捎一點想念。</p></div>
+  <button id="closeNotices" class="closeSheet" aria-label="關閉島上消息" autofocus>×</button>
+ </div>
+ <div id="nTabs" role="group" aria-label="消息分類">
+  <button id="nInbox" aria-pressed="true">最新消息</button>
+  <button id="nSetup" aria-pressed="false">通知設定</button>
+ </div>
+ <div class="nBody">
+  <div id="noticeStatus" role="status" hidden></div>
+  <div id="nLogin" hidden><p>登入共同信匣，就能傳送想念、回抱對方，也能選擇在這台裝置接收通知。</p><button class="nPrimary" id="noticeLogin">登入共同信匣</button></div>
+  <div id="nFeed">
+   <div class="nPair">
+    <button id="missYou" class="nPrimary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3 12C-3 4 7-1 12 6c5-7 15-2 9 6Z"/></svg><span>想你了</span></button>
+    <button id="sendBeat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>邀請心跳</button>
+   </div>
+   <div id="nDemo" hidden><strong>本機試玩</strong><span>模擬收到</span><button data-sample="bottle">瓶中信</button><button data-sample="gift">驚喜券</button><button data-sample="miss">想念</button></div>
+   <div class="nHeading"><strong>最近 30 天</strong><button id="nRefresh" aria-label="更新消息">重新整理</button></div>
+   <div id="noticeRows"></div>
+  </div>
+  <div id="nOptions" hidden>
+   <div id="nSupport"></div>
+   <button id="nEnable" class="nPrimary">開啟這台裝置的通知</button>
+   <button id="nTest" hidden>傳送測試通知</button>
+   <div id="nChoices"></div>
+   <p>通知類型和勿擾時段套用到你的裝置。登出會停用這台裝置的推播。</p>
+  </div>
+ </div>
+</dialog>
+<button id="nBanner" hidden></button>
+<link rel="stylesheet" href="./notices.css">
+<script src="./notices.js"></script>
 <script src="./pwa.js"></script>
 <script src="./together.js"></script>
 <script>
@@ -1665,6 +1726,7 @@ function forgetCayLogin(){
  try{localStorage.removeItem(keepId);localStorage.removeItem(authId)}catch{}
 }
 function clearCaySession(){
+ alertsCay.clear()
  authObserver?.unsubscribe();authObserver=null;remembered=false
  ++job16;clearFeedback();user16=db16=null;together.disconnect()
  online16=[];hiddenBottles=null;unread18.clear();locked18=[];stamp18='';error16=''
@@ -1714,6 +1776,7 @@ async function connectCayLogin(restore){
  together.connect(db);form.reset();error16=''
  if(restore&&!editor.open&&!note.open&&!journal.open)cloud16=true
  await sync16()
+ if(db16===db&&user16)alertsCay.connect(db)
  if(journal.open&&cloud16&&user16){
   if(together.returnToTree())return
   boxChooser(false)
@@ -1752,9 +1815,11 @@ $('#logout16').onclick=async()=>{
  // before clearing its storage, even if remote sign-out fails.
  if(keep)try{localStorage.removeItem(keepId)}catch{}
  loggingIn=true
+ const off=alertsCay.disable(db)
  clearCaySession()
  open16(true)
  try{
+  await off
   await db?.auth.stopAutoRefresh?.()
   if(db&&cayOnline())await db.auth.signOut({scope:'local'})
  }catch{
@@ -2467,6 +2532,7 @@ function surf15(){
  tide.connect(v);v.connect(sea15.gain);tide.start()
 }
 const together=createTogether()
+const alertsCay=createNotices()
 const cayApp=createCayApp()
 let last=0;document.addEventListener('visibilitychange',()=>last=performance.now())
 function loop(now){requestAnimationFrame(loop);if(document.hidden||now-last<(W<600&&!film?37:30))return;if(stop&&transition===1&&abs(Z-z)+abs(A-a)+abs(E-e)+abs(F-f)<.001&&now-last<200)return;let dt=Math.min(.1,(now-last)/1000);last=now;if(!stop)t+=dt;if(film)direct15();easeScene(dt);let k=1-Math.exp(-dt*7);a+=(A-a)*k;e+=(E-e)*k;z+=(Z-z)*k;f+=(F-f)*k;draw()}requestAnimationFrame(loop)

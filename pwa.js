@@ -19,7 +19,17 @@ function createCayApp(){
   android:['用 Chrome 開啟心嶼，點右上角「⋮」。','點「安裝並建立捷徑」或「加到主畫面」。','選擇「安裝」，再從主畫面打開心嶼。'],
   desktop:['在 Chrome 或 Edge 開啟心嶼。','點網址列的安裝圖示，再選擇「安裝」。','使用 Mac 的 Safari 時，可從「檔案」選擇「加入 Dock」。']
  }
+ const home=$('#takeHome')
+ let deferred=false,wasInstalled=false
+ try{wasInstalled=localStorage.getItem('heartCay.installed')==='yes'}catch{}
+ try{deferred=Number(localStorage.getItem('heartCay.defer'))>Date.now()}catch{}
+ $('#laterInstall').onclick=()=>{
+  deferred=true
+  try{localStorage.setItem('heartCay.defer',String(Date.now()+7*86400000))}catch{}
+  updateFlag()
+ }
  function guide(key){
+  $('#appleSteps').hidden=key!=='apple'
   for(const btn of $('#cayDevices').children)btn.setAttribute('aria-pressed',String(btn.dataset.device===key))
   $('#installSteps').replaceChildren(...manual[key].map(text=>{
    const li=document.createElement('li');li.textContent=text;return li
@@ -34,6 +44,8 @@ function createCayApp(){
   check.disabled=(cayOnline()&&!registration)||updating
   apply.hidden=!waiting;apply.disabled=updating||!cayOnline()
   install.hidden=installed||!installOffer
+  home.hidden=installed||deferred||!flag.hidden||(wasInstalled&&!installOffer)
+  $('#quickTip').textContent=installOffer?'立即安裝':apple?'加入主畫面':'查看安裝方式'
   $('#cayGuide').hidden=installed
   $('#cayTitle').textContent=installed?'心嶼 App':'安裝心嶼'
   $('#cayMode').textContent=installed?'已加入這台裝置':'從主畫面，一步回到小島。'
@@ -70,7 +82,12 @@ function createCayApp(){
  }
  guide(apple?'apple':/Android/.test(navigator.userAgent)?'android':'desktop')
  window.addEventListener('cay-installable',updateFlag)
- window.addEventListener('appinstalled',()=>{installed=true;installOffer=null;updateFlag()})
+ window.addEventListener('appinstalled',()=>{
+  installed=true;installOffer=null
+  try{localStorage.setItem('heartCay.installed','yes')}catch{}
+  updateFlag()
+ })
+ $('#quickInstall').onclick=()=>installOffer?install.onclick():showApp()
  install.onclick=async()=>{
   const offer=installOffer
   if(!offer)return
@@ -78,8 +95,9 @@ function createCayApp(){
   try{
    await offer.prompt()
    const choice=await offer.userChoice
-   if(choice.outcome==='accepted')report('已確認安裝，請依裝置提示完成。')
-  }catch{report('可依下方步驟加入主畫面。')}
+   if(choice.outcome==='accepted'){home.hidden=true;deferred=true;report('已確認安裝，請依裝置提示完成。')}
+   else if(!panelCay.open)info('隨時都能從設定再次安裝。')
+  }catch{showApp();report('可依下方步驟加入主畫面。')}
   updateFlag()
  }
  function watch(worker){
@@ -164,7 +182,7 @@ function createCayApp(){
   updateFlag()
   if(cayOnline()){
    retryDelay=1000
-   if(user16){poll18();together.reconnect()}else restoreCayLogin()
+   if(user16){poll18();together.reconnect();alertsCay.sync()}else restoreCayLogin()
   }else{
    together.pauseNetwork()
    if(navigator.onLine){
@@ -173,6 +191,7 @@ function createCayApp(){
     retryDelay=Math.min(15000,retryDelay*3)
    }
   }
+  alertsCay.update()
   if(journal.open)render16()
   if(panel.open)renderPrefs()
  }
