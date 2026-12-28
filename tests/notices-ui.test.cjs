@@ -36,6 +36,22 @@ for(const engine of [chromium,webkit])test('installation, settings, two-way affe
   await click('[data-sample=gift]');await wait('[data-kind=gift]')
   await click('[data-sample=miss]');await wait('[data-kind=miss] .nHug')
   await shot('feed')
+  const marks=[]
+  a.on('request',r=>{if(r.url()===s.url+'/data'&&r.postDataJSON()?.op==='heart_alert_seen_all')marks.push(r.postDataJSON())})
+  const bottleCount=await a.textContent('#mailCount')
+  await wait('#nReadAll:enabled')
+  await a.tap('#nReadAll')
+  await txt('#noticeStatus','標為已讀')
+  assert.equal(marks.length,1)
+  assert.equal(await a.isDisabled('#nReadAll'),true)
+  assert.ok(await a.isHidden('#bellCay span'))
+  assert.doesNotMatch(await a.innerText('#noticeRows'),/未讀/)
+  assert.equal(await a.textContent('#mailCount'),bottleCount)
+  assert.equal(await a.isVisible('#notices'),true)
+  assert.equal(await a.isEnabled('[data-kind=miss] .nHug'),true)
+  await shot('all-read')
+  await click('#closeNotices');await click('#bellCay')
+  assert.equal(await a.isDisabled('#nReadAll'),true)
   await click('[data-kind=bottle] .nRead');await wait('#note[open]');await txt('#letterBody','今天的雲')
   await click('#note .x19');await click('#bellCay')
   await click('[data-kind=gift] .nRead');await wait('#coupons .fromNotice')
@@ -88,6 +104,53 @@ for(const engine of [chromium,webkit])test('installation, settings, two-way affe
   console.log(errors,await a.locator('dialog[open]').allTextContents().then(x=>x.join('').slice(0,280)))
   await shot('failure');throw e
  }
+})
+
+test('read all is explicit, retryable, survives reload and leaves later notices unread',async t=>{
+ const s=await start(0,true,true)
+ t.after(s.close)
+ const browser=await chromium.launch()
+ t.after(()=>browser.close())
+ const page=await browser.newPage({viewport:{width:320,height:568},hasTouch:true,isMobile:true,serviceWorkers:'block'})
+ page.setDefaultTimeout(5000)
+ let attempts=0
+ await page.route('**/*',async r=>{
+  const req=r.request()
+  if(new URL(req.url()).origin!==s.url)return r.abort()
+  if(req.url()===s.url+'/data'&&req.postDataJSON()?.op==='heart_alert_seen_all'){
+   if(++attempts===1)return r.fulfill({status:503,body:'unavailable'})
+   if(attempts===2){
+    const newer=await fetch(s.url+'/data',{method:'POST',headers:{origin:s.url,'content-type':'application/json'},
+     body:JSON.stringify({seat:'b',op:'insert',p:{id:crypto.randomUUID(),sender:'B',recipient:'A',body:'newer',bottle:true}})})
+    assert.ok(newer.ok)
+   }
+  }
+  return r.continue()
+ })
+ const open=async()=>{
+  await page.waitForSelector('#bellCay span:visible')
+  await page.tap('#bellCay')
+  await page.waitForSelector('#nReadAll:enabled')
+ }
+ await page.goto(s.url+'/heart-cay/#preview');await open()
+ assert.equal(attempts,0)
+ assert.ok(await page.locator('.nHeading').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+ if(process.env.ISLAND_SHOTS)await page.screenshot({path:join(process.env.ISLAND_SHOTS,'read-all-320.jpg'),quality:92})
+ await page.tap('#nReadAll')
+ await page.locator('#noticeStatus').filter({hasText:'未能完成'}).waitFor()
+ assert.equal(await page.locator('#noticeRows time').filter({hasText:'未讀'}).count(),3)
+ await page.tap('#nReadAll')
+ await page.locator('#noticeStatus').filter({hasText:'3 則'}).waitFor()
+ await page.reload();await open()
+ assert.equal(await page.locator('#noticeRows time').filter({hasText:'未讀'}).count(),1)
+ await page.tap('#nReadAll')
+ await page.locator('#noticeStatus').filter({hasText:'1 則'}).waitFor()
+ await page.reload();await page.waitForSelector('#mailCount');await page.tap('#bellCay')
+ await page.waitForSelector('#noticeRows .nRow')
+ assert.equal(await page.isDisabled('#nReadAll'),true)
+ assert.ok(await page.isHidden('#bellCay span'))
+ assert.equal(await page.textContent('#mailCount'),'3')
+ assert.equal(attempts,3)
 })
 
 test('install shortcut in settings consumes one native offer, dismisses safely, hides when installed',async t=>{

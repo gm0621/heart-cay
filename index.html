@@ -502,7 +502,14 @@ dialog .home19{margin:12px 0 0;width:100%;min-height:44px;border-radius:14px;jus
   <div id="noticeStatus" role="status" hidden></div>
   <div id="nLogin" hidden><p>登入共同信匣，就能傳送想念、回抱對方，也能選擇在這台裝置接收通知。</p><button class="nPrimary" id="noticeLogin">登入共同信匣</button></div>
   <div id="nFeed">
-   <div class="nHeading"><strong>最近 30 天</strong><button id="nRefresh" aria-label="更新消息">重新整理</button></div>
+   <div class="nHeading">
+    <strong>最近 30 天</strong>
+    <button id="nReadAll" disabled>
+     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m1 12 5 5L17 6m-7 9 2 2L23 6"/></svg>
+     <span aria-live="polite">全部已讀</span>
+    </button>
+    <button id="nRefresh" aria-label="更新消息" title="重新整理"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 4v6h-6M3 20v-6h6M21 10a9 9 0 0 0-16-4M3 14a9 9 0 0 0 16 4"/></svg></button>
+   </div>
    <div id="noticeRows"></div>
    <details id="nDemo" hidden><summary>本機試玩 · 模擬收到消息</summary><div><button data-sample="bottle">瓶中信</button><button data-sample="gift">驚喜券</button><button data-sample="miss">想念</button></div></details>
   </div>

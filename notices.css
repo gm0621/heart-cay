@@ -17,9 +17,11 @@ body.capturing #nBanner,#nBanner[hidden]{display:none}
 #notices .nPrimary{width:100%;border-radius:17px;min-height:49px;font-size:15px;font-weight:600;letter-spacing:.07em}
 #notices .nPrimary{background:linear-gradient(120deg,#77395a,#b44963);color:#fff4dd;box-shadow:0 5px 14px #83375821}
 #notices .nPrimary:hover{filter:brightness(1.08)}
-.nHeading{display:flex;align-items:center}
-.nHeading{justify-content:space-between;color:#73556b;font-size:13px;margin:7px 0 2px}
-#notices #nRefresh{color:#91536b;font-size:13px;padding-inline:5px}
+.nHeading{display:flex;align-items:center;gap:4px;color:#73556b;font-size:13px;margin:0 -6px 2px 0}
+.nHeading strong{margin-right:auto}
+#notices .nHeading button{min-height:44px;gap:6px;padding:0 7px;color:#913955;font-size:13px;font-weight:600}
+#notices .nHeading svg{width:18px;height:18px;stroke-width:1.9}
+#notices #nRefresh{width:44px;color:var(--soft)}
 #nDemo{margin-top:10px;color:var(--soft);font-size:13px}
 #nDemo summary{border-top:1px solid var(--rule);padding-block:14px}
 #nDemo div{display:flex;gap:6px}

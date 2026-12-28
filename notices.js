@@ -1,6 +1,7 @@
 // Cloud events are re-read from the authenticated RPC. No letter body in push data or URLs.
 function createNotices(){
  const sheet=$('#notices'),rows=$('#noticeRows'),status=$('#noticeStatus'),bell=$('#bellCay')
+ const readAll=$('#nReadAll')
  const enable=$('#nEnable'),test=$('#nTest'),banner=$('#nBanner')
  const miss=$('#missYou'),feedback=$('#missFeedback'),beat=$('#sendBeat')
  const grace=3500
@@ -96,6 +97,7 @@ function createNotices(){
   $('#nFeed').hidden=options||!db
   $('#nOptions').hidden=!options||!db
   const blocked=busy||!cayOnline()||!model
+  readAll.disabled=blocked||!count
   for(const b of sheet.querySelectorAll('[data-sample]'))b.disabled=blocked
   $('#nRefresh').disabled=busy||!cayOnline()
   if(!cayOnline())message('目前離線，連線後才能接收或傳送消息。',true)
@@ -146,7 +148,10 @@ function createNotices(){
   bannerTimer=setTimeout(()=>{banner.hidden=true},5500)
  }
  async function call(client,op,params={}){
-  const {data,error}=await client.rpc('heart_alert',{op,params:{...params,endpoint:params.endpoint??sub?.endpoint??null}})
+  const endpoint=params.endpoint??sub?.endpoint??null
+  const {data,error}=op==='seen_all'
+   ?await client.rpc('heart_alert_seen_all',{through_at:params.through_at,device_endpoint:endpoint})
+   :await client.rpc('heart_alert',{op,params:{...params,endpoint}})
   if(error||!data)throw Error('notice service')
   return data
  }
@@ -346,6 +351,14 @@ function createNotices(){
  bell.onclick=()=>show()
  $('#notificationPrefs').onclick=()=>show(true)
  $('#nRefresh').onclick=()=>sync()
+ readAll.onclick=async()=>{
+  // A newly arrived notice must stay unread even if the network is slow.
+  const newest=model?.items[0]
+  if(!newest||readAll.disabled)return
+  const data=await perform('seen_all',{through_at:newest.at})
+  if(!data||!sheet.open||options)return
+  message(data.marked?'已將 '+data.marked+' 則消息標為已讀。':'消息都已讀取。')
+ }
  $('#noticeLogin').onclick=()=>{wantsPanel=true;open16(true)}
  $('#closeNotices').onclick=()=>popup()
  $('#nDemo').onclick=async e=>{

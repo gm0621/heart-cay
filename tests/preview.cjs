@@ -42,6 +42,7 @@ async function fixture(seed=true) {
       (6,now()-interval '1 day',null,null,null);
   `)
   await db.exec(read('supabase/migrations/202612280004_island_notices.sql'))
+  await db.exec(read('supabase/migrations/202612280005_notice_read_all.sql'))
   await db.exec('set role authenticated')
   return db
 }
@@ -56,6 +57,7 @@ async function execute(db,{seat,op,p={}}) {
     if(op==='heart_access')return rpc('public.heart_access()')
     if(op==='heart_island')return rpc('public.heart_island($1,$2,$3,$4)',[p.op,p.token,p.detail,p.full_view])
     if(op==='heart_alert')return rpc('public.heart_alert($1,$2)',[p.op,p.params])
+    if(op==='heart_alert_seen_all')return rpc('public.heart_alert_seen_all($1,$2)',[p.through_at,p.device_endpoint??null])
     if(op==='bottle_state')return rpc('public.bottle_state()')
     if(op==='bottle_open')return rpc('public.bottle_open($1)',[p.mid])
     if(op==='bottle_manage')return rpc('public.bottle_manage($1,$2)',[p.mid,p.action])
