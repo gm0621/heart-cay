@@ -18,7 +18,7 @@ async function fixture(seed=true) {
     grant usage on schema auth to authenticated;
     insert into auth.users(id,email) values ('${id(1)}','a@example.invalid'), ('${id(2)}','b@example.invalid');
   `)
-  for(const file of ['202612270001_heart_letters','202612270002_bottles','202612280001_bottle_visibility','202612280002_shared_island']){
+  for(const file of ['202612270001_heart_letters','202612270002_bottles','202612280001_bottle_visibility','202612280002_shared_island','202612280003_device_progress']){
     await db.exec(read('supabase/migrations/'+file+'.sql'))
   }
   await db.exec(`
@@ -122,8 +122,8 @@ function page(path){
   if(/supabase\.co|esm\.sh|sb_publishable_|type="password"/.test(html))throw Error('preview isolation failed')
   return html
 }
-async function start(port=0) {
-  const db=await fixture()
+async function start(port=0,seed=true) {
+  const db=await fixture(seed)
   const server=createServer(async (req,res)=>{
     const base='127.0.0.1:'+server.address().port
     res.setHeader('Cache-Control','no-store')

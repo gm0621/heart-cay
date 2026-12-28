@@ -30,11 +30,12 @@ function createTogether(){
   sync.textContent=!user16?'目前使用本機進度':offline||!session?'同步失敗，請重新連線':active?sync.dataset.saved:'正在同步…'
   $('#refreshTree').hidden=!user16
   $('#treeLogin').hidden=!!user16
-  $('#treeMeter').textContent=user16?'共同甜蜜度':'本機甜蜜度'
+  $('#treeMeter').textContent=active&&state.rounds?'共同甜蜜度 · 第 '+(state.rounds+1)+' 輪':user16?'共同甜蜜度':'本機甜蜜度'
   $('#treePercent').textContent=points+'%'
   $('.sugar div').style.width=points+'%'
   $('#growthName').textContent='♥ '+n+' 顆　·　'+(stages[level-1]?.[2]||'等待萌芽')
-  $('#nextTreat').textContent=active?'再互動 '+((100-points)/10)+' 次，就能獲得 1 顆愛心和 1 張驚喜券。':'登入後每滿 100%，愛情之樹就會長大一點。'
+  const rewardHint=active&&state.rounds&&points===0?'上一輪已滿 100%，獲得 1 顆愛心和 1 張驚喜券。':'再互動 '+((100-points)/10)+' 次，就能獲得 1 顆愛心和 1 張驚喜券。'
+  $('#nextTreat').textContent=active?rewardHint:'登入後每滿 100%，愛情之樹就會長大一點。'
   $('#treeActions').textContent=active?'選個心動互動　＋10%':'心動互動'
   $('#treeActions').disabled=!!user16&&(!state||offline)
   $('#toGo').textContent=stages[level]?'再 '+(stages[level][0]-n)+' 顆 · '+stages[level][2]:'已解鎖雙人鞦韆'
@@ -221,6 +222,8 @@ function createTogether(){
  }
  function connect(db){
   if(session?.db===db)return
+  // Re-read this device on login. Never write the shared meter back to legacy storage.
+  localPoints=deviceProgress()
   session={db,tail:Promise.resolve()}
   send('init',String(Math.floor(localPoints/10)))
  }

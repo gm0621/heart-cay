@@ -4,6 +4,48 @@ const {chromium,webkit}=require('playwright')
 const {start}=require('./preview.cjs')
 const {join}=require('node:path')
 
+test('device switch from 0% to 100%, repeat login and second partner share a single reward',async t=>{
+ const fixture=await start(0,false)
+ t.after(fixture.close)
+ const browser=await chromium.launch()
+ t.after(()=>browser.close())
+ const device=async (seat,percent)=>{
+  const ctx=await browser.newContext({viewport:{width:320,height:568},isMobile:true,hasTouch:true,
+   storageState:{cookies:[],origins:[{origin:fixture.url,localStorage:[{name:'heartCay.moments.10',value:String(percent)}]}]}})
+  await ctx.route('**/*',route=>new URL(route.request().url()).origin===fixture.url?route.continue():route.abort())
+  const page=await ctx.newPage()
+  page.setDefaultTimeout(6000)
+  await page.goto(fixture.url+'/'+seat)
+  await page.waitForSelector('#mailCount')
+  return page
+ }
+ const open=async page=>{
+  await page.tap('#treeLink')
+  await page.locator('#treeSync').filter({hasText:'已存到本機範例'}).waitFor()
+ }
+ const check=async page=>{
+  await page.locator('#treeMeter').filter({hasText:'第 2 輪'}).waitFor()
+  assert.equal(await page.textContent('#treePercent'),'0%')
+  assert.match(await page.textContent('#growthName'),/1 顆/)
+  assert.match(await page.textContent('#nextTreat'),/上一輪已滿 100%/)
+  assert.ok(await page.locator('#gardenBody').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+  await page.tap('[data-pane="ticket"]')
+  await page.waitForSelector('#coupons article')
+  assert.equal(await page.locator('#coupons article').count(),1)
+ }
+ const first=await device('a',0)
+ await open(first)
+ assert.match(await first.textContent('#growthName'),/0 顆/)
+ const second=await device('a',100)
+ await open(second)
+ if(process.env.ISLAND_SHOTS)await second.screenshot({path:join(process.env.ISLAND_SHOTS,'device-merged.jpg'),quality:90})
+ await check(second)
+ await second.reload();await second.waitForSelector('#mailCount');await open(second);await check(second)
+ const partner=await device('b',100)
+ await open(partner);await check(partner)
+ await first.bringToFront();await first.tap('#refreshTree');await check(first)
+})
+
 for(const engine of [chromium,webkit])test('shared garden · '+engine.name(),async t=>{
  const fixture=await start()
  t.after(fixture.close)

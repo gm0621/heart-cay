@@ -421,7 +421,7 @@ dialog .home19{margin:12px 0 0;width:100%;min-height:44px;border-radius:14px;jus
    </form>
    <ol id="timeline"></ol>
   </div>
-  <div id="treeLogin" hidden><p>登入共同信匣後，就能一起養樹、送券、同步心跳和寫回憶。首次登入會沿用兩人較高的本機進度。</p><button class="plum">登入共同信匣</button></div>
+  <div id="treeLogin" hidden><p>登入共同信匣後，就能一起養樹、送券、同步心跳和寫回憶。每次登入都會比對兩人各裝置的舊進度，只補上較高的差額。</p><button class="plum">登入共同信匣</button></div>
   <div class="twigRow" id="treeFooter"><span id="treeSync" data-saved="已存到共同小島"></span><button id="refreshTree">重新同步</button></div>
  </div>
 </dialog>
@@ -443,7 +443,12 @@ let act=-100,kind=0,idle=0,tap=null,counter=0,speech='',look=0,lean=0,hug=0
 function near(){soundFX('near');B[0].ariaLabel=B[0].title="回到全島";Z=Math.min(7.35,Math.max(4,H/W*3.35));F=1;E=.3;idle=t;document.body.classList.add('near');$('#focus span').textContent='回到全島';$('#hint').hidden=false}
 let localPoints=0,sharedRounds=0,points=0,petals=-100,pairTime=-100,cloudTime=-100,finalTime=-100,eventAt=-100,reward=0,queued=0,pose=0,pressTimer,tapTimer,taps=0,lastWord=-1
 const heartsKey='heartCay.moments.10'
-try{localPoints=points=Math.max(0,Math.min(100,Math.floor(Number(localStorage.getItem(heartsKey))||0)))}catch{}
+function deviceProgress(){
+ let saved=0
+ try{saved=Number(localStorage.getItem(heartsKey))||0}catch{}
+ return Math.max(localPoints,Number.isFinite(saved)?Math.min(100,Math.floor(saved)):0)
+}
+localPoints=points=deviceProgress()
 const acts10=[['對望','點男生'],['依偎','點女生衣服'],['擁抱','點愛心'],['牽緊手','點兩人的手'],['親臉頰','點女生臉頰'],['親吻','長按愛心'],['送玫瑰','連點愛心三下'],['送禮物','長按男生'],['撥髮','點女生頭髮'],['摸摸頭','點我或等待片刻'],['吻額頭','點我，靠近一點']]
 const rewards10=['相視','花雨','海豚','心雲','告白']
 const talk10=[
