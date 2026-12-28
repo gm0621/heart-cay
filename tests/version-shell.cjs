@@ -1,0 +1,16 @@
+// Stamp the service worker when the app shell changes so installed users see an update.
+const fs=require('node:fs')
+const path=require('node:path')
+const {createHash}=require('node:crypto')
+const file=path.resolve(__dirname,'..','sw.js')
+const source=fs.readFileSync(file,'utf8')
+const files=JSON.parse(source.match(/const SHELL=(\[[^\]]+\])/)[1].replaceAll("'",'"'))
+const normalized=source.replace(/const VERSION='[0-9a-f]+'/, "const VERSION=''")
+const hash=createHash('sha256').update(normalized)
+for(const f of files)hash.update(f).update(fs.readFileSync(path.resolve(__dirname,'..',f==='./'?'index.html':f)))
+const version=hash.digest('hex').slice(0,16)
+const stamped=normalized.replace("const VERSION=''","const VERSION='"+version+"'")
+if(process.argv.includes('--check')){
+ if(source!==stamped)throw Error('Update the offline shell with node tests/version-shell.cjs')
+}else if(stamped!==source)fs.writeFileSync(file,stamped)
+console.log('Heart Cay shell',version)

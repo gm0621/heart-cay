@@ -161,16 +161,16 @@ function createTogether(){
  // from previous logins cannot restore their data after logout.
  function schedule(){
   clearTimeout(timeout)
-  if(!session||document.hidden)return
+  if(!session||document.hidden||!cayOnline())return
   const delay=offline?8000:press?320:!sheet.open?14000:pane==='beat'?1100:4500
   timeout=setTimeout(()=>send(press?'pulse':'visit','',press),delay)
  }
  function send(op,detail='',token=null){
   const current=session
-  if(!current)return Promise.resolve(null)
+  if(!current||!cayOnline())return Promise.resolve(null)
   clearTimeout(timeout)
   async function run(){
-   if(session!==current||op==='pulse'&&token!==press)return null
+   if(session!==current||!cayOnline()||op==='pulse'&&token!==press)return null
    const request=async (op,detail,token)=>{
     const {data,error}=await current.db.rpc('heart_island',{op,detail,token,full_view:op!=='pulse'&&op!=='release'&&(op==='init'||sheet.open)})
     if(error||!data)throw error||Error('sync')
@@ -188,7 +188,7 @@ function createTogether(){
      if(current!==session||!token||op==='pulse'||op==='release'||err?.code==='42501')throw err
      data=await request(op,detail,token)
     }
-    if(current!==session)return null
+    if(current!==session||!cayOnline())return null
     const old=state,changed=offline||old?.points!==data.points||old?.rounds!==data.rounds
     state={...old,...data};offline=false
     if(changed)updateMeter()
@@ -237,6 +237,11 @@ function createTogether(){
   message();updateMeter();refresh()
  }
  function submit(op,detail=''){
+  if(!cayOnline()){
+   if(sheet.open)message('目前離線，請連線後再試。')
+   else info('目前離線，這次互動不會計入共同進度。')
+   return Promise.resolve(null)
+  }
   if(!session){info('請重新登入共同信匣。');return Promise.resolve(null)}
   return send(op,detail,id16())
  }
@@ -382,5 +387,10 @@ function createTogether(){
   if(Math.abs(x-u)>Math.max(22/S,level>=2?64:34)||Math.abs(y-v+(level>=2?73:35))>Math.max(22/S,level>=2?60:31))return false
   open(level>=4&&y-v< -45?'story':'grow');return true
  }
- return {connect,disconnect,returnToTree,act:submit,fireworks,hit,paint:()=>tree(g,stage(total()),t)}
+ function pauseNetwork(){
+  if(!session)return
+  clearTimeout(timeout);offline=true;release()
+  updateMeter();refresh()
+ }
+ return {connect,disconnect,returnToTree,act:submit,fireworks,hit,pauseNetwork,reconnect:()=>send('visit'),paint:()=>tree(g,stage(total()),t)}
 }

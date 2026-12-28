@@ -67,15 +67,26 @@ async function execute(db,{seat,op,p={}}) {
   })
 }
 
-function mockClient(){
-  const seat=location.pathname==='/b'?'b':'a'
+function mockClient(url,key,{auth}){
+  const seat=cfg16.demoSeat
   const rpc=async (op,p)=>{
     const resp=await fetch('/data',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({seat,op,p})})
     if(!resp.ok)throw Error('local fixture error')
     return {data:await resp.json()}
   }
   return {
-    auth:{signInWithPassword:()=>rpc('demo'),async signOut(){}},
+    auth:{
+      async signInWithPassword(){
+        const login=await rpc('demo')
+        if(auth.persistSession)localStorage.setItem(auth.storageKey,'fixture')
+        return login
+      },
+      getUser(){
+        return localStorage.getItem(auth.storageKey)==='fixture'?rpc('demo'):{data:{user:null}}
+      },
+      onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),
+      async signOut(){localStorage.removeItem(auth.storageKey)}
+    },
     rpc,
     from(table){
       if(table!=='heart_letters')throw Error('unknown table')
@@ -90,7 +101,7 @@ function mockClient(){
 function demoPartner(){
   const button=document.querySelector('#demoPartner')
   button.onclick=async()=>{
-    const token=crypto.randomUUID(),seat=location.pathname==='/b'?'a':'b'
+    const token=crypto.randomUUID(),seat=cfg16.demoSeat==='b'?'a':'b'
     const call=op=>fetch('/data',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({seat,op:'heart_island',p:{op,token,detail:'',full_view:false}})})
     const start=Date.now()
@@ -101,40 +112,52 @@ function demoPartner(){
         await call('pulse')
         await new Promise(r=>setTimeout(r,350))
       }
+    }catch{
+      // An offline demo partner just releases its gesture.
     }finally{
-      await call('release')
+      await call('release').catch(()=>{})
       button.textContent='邀請範例搭檔一起按'
       button.disabled=false
     }
   }
 }
 function page(path){
-  const a=path!=='/b',name=a?'小嶼':'小滿'
+  const pwa=path.startsWith('/heart-cay/')
+  const a=path!=='/b'&&!path.endsWith('?seat=b'),name=a?'小嶼':'小滿'
+  const partner=pwa?(a?'./?seat=b':'./'):(a?'/b':'/a')
   const html=read('index.html')
-    .replace(/cfg16=\{url:[^\n]+/,"cfg16={url:'local'}")
+    .replace(/cfg16=\{url:[^\n]+/,"cfg16={url:'local',demoSeat:'"+(a?'a':'b')+"'}")
     .replace(/const \{createClient\}=await import\([^\n]+/,'const createClient='+mockClient.toString())
-    .replace(/<form id="login16"[^\n]+/,`<form id="login16" hidden><input type="hidden"><input type="hidden"><button class="accent">進入範例信匣 · ${name}</button></form>`)
-    .replace('使用心嶼專用的信箱與密碼登入。重新整理後需再次登入。','這裡只有範例信件，不會連線到正式信匣。')
-    .replace('<canvas id="view"',`<style>header,aside{top:max(39px,6vh)}#demo{position:fixed;top:0;z-index:6;width:100%;text-align:center;background:#26213dcd;color:#fff3df;font:12px/29px system-ui}#demo a{color:#ffdaa1;padding:6px 12px}body.cinema #demo{display:none}</style><div id="demo">本機範例 · ${name}　未連雲端<a href="/${a?'b':'a'}">切換成${a?'小滿':'小嶼'} ⇄</a></div><canvas id="view"`)
+    .replace(/<form id="login16"[^\n]+?(?=<label class="rememberCay")/,'<form id="login16" hidden><input type="hidden"><input type="hidden">')
+    .replace('<button class="accent">登入共同信匣</button>',`<button class="accent">進入範例信匣 · ${name}</button>`)
+    .replace('使用心嶼專用的信箱與密碼登入。','這裡只有範例信件，不會連線到正式信匣。')
+    .replace('<canvas id="view"',`<style>header,aside{top:max(39px,6vh)}#demo{position:fixed;top:0;z-index:6;width:100%;text-align:center;background:#26213dcd;color:#fff3df;font:12px/29px system-ui}#demo a{color:#ffdaa1;padding:6px 12px}body.cinema #demo{display:none}</style><div id="demo">本機範例 · ${name}　未連雲端<a href="${partner}">切換成${a?'小滿':'小嶼'} ⇄</a></div><canvas id="view"`)
     .replace('<!-- local-partner -->','<button id="demoPartner">邀請範例搭檔一起按</button>')
     .replace('已存到共同小島','已存到本機範例')
-    .replace('</script></html>',()=>";("+demoPartner.toString()+")()\n$('#login16').requestSubmit()\n</script></html>")
+    .replace('</script></html>',()=>";("+demoPartner.toString()+")()\n"+(pwa?'':"$('#login16').requestSubmit()")+"\n</script></html>")
   if(/supabase\.co|esm\.sh|sb_publishable_|type="password"/.test(html))throw Error('preview isolation failed')
   return html
 }
 async function start(port=0,seed=true) {
   const db=await fixture(seed)
+  let revision='',available=true,allowed=true
+  const files=new Set(['pwa.js','pwa.css','sw.js','manifest.webmanifest','together.js','together.css','icons/heart-180.png','icons/heart-192.png','icons/heart-512.png'])
+  const types={js:'text/javascript',css:'text/css',png:'image/png',webmanifest:'application/manifest+json'}
   const server=createServer(async (req,res)=>{
+    if(!available){req.socket.destroy();return}
     const base='127.0.0.1:'+server.address().port
     res.setHeader('Cache-Control','no-store')
-    res.setHeader('Content-Security-Policy',"default-src 'none'; connect-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src data: blob:; media-src blob:; form-action 'none'; frame-ancestors 'none'")
+    res.setHeader('Content-Security-Policy',"default-src 'none'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; form-action 'none'; frame-ancestors 'none'")
     try{
       if(req.headers.host!==base)throw Error()
-      if(req.method==='GET'&&['/together.js','/together.css'].includes(req.url)){
-        res.setHeader('Content-Type',(req.url.endsWith('js')?'text/javascript':'text/css')+';charset=utf-8')
-        return res.end(read(req.url.slice(1)))
+      const file=req.url.replace(/^\/(heart-cay\/)?/,'')
+      if(req.method==='HEAD'&&file==='manifest.webmanifest')return res.writeHead(200).end()
+      if(req.method==='GET'&&files.has(file)){
+        res.setHeader('Content-Type',types[file.split('.').pop()])
+        if(file==='sw.js'&&revision)return res.end(read(file).replace(/const VERSION='[^']+'/, "const VERSION='"+revision+"'"))
+        return res.end(readFileSync(join(__dirname,'..',file)))
       }
-      if(req.method==='GET'&&['/','/a','/b'].includes(req.url)){
+      if(req.method==='GET'&&['/','/a','/b','/heart-cay/','/heart-cay/index.html','/heart-cay/?seat=b'].includes(req.url)){
         res.setHeader('Content-Type','text/html;charset=utf-8')
         return res.end(page(req.url))
       }
@@ -143,13 +166,21 @@ async function start(port=0,seed=true) {
         req.setEncoding('utf8')
         for await(const chunk of req){body+=chunk;if(body.length>10000)throw Error()}
         res.setHeader('Content-Type','application/json')
-        return res.end(JSON.stringify(await execute(db,JSON.parse(body))))
+        const request=JSON.parse(body)
+        if(request.op==='heart_access'&&!allowed)return res.end('false')
+        return res.end(JSON.stringify(await execute(db,request)))
       }
       res.writeHead(404).end()
     }catch{res.writeHead(400).end('Local preview unavailable')}
   })
   await new Promise(resolve=>server.listen(port,'127.0.0.1',resolve))
-  return {url:'http://127.0.0.1:'+server.address().port,close:async()=>{server.close();await db.close()}}
+  return {
+    url:'http://127.0.0.1:'+server.address().port,
+    setRevision(value){revision=value},
+    setAvailable(value){available=value},
+    setAccess(value){allowed=value},
+    close:async()=>{server.close();await db.close()}
+  }
 }
 module.exports={start,fixture,execute}
-if(require.main===module)start(Number(process.argv[2]||8082)).then(({url})=>console.log(url+'/a'))
+if(require.main===module)start(Number(process.argv[2]||8082)).then(({url})=>console.log(url+'/heart-cay/#app'))

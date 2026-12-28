@@ -1,0 +1,74 @@
+/* Installation, offline availability and the in-app opening screen. */
+#cayFlag[hidden],#cayFlag:is(body.cinema *,body.capturing *){display:none}
+#cayFlag{position:fixed;bottom:max(145px,19vh);left:50%;transform:translateX(-50%);height:40px;background:#352540e8;color:#ffeacc;padding:0 15px;z-index:2;white-space:nowrap;font-size:13px}
+body.near #cayFlag{bottom:max(172px,24vh)}
+#panel #openCay{border-radius:16px;justify-content:flex-start;width:100%;text-align:left;padding:10px 14px;height:auto;background:#ffdcc512;gap:13px;margin:0 0 12px}
+#openCay img{border-radius:9px}
+#openCay em{display:block;font:12px/1.7 system-ui;color:#ffd9bd}
+#openCay b{margin-left:auto;font:24px Georgia;color:#ffd9bd}
+#panel #forgetCay{width:100%;min-height:42px;margin:8px 0;color:#ffd9bd}
+#login16 .rememberCay{display:flex;align-items:center;gap:10px;margin:14px 0 0;min-height:36px;cursor:pointer}
+#login16 #keepCay{width:20px;height:20px;accent-color:#8f405c;margin:0;flex:none}
+#login16 .rememberTip{display:block;color:#785e6d;font-size:12px;line-height:1.65;margin:0 0 0 30px;letter-spacing:0}
+#cayPanel{width:min(404px,94vw);max-height:90dvh;overflow-y:auto}
+#cayPanel .cayHero{position:relative;display:flex;align-items:center;gap:16px;padding:31px 14px 29px 22px;background:radial-gradient(ellipse at 95% 130%,#fda87c,transparent 54%),linear-gradient(136deg,#262541,#673c65 74%,#9b5069);color:#ffeeda;isolation:isolate}
+.cayHero:before,.launchStars{content:'';position:absolute;inset:0;background:radial-gradient(circle at 20% 21%,#ffe4b698 .85px,transparent 1.2px) 0 0/121px 103px,radial-gradient(circle at 45% 80%,#ffdccc88 .7px,transparent 1px) 0 0/155px 97px,radial-gradient(circle at 88% 36%,#fbe1ac90 .65px,transparent 1px) 0 0/89px 177px;z-index:-1}
+.launchStars{inset:-10vmax;transform:rotate(-14deg);mask-image:linear-gradient(black 30%,transparent 86%)}
+.launchStars:after{content:'✦';position:absolute;top:26%;left:49%;font:15px Georgia;color:#ffda9d;text-shadow:0 0 8px #ffedbf,17vw 9vh 3px #ffd78d,-24vw 12vh 0 #fff1cc99,-14vw 21vh 2px #ffe3af,32vw 28vh 2px #fff1d699;animation:cayTwinkle 2.3s ease-in-out infinite alternate}
+.cayHero img{border-radius:24%;box-shadow:0 7px 20px #24142e66,0 0 0 1px #ffdfa873}
+.cayHero small{font:11px Georgia;letter-spacing:.24em;color:#ffcca8}
+#cayPanel h2{font:600 25px 'Songti TC',serif;letter-spacing:.09em;margin:4px 0}
+#cayPanel .cayHero p{color:#fff0da;font-size:12px;margin:0;display:block}
+#cayPanel #closeCay{right:7px;top:7px;padding:0;font:22px system-ui;border:1px solid #fff4;border-radius:50%;background:#30264061}
+#cayPanel .cayBody{padding:20px 22px 10px}
+#cayDevices{display:flex;background:#f3e7e5;padding:4px;border-radius:15px;gap:4px}
+#cayDevices button{flex:1;font-weight:550;color:#745c69;padding:4px;min-height:37px}
+#cayDevices [aria-pressed=true]{background:#fffbf5;color:#8e3855;box-shadow:0 1px 4px #70334126}
+#installSteps{counter-reset:steps;list-style:none;margin:16px 0;padding:0;display:grid;gap:12px}
+#installSteps li{line-height:1.6;display:flex;gap:10px;align-items:baseline}
+#installSteps li:before{counter-increment:steps;content:counter(steps);flex:none;text-align:center;width:23px;border-radius:50%;font:15px/23px Georgia;background:#f4ded7;color:#9e4053}
+#cayPanel :is(#installCay,#playLaunch,#applyCay){width:100%;border-radius:24px;letter-spacing:.08em;min-height:46px;background:linear-gradient(120deg,#663956,#a1485b);color:#fff1dd;box-shadow:0 4px 10px #77354f21}
+#cayPanel #installCay{margin:0 0 15px}
+#cayPanel #installCay:not([hidden])~#playLaunch{box-shadow:none;background:#f2e5e5;color:#773b51}
+#cayPanel .cayRule{margin-top:18px;padding-top:12px;border-top:1px solid #e5d4da}
+.cayBody .cayRow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#cayPanel .cayBody p{display:block;font:13px/1.7 system-ui;color:#735f6c;margin:7px 0 13px;letter-spacing:.02em}
+#cayPanel .cayRule:last-child{margin-top:8px;padding-top:4px}
+#cayReady{display:flex;align-items:center;gap:6px;color:#86516b;font-size:12px}
+#cayReady:before{content:'';width:8px;height:8px;border-radius:50%;background:#cf8156}
+#cayReady.ready{color:#366958}
+#cayReady.ready:before{background:#47896d}
+#cayVersion{font-size:12px;color:#776371}
+#cayPanel #checkCay{color:#853950;font-size:13px;padding-right:2px}
+#cayPanel #applyCay{margin-bottom:8px}
+#cayPanel button:disabled{opacity:.5;cursor:default}
+#cayPanel button{-webkit-tap-highlight-color:transparent}
+#launchCay{position:fixed;inset:0;max-width:100%;width:100%;height:100dvh;max-height:100dvh;background:radial-gradient(ellipse 100% 50% at 55% 103%,#ffc884,#e58285 42%,transparent 94%),linear-gradient(#232543,#61406b 70%,#9d597e);margin:0;overflow:hidden;isolation:isolate;color:#fff1d6;padding:0;border:0;border-radius:0}
+#launchCay[open]{display:grid;place-items:center;text-align:center}
+#launchCay::backdrop{background:#282443}
+#launchCay .launchCenter{position:relative;z-index:1;padding-bottom:7vh;animation:cayRise .7s ease-out both}
+.launchCenter img{width:clamp(106px,min(31vw,20vh),166px);height:auto;border-radius:24%;box-shadow:0 15px 65px #e78a7357,0 0 0 1px #ffecbd69}
+.launchTitle{font:600 clamp(38px,7vh,60px)/1.42 'Songti TC',serif;color:#fff1d2;letter-spacing:.22em;text-indent:.22em;margin:2.6vh 0 .3vh;text-shadow:0 3px 14px #54204277}
+.launchCenter small{font:12px Georgia;letter-spacing:.36em;color:#ffceab}
+.launchWords{margin-top:4.6vh;letter-spacing:.13em;font:15px 'Songti TC',serif;text-shadow:0 1px 6px #62364d}
+.launchSea{width:100%;height:19vh;position:absolute;bottom:-1px;left:0;stroke:none}
+.launchSea path{animation:cayTide 4.8s ease-in-out infinite alternate}
+.launchSea path:nth-child(even){animation-delay:-3s}
+@keyframes cayTwinkle{from{opacity:.35}to{opacity:1}}
+@keyframes cayTide{from{transform:translateY(5px)}to{transform:translateY(-9px)}}
+#launchCay #skipLaunch{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));right:5vw;font:13px system-ui;border:0;background:none;color:#ffeddc}
+@keyframes cayRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:360px){
+ #cayPanel .cayHero{padding:22px 12px;gap:12px}
+ .cayHero img{width:62px;height:62px}
+ #cayPanel h2{font-size:21px}
+ #cayPanel .cayBody{padding:16px 15px 8px}
+}
+@media(max-height:550px){
+ #cayFlag,body.near #cayFlag{top:2%;bottom:auto}
+ #launchCay .launchCenter{padding-bottom:3vh}
+ .launchCenter img{width:19vh}
+ .launchTitle{font-size:32px}
+ .launchWords{margin-top:2vh;font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){#launchCay .launchCenter,.launchStars:after,.launchSea path{animation:none}}

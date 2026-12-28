@@ -1,4 +1,13 @@
 <!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>心嶼 · Île d’Amour</title>
+<meta name="theme-color" content="#342746">
+<meta name="apple-mobile-web-app-title" content="心嶼">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/heart-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/heart-192.png">
+<link rel="stylesheet" href="./pwa.css">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#30355a;color:ivory;font:14px system-ui;overflow:hidden;user-select:none}canvas{position:fixed;inset:0;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}header,aside,footer,nav{position:fixed}header{left:5vw;top:6vh;text-shadow:0 2px 18px #592c5055;pointer-events:none}small{font:12px Georgia;letter-spacing:4px}h1{font:normal clamp(42px,5vw,76px) Georgia,'Songti TC',serif;letter-spacing:.24em;margin:10px 0}p{margin:0;letter-spacing:.17em;font-family:'Songti TC',serif}aside{right:5vw;top:6vh;display:flex;gap:10px}button,nav{border:1px solid #fff5;background:#17253d46;backdrop-filter:blur(18px);border-radius:45px;color:inherit;display:flex;align-items:center;justify-content:center;gap:8px}button{height:44px;min-width:44px;font:inherit;cursor:pointer;transition:.25s}button:hover{background:#ffffff42}svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}nav{right:5vw;bottom:6vh;flex-direction:column;gap:0;padding:3px}nav button,footer button{border:none;background:none;backdrop-filter:none}footer{left:50%;transform:translateX(-50%);bottom:6vh;text-align:center;white-space:nowrap}section{display:flex;border:1px solid #fff5;padding:5px;border-radius:34px;background:#162a40aa;backdrop-filter:blur(17px)}section button{padding:0 21px;letter-spacing:2px}button[aria-pressed=true]{background:#fff1d5;color:#803e35;box-shadow:0 2px 14px #ffbc8055}output{display:block;margin-bottom:14px;letter-spacing:3px;font-size:13px;text-shadow:0 1px 6px #201834}#focus{padding:0 17px}#tip{position:fixed;left:5vw;bottom:8vh;letter-spacing:2px;font-size:12px} @media(max-width:930px){#tip{display:none}nav{bottom:155px;right:4vw}header{top:4vh}aside{top:4vh}footer{bottom:max(4vh,20px)}section button{padding:0 12px;letter-spacing:1px}#focus span{display:none}#focus{padding:0}small{font-size:10px}p{font-size:12px}}@media(max-width:370px){section button{padding:0 8px}}@media(max-height:500px){nav{bottom:10px}footer{bottom:8px}h1{font-size:30px}p,output,#tip{display:none}button{height:36px}}
 #say{position:fixed;top:9%;left:50%;transform:translate(-50%,-6px);padding:10px 19px;background:#fff8eaf2;color:#522f38;box-shadow:0 4px 22px #522f3828;border-radius:22px;transition:.32s;opacity:0;pointer-events:none;white-space:nowrap;letter-spacing:1px}#say.show{opacity:1;transform:translate(-50%,0)}
@@ -277,7 +286,7 @@ dialog .home19{margin:12px 0 0;width:100%;min-height:44px;border-radius:14px;jus
 <button id="exit16" aria-label="關閉信匣">×</button></div>
 <div id="boxChoices" hidden><button id="local16">本機信匣</button><button id="shared16">共同信匣</button><button id="paper" aria-haspopup="dialog">漂流瓶</button><button id="storyLink" aria-haspopup="dialog">回憶錄</button></div>
 <p id="mailIssue" role="status" hidden></p>
-<form id="login16" hidden><label>登入信箱<input required type="email" autocomplete="username" maxlength="254"></label><label>密碼<input required type="password" autocomplete="current-password"></label><button class="accent">登入共同信匣</button></form>
+<form id="login16" hidden><label>登入信箱<input required type="email" autocomplete="username" maxlength="254"></label><label>密碼<input required type="password" autocomplete="current-password"></label><label class="rememberCay"><input type="checkbox" id="keepCay">在這台裝置保持登入</label><p class="rememberTip">只在私人裝置勾選。登出後將清除這台裝置的登入狀態。</p><button class="accent">登入共同信匣</button></form>
 <div id="mailList"><div id="letters16"></div><div id="sealed18" hidden></div>
 <button id="more16" hidden>載入更多</button></div>
 <div id="tools16" class="mailBar" hidden>
@@ -350,6 +359,7 @@ dialog .home19{margin:12px 0 0;width:100%;min-height:44px;border-radius:14px;jus
 <label>海浪或其他環境音<input type="file" accept="audio/*" id="sea"></label><audio controls loop id="surf"></audio></details>
 </div>
 <div id="prefsPane" role="tabpanel" aria-labelledby="prefsTab" hidden>
+<button id="openCay" aria-haspopup="dialog"><img src="./icons/heart-192.png" width="36" height="36" alt=""><span>心嶼 App<em id="appCaption">安裝、離線與更新</em></span><b aria-hidden="true">›</b></button>
 <button class="switchRow" id="clock" aria-pressed="false">日夜跟隨當地時間</button>
 <button id="pause" title="暫停動畫"><span>暫停動畫</span></button>
 <div id="mailSettings">
@@ -357,6 +367,7 @@ dialog .home19{margin:12px 0 0;width:100%;min-height:44px;border-radius:14px;jus
 <div class="grid"><button id="localPrefs">本機信匣</button><button id="sharedPrefs">共同信匣</button></div>
 <p id="last18" role="status"></p>
 <button id="loginLink">登入共同信匣</button>
+<button id="forgetCay" hidden>取消這台裝置的保持登入</button>
 <div id="session16" class="grid" hidden><button id="sync16">重新同步</button><button id="logout16">登出</button></div>
 <div class="mailActions"><button id="export16">匯出備份</button><button id="import16">匯入到本機</button></div>
 <div class="mailActions"><button id="edit" hidden>沿用最近一封</button><button id="clear" hidden>清空本機信匣</button></div>
@@ -425,6 +436,52 @@ dialog .home19{margin:12px 0 0;width:100%;min-height:44px;border-radius:14px;jus
   <div class="twigRow" id="treeFooter"><span id="treeSync" data-saved="已存到共同小島"></span><button id="refreshTree">重新同步</button></div>
  </div>
 </dialog>
+<dialog id="cayPanel" class="station" aria-labelledby="cayTitle">
+ <div class="cayHero">
+  <img src="./icons/heart-192.png" width="78" height="78" alt="">
+  <div><small>HEART CAY</small><h2 id="cayTitle">安裝心嶼</h2><p id="cayMode">從主畫面，一步回到小島。</p></div>
+  <button id="closeCay" class="closeSheet" aria-label="關閉安裝設定" autofocus>×</button>
+ </div>
+ <div class="cayBody">
+  <button id="installCay" hidden>加入主畫面</button>
+  <div id="cayGuide">
+   <div id="cayDevices" role="group" aria-label="選擇裝置">
+    <button data-device="apple" aria-pressed="true">iPhone</button>
+    <button data-device="android" aria-pressed="false">Android</button>
+    <button data-device="desktop" aria-pressed="false">電腦</button>
+   </div>
+   <ol id="installSteps"></ol>
+  </div>
+  <p id="cayHelp" hidden></p>
+  <button id="playLaunch"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></svg>預覽啟動畫面</button>
+  <div class="cayRule">
+   <div class="cayRow"><strong>離線小島</strong><span id="cayReady" role="status">準備中</span></div>
+   <p>離線時可看風景、切換天氣和播放特效。共同信匣、甜蜜度和驚喜券需連線同步。</p>
+  </div>
+  <div class="cayRule">
+   <div class="cayRow"><span id="cayVersion" role="status">心嶼 · 網頁 App</span><button id="checkCay">檢查更新</button></div>
+   <p id="cayUpdateText" hidden></p>
+   <button id="applyCay" hidden>更新並重新開啟</button>
+  </div>
+ </div>
+</dialog>
+<dialog id="launchCay" aria-label="心嶼啟動畫面">
+ <div class="launchStars" aria-hidden="true"></div>
+ <div class="launchCenter">
+  <img src="./icons/heart-512.png" alt="" width="148" height="148">
+  <div class="launchTitle">心嶼</div><small>ÎLE D’AMOUR</small>
+  <div class="launchWords">有你的地方，時間慢了一點。</div>
+ </div>
+ <svg class="launchSea" viewBox="0 0 600 190" preserveAspectRatio="none" aria-hidden="true">
+  <path fill="#a0688b" d="M0 18q107 71 284 38T600 24v175H0z"/>
+  <path fill="#744f7c" d="M0 86q156-88 320-23t280-11v148H0z"/>
+  <path fill="#42365e" d="M0 80q211 65 384 15t216-10v115H0z"/>
+  <path fill="#282443" d="M0 121q121-38 317 0t283-2v80H0z"/>
+ </svg>
+ <button id="skipLaunch">略過</button>
+</dialog>
+<button id="cayFlag" hidden aria-haspopup="dialog"></button>
+<script src="./pwa.js"></script>
 <script src="./together.js"></script>
 <script>
 const $=x=>document.querySelector(x), c=$('canvas'),g=c.getContext('2d'),B=[$('#focus'),$('#pause'),...document.querySelectorAll('nav button,footer button')],pi=Math.PI,{cos,sin,abs,pow}=Math;
@@ -1335,6 +1392,7 @@ function render16(){
  $('#inboxTitle').textContent=cloud16?'共同信匣':'本機信匣'
  $('#local16').setAttribute('aria-pressed',!cloud16);$('#shared16').setAttribute('aria-pressed',cloud16)
  $('#login16').hidden=!cloud16||ready||!cfg16.url
+ $('#login16 button').disabled=loggingIn||!cayOnline()
  $('#tools16').hidden=!ready
  $('#mailPrefs').hidden=cloud16&&hiddenBottles!==null
  $('#mailList').hidden=!ready
@@ -1343,7 +1401,8 @@ function render16(){
  const count=unread18.size
  state16.textContent=cloud16?(!ready?'兩人共享':error16?'同步異常':!stamp18?'同步中…':'已同步 · '+(count?count+' 封未讀':rows.length+locked18.length+' 封信')):'僅此裝置 · '+rows.length+' 封信'
  const issue=$('#mailIssue')
- issue.textContent=!ready?(cfg16.url?'使用心嶼專用的信箱與密碼登入。重新整理後需再次登入。':'共同信匣尚未連接雲端。'):cloud16?error16:issue16
+ issue.textContent=!ready?(cfg16.url?'使用心嶼專用的信箱與密碼登入。':'共同信匣尚未連接雲端。'):cloud16?error16:issue16
+ if(cloud16&&!cayOnline())issue.textContent='目前離線，連線後才能登入或更新共同信匣。'
  issue.hidden=!issue.textContent
  const fragment=document.createDocumentFragment()
  if(ready&&!rows.length&&(!cloud16||!locked18.length)){
@@ -1377,11 +1436,12 @@ function renderPrefs(){
  $('#sharedPrefs').setAttribute('aria-pressed',cloud16)
  $('#loginLink').hidden=ready
  $('#session16').hidden=!cloud16||!ready
+ $('#forgetCay').hidden=!!user16||!wantsCayLogin()||loggingIn
  $('#import16').hidden=cloud16
  $('#export16').hidden=!ready;$('#export16').disabled=!rows.length
  $('#edit').hidden=$('#clear').hidden=cloud16||!rows.length
  $('#last18').textContent=cloud16?(user16?user16.email.split('@')[0].slice(0,4)+'…　'+(error16|| (stamp18?'上次同步 '+stamp18:'正在同步…')):'尚未登入'):issue16||'本機共 '+rows.length+' 封信'
- $('#foot16').textContent=cloud16?'每 30 秒同步。未到期、已隱藏或收回的信不會匯出。本機信件不會自動上傳。':'只保存在這個瀏覽器。清除網站資料前，請先匯出備份。'
+ $('#foot16').textContent=cloud16?((remembered?'這台裝置會保持登入。登出即可取消。':'')+'每 30 秒同步。未到期、已隱藏或收回的信不會匯出。本機信件不會自動上傳。'):'只保存在這個瀏覽器。清除網站資料前，請先匯出備份。'
 }
 $('#localPrefs').onclick=()=>{cloud16=false;renderPrefs()}
 $('#sharedPrefs').onclick=()=>{cloud16=true;renderPrefs();if(user16)sync16()}
@@ -1454,6 +1514,7 @@ function readLetter(){
 }
 $('#memory').onsubmit=async ev=>{
  ev.preventDefault();if(busy16)return
+ if(cloud16&&!cayOnline())return alert('目前離線，請連線後再寄送。文字會留在此畫面。')
  const row={id:pending16,parent:parent16,created:new Date().toISOString()}
  for(let k of ['fromName','toName','since','words'])row[k]=$('#'+k).value.trim()
  if(!valid16(row)||(!row.words&&(!row.since||cloud16||parent16)))return alert('請填寫信件內容或本機紀念日。')
@@ -1510,12 +1571,18 @@ init16()
 let job16=0
 function convert16(r){return {bottle:r.bottle,opens:r.opens_at,id:r.id,parent:r.parent,created:r.created_at,fromName:r.sender,toName:r.recipient,words:r.body,since:r.since||'',author:r.author}}
 async function sync16(){
- if(!user16)return
+ if(!user16||!cayOnline())return false
  const job=++job16,db=db16
  try{
  const access=await db.rpc('heart_access')
  if(job!==job16)return
- if(access.error||access.data!==true){together.disconnect();online16=[];unread18.clear();locked18=[];hiddenBottles=null;throw Error()}
+ if(access.error||access.data!==true){
+  if(!access.error||access.error?.code==='42501'){
+   if(remembered)forgetCayLogin()
+   expiredCaySession();return false
+  }
+  throw Error()
+ }
  together.connect(db)
  let all=[]
  for(;;){
@@ -1586,34 +1653,121 @@ async function send16(row){
  if(error||!data)throw Error()
  Object.assign(row,convert16(data));online16=[row,...online16.filter(r=>r.id!==row.id)];error16=''
 }
-$('#login16').onsubmit=async e=>{
- e.preventDefault();if(!cfg16.url||user16)return
- let form=e.currentTarget,btn=form.querySelector('button')
- btn.disabled=true;state16.textContent='正在確認登入權限…'
- let db
+// Supabase manages session storage. A separate opt-in flag allows an offline
+// launch to stay local without reading a cached identity or a private mailbox.
+const keepId='heartCay.keep.v1'+(cfg16.demoSeat||'')
+const authId='heartCay.auth.v1'+(cfg16.demoSeat||'')
+let loggingIn=false,authObserver=null,remembered=false
+function wantsCayLogin(){
+ try{return localStorage.getItem(keepId)==='yes'}catch{return false}
+}
+function forgetCayLogin(){
+ try{localStorage.removeItem(keepId);localStorage.removeItem(authId)}catch{}
+}
+function clearCaySession(){
+ authObserver?.unsubscribe();authObserver=null;remembered=false
+ ++job16;clearFeedback();user16=db16=null;together.disconnect()
+ online16=[];hiddenBottles=null;unread18.clear();locked18=[];stamp18='';error16=''
+ if(cloud16||!note.open)clearCloudNote()
+ if(cloud16||!editor.open)$('#memory').reset()
+ $('#login16').reset()
+ if(cloud16||!journal.open)$('#letters16').replaceChildren()
+ $('#hiddenMail div').replaceChildren();$('#sealed18').replaceChildren()
+ $('#seaLabel').textContent='';$('#last18').textContent=''
+ refresh18()
+}
+function expiredCaySession(){
+ if(!user16)return
+ const sharedOpen=cloud16&&(journal.open||note.open||editor.open||bottleMenu.open||$('#hiddenMail').open)
+ clearCaySession()
+ if(sharedOpen)open16(true)
+ if(panel.open)renderPrefs()
+ info('登入已結束，請重新登入共同信匣。')
+}
+async function connectCayLogin(restore){
+ if(!cfg16.url||user16||loggingIn||!cayOnline())return
+ const form=$('#login16'),btn=form.querySelector('button'),keep=restore||$('#keepCay').checked
+ const issue=$('#mailIssue')
+ let db,denied=false
+ loggingIn=true;btn.disabled=true;state16.textContent=restore?'正在恢復登入…':'正在確認登入權限…'
  try{
+ if(keep&&!restore){localStorage.setItem(keepId,'pending');localStorage.removeItem(authId)}
  const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2.49.4?bundle')
- db=createClient(cfg16.url,cfg16.publishable,{auth:{persistSession:false,detectSessionInUrl:false,autoRefreshToken:true}})
- const {data,error}=await db.auth.signInWithPassword({email:form.elements[0].value.trim(),password:form.elements[1].value})
- if(error||!data.user)throw Error()
- const access=await db.rpc('heart_access')
- if(access.error||access.data!==true)throw Error()
- db16=db;user16=data.user;together.connect(db);form.reset();error16='';await sync16();if(journal.open&&cloud16&&user16){if(together.returnToTree())return;boxChooser(false);if(after18==='sea')dock18();else if(after18==='compose')compose18();after18=false}
- }catch{
- if(db)db.auth.signOut({scope:'local'}).catch(()=>{})
- if(cloud16){
-  state16.textContent='暫時無法登入'
-  $('#mailIssue').hidden=false
-  $('#mailIssue').textContent=db?'請確認帳號已建立、密碼及信箱權限正確。':'無法載入登入服務，請確認網路後再試。'
+ db=createClient(cfg16.url,cfg16.publishable,{auth:{persistSession:keep,storageKey:keep?authId:authId+'.temporary',detectSessionInUrl:false,autoRefreshToken:true}})
+ const {data,error}=restore?await db.auth.getUser():await db.auth.signInWithPassword({email:form.elements[0].value.trim(),password:form.elements[1].value})
+ if(error||!data?.user){
+  denied=!restore||!error||error.name==='AuthSessionMissingError'||[400,401,403].includes(error.status)
+  throw Error()
  }
- }finally{form.elements[1].value='';btn.disabled=false}
+ const access=await db.rpc('heart_access')
+ if(access.error||access.data!==true){denied=!access.error||access.error?.code==='42501';throw Error()}
+ if(restore&&!wantsCayLogin())throw Error()
+ if(keep)localStorage.setItem(keepId,'yes')
+ else if(wantsCayLogin())forgetCayLogin()
+ db16=db;user16=data.user;remembered=keep
+ authObserver=db.auth.onAuthStateChange(event=>{
+  if(event==='SIGNED_OUT'&&db===db16){
+   if(remembered)forgetCayLogin()
+   expiredCaySession()
+  }
+ }).data.subscription
+ together.connect(db);form.reset();error16=''
+ if(restore&&!editor.open&&!note.open&&!journal.open)cloud16=true
+ await sync16()
+ if(journal.open&&cloud16&&user16){
+  if(together.returnToTree())return
+  boxChooser(false)
+  if(after18==='sea')dock18()
+  else if(after18==='compose')compose18()
+  after18=false
+ }
+ }catch{
+ if(db&&db!==db16){
+  db.auth.stopAutoRefresh?.()
+  if(!restore||denied)db.auth.signOut({scope:'local'}).catch(()=>{})
+ }
+ if(keep&&(!restore||denied))forgetCayLogin()
+ const warning=restore?'未能恢復登入，請確認網路或重新登入。':!db?'無法啟用登入服務，請檢查網路及裝置儲存設定。':'請確認帳號已建立、密碼及信箱權限正確。'
+ if(journal.open&&cloud16){
+  state16.textContent='暫時無法登入'
+  issue.hidden=false;issue.textContent=warning
+ }else if(restore)info(warning)
+ }finally{
+  if(!restore)form.elements[1].value=''
+  loggingIn=false;btn.disabled=!cayOnline()
+  if(panel.open)renderPrefs()
+ }
 }
-$('#logout16').onclick=()=>{
- const db=db16;++job16;clearFeedback();user16=db16=null;together.disconnect();online16=[];hiddenBottles=null;unread18.clear();locked18=[];stamp18='';refresh18()
- clearCloudNote()
- $('#memory').reset();$('#letters16').replaceChildren();$('#hiddenMail div').replaceChildren();$('#seaLabel').textContent='';$('#last18').textContent='';error16='';open16(true)
- if(db)db.auth.signOut({scope:'local'}).catch(()=>{})
+function restoreCayLogin(){
+ if(!user16&&wantsCayLogin()&&cayOnline())connectCayLogin(true)
 }
+$('#login16').onsubmit=e=>{e.preventDefault();connectCayLogin(false)}
+$('#forgetCay').onclick=()=>{
+ forgetCayLogin();renderPrefs()
+ $('#last18').textContent='已取消保持登入。'
+}
+$('#logout16').onclick=async()=>{
+ const db=db16,keep=remembered
+ // Cancel automatic login immediately. Let the SDK invalidate the session
+ // before clearing its storage, even if remote sign-out fails.
+ if(keep)try{localStorage.removeItem(keepId)}catch{}
+ loggingIn=true
+ clearCaySession()
+ open16(true)
+ try{
+  await db?.auth.stopAutoRefresh?.()
+  if(db&&cayOnline())await db.auth.signOut({scope:'local'})
+ }catch{
+  info('已在這台裝置登出。')
+ }finally{
+  if(keep)forgetCayLogin()
+  loggingIn=false
+  $('#login16 button').disabled=!cayOnline()
+ }
+}
+addEventListener('storage',event=>{
+ if(remembered&&(event.key===keepId||event.key===null)&&!wantsCayLogin())expiredCaySession()
+})
 $('#sync16').onclick=sync16
 setInterval(poll18,30000)
 
@@ -2313,6 +2467,7 @@ function surf15(){
  tide.connect(v);v.connect(sea15.gain);tide.start()
 }
 const together=createTogether()
+const cayApp=createCayApp()
 let last=0;document.addEventListener('visibilitychange',()=>last=performance.now())
 function loop(now){requestAnimationFrame(loop);if(document.hidden||now-last<(W<600&&!film?37:30))return;if(stop&&transition===1&&abs(Z-z)+abs(A-a)+abs(E-e)+abs(F-f)<.001&&now-last<200)return;let dt=Math.min(.1,(now-last)/1000);last=now;if(!stop)t+=dt;if(film)direct15();easeScene(dt);let k=1-Math.exp(-dt*7);a+=(A-a)*k;e+=(E-e)*k;z+=(Z-z)*k;f+=(F-f)*k;draw()}requestAnimationFrame(loop)
 </script></html>

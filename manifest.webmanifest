@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "心嶼 Heart Cay",
+  "short_name": "心嶼",
+  "description": "兩個人的心形小島，收藏一封信、一場日落和每一次心動。",
+  "lang": "zh-Hant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#282443",
+  "theme_color": "#342746",
+  "icons": [
+    { "src": "./icons/heart-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/heart-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/heart-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
