@@ -162,7 +162,7 @@ function page(path){
     .replace(/<form id="login16"[^\n]+?(?=<label class="rememberCay")/,'<form id="login16" hidden><input type="hidden"><input type="hidden">')
     .replace('<button class="accent">登入共同信匣</button>',`<button class="accent">進入範例信匣 · ${name}</button>`)
     .replace('使用心嶼專用的信箱與密碼登入。','這裡只有範例信件，不會連線到正式信匣。')
-    .replace('<canvas id="view"',`<style>header,aside{top:max(39px,6vh)}#demo{position:fixed;top:0;z-index:6;width:100%;text-align:center;background:#26213dcd;color:#fff3df;font:12px/29px system-ui}#demo a{color:#ffdaa1;padding:6px 12px}body.cinema #demo{display:none}</style><div id="demo">本機範例 · ${name}　未連雲端<a href="${partner}">切換成${a?'小滿':'小嶼'} ⇄</a></div><canvas id="view"`)
+    .replace('<canvas id="view"',`<style>body header,body aside{top:max(39px,5dvh)}#demo{position:fixed;top:0;z-index:6;width:100%;text-align:center;background:#26213dcd;color:#fff3df;font:12px/29px system-ui}#demo a{color:#ffdaa1;padding:6px 12px}body.cinema #demo{display:none}</style><div id="demo">本機範例 · ${name}　未連雲端<a href="${partner}">切換成${a?'小滿':'小嶼'} ⇄</a></div><canvas id="view"`)
     .replace('const alertsCay=createNotices()',()=>';('+previewNotifications.toString()+')()\nconst alertsCay=createNotices()')
     .replace('<!-- local-partner -->','<button id="demoPartner">邀請範例搭檔一起按</button>')
     .replace('已存到共同小島','已存到本機範例')
@@ -181,7 +181,7 @@ async function start(port=0,seed=true,notices=false) {
     await db.exec("reset role; insert into heart_private.vouchers(kind,earned) values(2,now()),(4,now()),(6,now());set role authenticated")
   }
   let revision='',available=true,allowed=true
-  const files=new Set(['notices.js','notices.css','pwa.js','pwa.css','sw.js','manifest.webmanifest','together.js','together.css','icons/heart-180.png','icons/heart-192.png','icons/heart-512.png'])
+  const files=new Set(['home.css','notices.js','notices.css','pwa.js','pwa.css','sw.js','manifest.webmanifest','together.js','together.css','icons/heart-180.png','icons/heart-192.png','icons/heart-512.png'])
   const types={js:'text/javascript',css:'text/css',png:'image/png',webmanifest:'application/manifest+json'}
   const server=createServer(async (req,res)=>{
     if(!available){req.socket.destroy();return}

@@ -2,6 +2,10 @@
 function createNotices(){
  const sheet=$('#notices'),rows=$('#noticeRows'),status=$('#noticeStatus'),bell=$('#bellCay')
  const enable=$('#nEnable'),test=$('#nTest'),banner=$('#nBanner')
+ const miss=$('#missYou'),feedback=$('#missFeedback'),undo=$('#undoMiss'),beat=$('#sendBeat')
+ const grace=3500
+ feedback.style.setProperty('--grace',grace+'ms')
+ let queuedMiss=null,feedbackTimer,cooldown,beatTimer,sendingMiss=false
  const demo=!!cfg16.demoSeat
  const apple=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)
  const home=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true
@@ -29,8 +33,8 @@ function createNotices(){
  let db=null,sub=null,model=null,options=false,busy=false,loading=false,serial=0,noticeTimer,bannerTimer
  let pending=location.hash.startsWith('#notice=')?location.hash.slice(8):''
  if(!idOk(pending))pending=''
- let wantsPanel=demo&&location.hash==='#preview'
- const preview=wantsPanel
+ let wantsPanel=false
+ const preview=demo&&location.hash==='#preview'
  $('#nDemo').hidden=!preview
  const supported=()=>isSecureContext&&'PushManager'in window&&'Notification'in window&&'serviceWorker'in navigator
  const enabled=()=>model?.enabled&&sub&&(demo||Notification.permission==='granted')
@@ -49,7 +53,7 @@ function createNotices(){
    const row=node('div'),btn=node('button'),art=node('span'),copy=node('span')
    const kind=kinds[item.kind]||kinds.test
    row.className='nRow';row.dataset.kind=item.kind
-   btn.className='nRead';btn.onclick=()=>visit(item.id)
+   btn.className='nRead';btn.onclick=()=>visit(item.id,true)
    art.className='nArt'
    art.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[kind[2]]+'"/></svg>'
    const date=new Date(item.at)
@@ -64,7 +68,11 @@ function createNotices(){
     reply.onclick=()=>signal('hug',item.id)
     row.append(reply)
    }else{
-    const more=node('i','›');more.setAttribute('aria-hidden','true');btn.append(more)
+    const action={bottle:'拆信',capsule:'拆信',reply:'讀信',letter:'讀信',gift:'看券',beat:'加入'}[item.kind]
+    const more=node('i',action||'›')
+    if(action)more.className='nAction'
+    else more.setAttribute('aria-hidden','true')
+    btn.append(more)
    }
    list.append(row)
   }
@@ -73,16 +81,17 @@ function createNotices(){
  function update(){
   const count=model?.items.filter(x=>!x.seen).length||0
   bell.querySelector('span').hidden=!count
-  bell.setAttribute('aria-label','島上消息與想你了'+(count?'，'+count+' 則未讀':''))
+  bell.setAttribute('aria-label','島上消息'+(count?'，'+count+' 則未讀':''))
+  if(!cayOnline()&&queuedMiss)return cancelMiss('離線中，想念未送出')
+  beat.disabled=!db||busy||!cayOnline()
+  miss.disabled=!!(busy||sendingMiss||queuedMiss||cooldown)||!cayOnline()
+  miss.querySelector('span').textContent=cooldown?'已送出':queuedMiss?'待送出':sendingMiss?'送出中':'想你了'
   if(!sheet.open)return
   $('#nLogin').hidden=!!db
   $('#nFeed').hidden=options||!db
   $('#nOptions').hidden=!options||!db
-  $('#nTabs').hidden=!db
-  $('#nSetup').setAttribute('aria-pressed',String(options))
-  $('#nInbox').setAttribute('aria-pressed',String(!options))
   const blocked=busy||!cayOnline()||!model
-  for(const b of sheet.querySelectorAll('#missYou,#sendBeat,[data-sample]'))b.disabled=blocked
+  for(const b of sheet.querySelectorAll('[data-sample]'))b.disabled=blocked
   $('#nRefresh').disabled=busy||!cayOnline()
   if(!cayOnline())message('目前離線，連線後才能接收或傳送消息。',true)
   else if(status.textContent.startsWith('目前離線'))message()
@@ -113,6 +122,9 @@ function createNotices(){
  }
  function show(settings=false){
   options=settings;message()
+  const title=options?'推播通知':'島上消息'
+  $('#noticeTitle').textContent=title
+  $('#closeNotices').setAttribute('aria-label','關閉'+title)
   popup(sheet);sheet.scrollTop=0;renderRows();update();sync()
  }
  function showBanner(item){
@@ -156,6 +168,11 @@ function createNotices(){
    if(seq===serial&&sheet.open)message('無法更新消息，請稍後再試。',true)
   }finally{if(client===db)loading=false}
  }
+ function resultMessage(op,text){
+  if(op==='miss')missResult(text)
+  else if(op==='beat')beatResult(text)
+  else message(text)
+ }
  async function perform(op,params={},task){
   if(!db||busy||!cayOnline())return
   const client=db
@@ -164,10 +181,10 @@ function createNotices(){
    const data=task?await task(client):await call(client,op,params)
    if(client!==db)return
    if(data)apply(data)
-   if(data?.status==='wait'){message('剛剛已經送過了，等一下再試。');return}
+   if(data?.status==='wait'){resultMessage(op,'剛剛已經送過了，等一下再試。');return}
    return data
   }catch(e){
-   if(client===db)message(e?.name==='NotAllowedError'?'尚未允許通知，請在裝置設定中開啟。':'這次未能完成，請確認連線後再試。')
+   if(client===db)resultMessage(op,e?.name==='NotAllowedError'?'尚未允許通知，請在裝置設定中開啟。':'這次未能完成，請確認連線後再試。')
   }finally{
    if(client===db){busy=false;update();renderRows()}
   }
@@ -177,24 +194,77 @@ function createNotices(){
   words10=received?['收到了嗎？','嗯，好暖。']:['這個擁抱給你。','再抱一下。']
   info(received?'收到另一半的擁抱':'已回送一個擁抱')
  }
- async function signal(op,id=id16()){
-  const data=await perform(op,{id})
-  if(!data||!sheet.open)return
-  if(op==='hug'){embrace(false);return}
-  if(op==='beat'){together.open('beat');info('已送出同步心跳邀請');return}
-  const button=$('#missYou')
-  button.classList.remove('sent');void button.offsetWidth;button.classList.add('sent')
-  message(demo?'想念已送出。':'想念已送到對方的小島。')
-  if(preview){
-   const partner=$('#demo a')?.cloneNode(true)
-   if(partner){partner.textContent='切換成對方，試試回抱 ›';status.append(partner)}
+ function beatResult(text){
+  const label=$('#beatStatus')
+  clearTimeout(beatTimer);label.textContent=text;label.hidden=false
+  beatTimer=setTimeout(()=>label.hidden=true,4500)
+ }
+ // Keep the grace period entirely on the device. A cancelled tap makes no RPC.
+ function missResult(text='',waiting=false){
+  clearTimeout(feedbackTimer)
+  feedback.hidden=!text;undo.hidden=!waiting
+  $('#missResult').textContent=text
+  if(text&&!waiting)feedbackTimer=setTimeout(()=>missResult(),3200)
+ }
+ function cancelMiss(text=''){
+  if(!queuedMiss)return
+  clearTimeout(queuedMiss);queuedMiss=null
+  missResult(text);update()
+ }
+ function releaseHearts(){
+  if(reducedMotion.matches)return
+  for(let i=0;i<7;i++){
+   const heart=node('span','♥')
+   heart.className='missHeart';heart.setAttribute('aria-hidden','true')
+   heart.style.setProperty('--drift',(i-3)*28+'px')
+   heart.style.animationDelay=(i%3)*.12+'s'
+   miss.append(heart)
+   setTimeout(()=>heart.remove(),2300)
   }
  }
- async function visit(id){
+ function queueMiss(){
+  if(!db){
+   if(user16||loggingIn){info('正在連線，請稍後再試。');return}
+   wantsPanel=false;open16(true);after18='miss';return
+  }
+  if(miss.disabled||queuedMiss||sendingMiss||cooldown||!cayOnline())return
+  const client=db
+  missResult('即將送出想念',true)
+  queuedMiss=setTimeout(async()=>{
+   queuedMiss=null
+   if(client!==db||document.hidden||!cayOnline()||busy||document.querySelector('dialog[open]')){
+    missResult('想念未送出');update();return
+   }
+   sendingMiss=true
+   missResult('正在送出想念…')
+   const data=await perform('miss',{id:id16()})
+   if(client!==db)return
+   sendingMiss=false
+   if(data){
+    miss.dataset.stage='sent'
+    cooldown=setTimeout(()=>{cooldown=null;delete miss.dataset.stage;update()},60000)
+    missResult(demo?'已送到範例搭檔的小島':'想念已送到對方的小島')
+    releaseHearts()
+   }
+   update()
+  },grace)
+  update()
+ }
+ undo.onclick=()=>{cancelMiss('已撤銷，沒有送出');miss.focus({preventScroll:true})}
+ window.addEventListener('pagehide',()=>cancelMiss())
+ window.addEventListener('offline',()=>cancelMiss('離線中，想念未送出'))
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelMiss('已取消，想念未送出')})
+ async function signal(op,id=id16()){
+  const data=await perform(op,{id})
+  if(!data)return
+  if(op==='hug'&&sheet.open)embrace(false)
+  if(op==='beat')beatResult('已送出同步心跳邀請')
+ }
+ async function visit(id,direct=false){
   if(!idOk(id))return
   pending=id
   if(location.hash.startsWith('#notice='))history.replaceState(null,'',location.pathname+location.search)
-  if(!db){wantsPanel=true;open16(true);return}
+  if(!db){options=false;wantsPanel=true;open16(true);return}
   if(!cayOnline()){show();return}
   if(editor.open||recording||!$('#memoryForm').hidden||busy16){
    pending='';info('先完成手上的事，再從鈴鐺查看消息。');return
@@ -212,7 +282,7 @@ function createNotices(){
    const mail=online16.find(row=>row.id===item.ref)
    if(!mail){show();message('這封信已不在共同信匣。');return}
    cloud16=true
-   if(mail.bottle)dock18(mail.id)
+   if(mail.bottle&&!direct)dock18(mail.id)
    else read16(mail)
   }else if(item.kind==='gift')together.open('ticket',item.ref)
   else if(item.kind==='full')together.open('grow')
@@ -270,10 +340,10 @@ function createNotices(){
  test.onclick=async()=>{
   if(await perform('test')&&!demo)message('已排入傳送，請查看這台裝置的通知。')
  }
- $('#missYou').onclick=()=>signal('miss')
- $('#sendBeat').onclick=()=>signal('beat')
- $('#nInbox').onclick=bell.onclick=()=>show()
- $('#notificationPrefs').onclick=$('#nSetup').onclick=()=>show(true)
+ miss.onclick=queueMiss
+ beat.onclick=()=>signal('beat')
+ bell.onclick=()=>show()
+ $('#notificationPrefs').onclick=()=>show(true)
  $('#nRefresh').onclick=()=>sync()
  $('#noticeLogin').onclick=()=>{wantsPanel=true;open16(true)}
  $('#closeNotices').onclick=()=>popup()
@@ -292,9 +362,11 @@ function createNotices(){
   const existing=await readSubscription().catch(()=>null)
   if(client!==db)return
   sub=existing
-  if(wantsPanel){wantsPanel=false;show()}else await sync()
+  if(wantsPanel){wantsPanel=false;show(options)}else await sync()
  }
  function clear(){
+  cancelMiss();missResult();clearTimeout(cooldown);cooldown=null;sendingMiss=false
+  delete miss.dataset.stage;$('#beatStatus').hidden=true
   db=null;model=null;sub=null;pending='';wantsPanel=false;serial++
   busy=loading=false
   banner.hidden=true;rows.replaceChildren();message();update()
@@ -308,5 +380,5 @@ function createNotices(){
  setInterval(sync,demo?4500:30000)
  if(pending&&!wantsCayLogin())queueMicrotask(()=>visit(pending))
  if(preview&&!wantsCayLogin())queueMicrotask(()=>$('#login16').requestSubmit())
- return {connect,sync,disable,clear,update}
+ return {connect,sync,disable,clear,update,cancelMiss}
 }

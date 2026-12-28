@@ -1,0 +1,148 @@
+/* Keep the island clear between the identity and the thumb controls. */
+:root{
+ --dock-bottom:max(4dvh,calc(env(safe-area-inset-bottom) + 12px));
+ --island-inset:max(5vw,calc(env(safe-area-inset-left) + 12px));
+}
+header,aside{top:max(5dvh,calc(env(safe-area-inset-top) + 16px))}
+header{left:var(--island-inset)}
+header h1{font:600 clamp(34px,4.4vw,57px)/1.25 'Songti TC','PMingLiU',serif;letter-spacing:.18em;margin:0}
+#days{font:550 14px/1.6 system-ui;letter-spacing:.09em;margin-top:5px}
+#treeLink{pointer-events:auto;position:relative;z-index:1;letter-spacing:.05em;box-shadow:0 3px 16px #622f4930;height:40px;margin-top:12px;padding:0 13px;gap:7px;background:#301f3bb3;color:#fff8e8;font:550 14px system-ui;text-shadow:none}
+#treeLink:before{content:"";position:absolute;inset:-3px 0}
+#treeLink b{font:inherit;color:#fff2d5;border-right:1px solid #ffebdd70;padding-right:9px;margin-right:2px}
+#treeLink b:empty{display:none}
+#treeLink span{font:19px Georgia;color:#ffabac}
+#treeLink i{font:21px Georgia}
+:where(header,aside,footer,#prefsPane,#panel) :is(button,summary){-webkit-tap-highlight-color:transparent}
+:where(header,aside,footer,#prefsPane,#panel) :is(button,summary):active{filter:brightness(.91)}
+@media(max-width:930px){
+ body.near #days{display:none}
+ body.near nav{top:auto;bottom:calc(var(--dock-bottom) + 69px);flex-direction:column}
+ body.near #say{top:max(155px,23dvh)}
+}
+@media(max-width:690px) and (max-height:760px){
+ body.near header h1{display:none}
+ body.near #treeLink{margin:0;height:44px}
+ body.near #say{top:max(88px,17dvh)}
+}
+aside{right:max(5vw,calc(env(safe-area-inset-right) + 12px));gap:8px}
+aside :is(#settingsCay,#bellCay){position:relative;min-width:44px;height:44px;width:44px;padding:0;background:#2b1c3999;color:#fff3dc;border-color:#fff0df45;box-shadow:0 3px 10px #29173419}
+aside svg{width:21px;height:21px}
+#bellCay span{position:absolute;background:#ff7686;border:1.5px solid #fff2d7;border-radius:50%;width:10px;height:10px;top:5px;right:5px}
+aside :is(#settingsCay,#bellCay):hover,#treeLink:hover{background:#3e293fdb}
+footer{
+ bottom:var(--dock-bottom);display:grid;grid-template-columns:1fr 1.24fr 1fr;align-items:center;
+ width:min(90vw,386px);padding:6px;border-radius:40px;background:#fffaf3;color:#402a40;
+ box-shadow:0 6px 30px #14133147,0 1px 3px #1914281f
+}
+footer button{position:relative;height:51px;gap:7px;font:600 15px/1.3 system-ui;letter-spacing:.03em;padding:0 5px;touch-action:manipulation}
+footer button:hover{background:#fae8e4}
+footer button:focus-visible{outline:3px solid #d79056;outline-offset:1px}
+footer svg{width:20px;height:20px;flex:none;stroke-width:1.8}
+#mailCount{top:-3px;right:7%}
+#missYou{color:#fff8e9;background:#a33958;box-shadow:0 3px 9px #9c314927}
+#missYou:enabled:hover{background:#91304f}
+#missYou:active:enabled{transform:scale(.96)}
+#missYou svg{fill:currentColor;stroke-width:1}
+#missYou:disabled{background:#874e64;cursor:default}
+#missYou[data-stage=sent] svg{animation:hearCay .7s ease-out}
+@keyframes hearCay{45%{transform:scale(1.4)}}
+#missFeedback:not([hidden]){
+ display:flex;align-items:center;justify-content:center;position:fixed;left:50%;transform:translateX(-50%);
+ bottom:calc(var(--dock-bottom) + 78px);z-index:3;min-height:44px;width:max-content;max-width:94vw;
+ padding:0 16px;color:#fff7df;background:#32213ff5;box-shadow:0 5px 16px #36273c32;border-radius:25px;text-align:center
+}
+#undoMiss{background:none;border:0;padding:0 6px;color:#ffbfb8;font-weight:650;margin-left:11px;min-height:44px;backdrop-filter:none}
+#undoMiss[hidden],#missFeedback[hidden]{display:none}
+#missFeedback:has(#undoMiss:not([hidden])):after{content:"";position:absolute;bottom:1px;height:2px;border-radius:3px;background:#ffb5ae;width:82%;animation:undoTime var(--grace) linear both}
+@keyframes undoTime{to{transform:scaleX(0)}}
+.missHeart{position:absolute;pointer-events:none;font-size:21px;left:50%;bottom:72%;color:#ffb3a8;filter:drop-shadow(0 2px 4px #b83959);opacity:0;animation:flyHearts 1.8s ease-out forwards}
+@keyframes flyHearts{
+ 10%{opacity:1}
+ 50%{opacity:.96;transform:translate(calc(.55 * var(--drift)), -84px) scale(1.3)}
+ to{opacity:0;transform:translate(var(--drift),-186px) scale(.75)}
+}
+body:not(.near) #cayFlag{bottom:calc(var(--dock-bottom) + 81px)}
+body.near:has(#missFeedback:not([hidden])) #hint{visibility:hidden}
+body:has(#missFeedback:not([hidden])) #cayFlag{visibility:hidden}
+body.capturing #missFeedback,body.cinema #missFeedback{visibility:hidden}
+#tip{max-width:calc(43vw - 190px);font-size:12px;line-height:1.7;letter-spacing:.04em;color:#fff9e9;text-shadow:0 1px 6px #14122b;bottom:calc(var(--dock-bottom) + 20px)}
+/* A row of time presets stays alongside the weather presets. */
+#periods{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#periods button,#climate button{flex-direction:column;gap:5px;height:64px;min-width:0;padding:0;border-radius:15px;font-size:14px}
+#periods svg,#climate svg{height:23px;width:23px;color:#f9d0af}
+#climate svg{color:#b9e8fe}
+#periods [aria-pressed=true],#climate [aria-pressed=true]{color:#632f39;background:#ffe3bf;font-weight:650;box-shadow:none}
+#periods [aria-pressed=true] svg,#climate [aria-pressed=true] svg{color:inherit}
+.sceneTitle{display:flex;justify-content:space-between;gap:4px;align-items:center;margin:16px 0 9px;font-weight:600;letter-spacing:.07em}
+.sceneTitle output{font:13px system-ui;letter-spacing:.04em;color:#fdd9b7}
+#weatherInfo{margin:12px 0;color:#e4d5d6;font-size:13px}
+#panel #clock,#panel #pause{height:44px}
+#panel #pause{margin-top:8px}
+#panel:has(#weatherPane:not([hidden]))::backdrop{backdrop-filter:none;background:#16163529}
+/* Settings are separate from both the effects and the incoming feed. */
+#prefsPane{padding:12px 20px 20px;max-height:90dvh}
+.prefsTop{display:flex;align-items:center;justify-content:space-between;margin:0 -7px 6px 0}
+.prefsTop h2{margin:0;font-weight:600;letter-spacing:.12em;font-size:22px}
+#prefsPane #closePrefs{font:23px system-ui;padding:0;min-width:44px;border-radius:50%;color:var(--soft)}
+#prefsPane :is(summary,#notificationPrefs,#openCay){
+ display:flex;align-items:center;justify-content:flex-start;width:100%;min-height:71px;
+ padding:11px 1px;gap:13px;text-align:left;color:var(--ink);border-radius:0;
+ margin:0;border-top:1px solid var(--rule);font:600 15px system-ui
+}
+#prefsPane summary{list-style:none;cursor:pointer}
+#prefsPane summary::-webkit-details-marker{display:none}
+#prefsPane summary:after,#prefsPane button b{margin-left:auto;content:'›';color:#95516a;font:24px Georgia}
+#prefsPane details[open] summary:after{transform:rotate(90deg)}
+#prefsPane :is(summary,button)>svg{width:38px;height:38px;flex:none;background:#fae6e4;color:#9e405a;border-radius:50%;padding:9px;stroke-width:1.8}
+#prefsPane #openCay svg{background:#e6f2eb;color:#2d726b}
+#prefsPane summary svg{background:#f9ecd9;color:#9c643c}
+#prefsPane em{display:block;font:400 13px/1.6 system-ui;color:var(--soft);margin-top:2px;letter-spacing:0}
+#prefsPane p{font:13px/1.7 system-ui;letter-spacing:.02em;color:var(--soft);margin:9px 0 13px}
+#prefsPane #last18{color:#286b64}
+#prefsPane #clear{color:#ad3447}
+#mailSettings button{background:var(--tint);color:var(--berry);padding:6px 4px;border-radius:12px;min-height:44px}
+#mailSettings button:hover{background:#f8ded9}
+#mailSettings :is(#loginLink,#forgetCay),#quickInstall{width:100%;margin-top:8px}
+#prefsPane :is([aria-pressed=true],#loginLink,#quickInstall){background:var(--berry);color:#fff5eb;box-shadow:none}
+#mailSettings button:disabled{opacity:.6}
+#together #sendBeat{border-radius:25px;padding:0 19px;background:var(--berry);color:#fff8ed;margin:11px auto 0;font-weight:600}
+#beatStatus{font-size:13px;color:#794359;margin-top:7px}
+@media(max-width:640px){
+ header h1{font-size:35px}
+ #days{font-size:13px}
+ #treeLink{font-size:13px;margin-top:10px}
+ #panel,#prefsPane{margin:auto auto 0;width:100%;max-width:100%;border-radius:26px 26px 0 0;padding:16px 20px max(20px,calc(12px + env(safe-area-inset-bottom)))}
+ #panel{border:0}
+ #panel h2{font-size:21px;margin:5px 0 15px}
+ #panel #close{right:12px;top:10px;border:0;background:transparent}
+ #fxTabs{margin-bottom:12px}
+ #fxTabs button{height:41px}
+ #panel .sceneTitle{margin:12px 0 8px}
+}
+@media(max-width:370px),(max-height:600px){
+ header h1{font-size:29px}
+ #treeLink{height:36px;font-size:12px;margin-top:6px;gap:5px}
+ #days{margin-top:1px;font-size:12px}
+ footer button{height:46px;gap:5px;font-size:14px}
+ footer svg{width:18px;height:18px}
+ #mailCount{right:1px;top:-6px;min-width:18px;font-size:11px;line-height:16px}
+ #prefsPane,#panel{padding-inline:15px}
+ #periods,#climate{gap:5px}
+ #periods button,#climate button{height:55px}
+}
+@media(max-height:550px){
+ :root{--dock-bottom:max(8px,env(safe-area-inset-bottom))}
+ body.near #hint{bottom:calc(var(--dock-bottom) + 65px)}
+ body:not(.near) #cayFlag{top:36px;bottom:auto}
+ body.near nav,nav{bottom:calc(var(--dock-bottom) + 64px);top:auto}
+}
+@media(max-height:500px) and (orientation:landscape){
+ footer{width:min(55vw,330px);padding:4px}
+ footer button{height:44px}
+ #treeLink{margin-top:4px}
+}
+@media(prefers-reduced-motion:reduce){
+ .missHeart{display:none}
+ #missYou,#missYou[data-stage] svg,#missFeedback:has(#undoMiss:not([hidden])):after{transition:none;animation:none}
+}

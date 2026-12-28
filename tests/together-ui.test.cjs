@@ -61,7 +61,7 @@ for(const engine of [chromium,webkit])test('shared garden · '+engine.name(),asy
    errors.push('remote request');return r.abort()
   })
   await page.goto(fixture.url+'/'+seat)
-  await page.locator('#treeLink').filter({hasText:'90%'}).waitFor()
+  await page.locator('#treeLink').filter({hasText:'4 顆'}).waitFor()
   return page
  }
  const a=await make('a')
@@ -84,6 +84,7 @@ for(const engine of [chromium,webkit])test('shared garden · '+engine.name(),asy
   await a.waitForSelector('#rewards [data-stage="5"]:enabled')
   await a.tap('#momentTree')
   await text(a,'#growthName','5 顆')
+  await text(a,'#treeLink','5 顆')
   await shot('flowers')
   await tab(a,'ticket')
   const gift='#coupons [data-ticket="5"] button'
@@ -137,6 +138,7 @@ for(const engine of [chromium,webkit])test('shared garden · '+engine.name(),asy
    await a.locator('#together').waitFor({state:'hidden'})
   }
   await a.mouse.up()
+  await text(a,'#treeLink','6 顆')
   await shot('joined')
   await a.tap('#hint');await a.tap('#momentTree')
   await text(a,'#growthName','6 顆')
@@ -146,7 +148,7 @@ for(const engine of [chromium,webkit])test('shared garden · '+engine.name(),asy
   await text(a,'#growthName','6 顆')
   await tab(a,'ticket')
   await text(a,'[data-ticket="5"]','對方已兌換')
-  await a.tap('#closeTree');await a.tap('#open');await a.tap('#prefsTab')
+  await a.tap('#closeTree');await a.tap('#settingsCay');await a.tap('#mailSettings summary')
   await a.tap('#logout16')
   await a.tap('#exit16');await open(a)
   await a.waitForSelector('#treeLogin button')

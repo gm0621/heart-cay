@@ -1,10 +1,4 @@
 /* The tree is an island landmark and a single entry to shared activities. */
-#treeLink{pointer-events:auto;position:relative;z-index:1;padding:0 13px 0 11px;height:40px;gap:7px;margin-top:14px;background:#412744a8;letter-spacing:.05em;box-shadow:0 3px 16px #622f4930;font-size:13px}
-#treeLink span{color:#ffabac;font:20px Georgia}
-#treeLink b{font:16px Georgia;color:#fff1cd}
-#treeLink i{font:21px Georgia}
-#treeLink:hover{background:#5a324d}
-body.near #treeLink{display:none}
 #momentTree{width:100%;background:#ffe1be;color:#653645}
 #together{width:min(420px,94vw);max-height:90dvh;overflow:hidden;flex-direction:column}
 #together[open]{display:flex}
@@ -82,12 +76,10 @@ body.near #treeLink{display:none}
 @media(max-width:360px){
  .groveTitle{left:14px}.groveTitle h2{font-size:22px}
  #gardenBody{padding:14px 13px 0}
- #treeLink{margin-top:7px}
  #toGo{max-width:52%}
  #boxChoices button{font-size:12px}
 }
 @media(max-height:600px){
- #treeLink{margin-top:4px;height:34px}
  #together .grove{height:68px}
  .groveTitle{top:10px}.groveTitle small{display:none}.groveTitle h2{font-size:18px;margin:0}
  #treeTabs button{flex-direction:row;font-size:12px}#treeTabs svg{display:none}

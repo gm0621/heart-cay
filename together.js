@@ -19,6 +19,7 @@ function createTogether(){
   if(text)noticeTimer=setTimeout(()=>message(),4100)
  }
  function updateMeter(){
+  $('#treeLink b').textContent=state?total()+' 顆':''
   sharedRounds=state?.rounds||0
   points=state?.points??localPoints
   update10()
@@ -189,7 +190,7 @@ function createTogether(){
      data=await request(op,detail,token)
     }
     if(current!==session||!cayOnline())return null
-    const old=state,changed=offline||old?.points!==data.points||old?.rounds!==data.rounds
+    const old=state,changed=offline||old?.points!==data.points||old?.rounds!==data.rounds||old?.beats!==data.beats
     state={...old,...data};offline=false
     if(changed)updateMeter()
     if(old&&data.beats>old.beats&&sheet.open&&pane==='beat'){
@@ -389,7 +390,7 @@ function createTogether(){
   const [u,v]=pt(0,-18)
   const level=stage(total())
   if(Math.abs(x-u)>Math.max(22/S,level>=2?64:34)||Math.abs(y-v+(level>=2?73:35))>Math.max(22/S,level>=2?60:31))return false
-  open(level>=4&&y-v< -45?'story':'grow');return true
+  open();return true
  }
  function pauseNetwork(){
   if(!session)return

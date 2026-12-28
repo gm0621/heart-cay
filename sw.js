@@ -1,6 +1,6 @@
 // Run node tests/version-shell.cjs after editing files in SHELL.
-const VERSION='0aa07b3a604a14a0'
-const SHELL=['./','together.js','together.css','pwa.js','pwa.css','notices.js','notices.css','manifest.webmanifest',
+const VERSION='67895841942f8f43'
+const SHELL=['./','home.css','together.js','together.css','pwa.js','pwa.css','notices.js','notices.css','manifest.webmanifest',
  'icons/heart-180.png','icons/heart-192.png','icons/heart-512.png']
 const root=new URL('./',self.location.href)
 const cachePrefix='heart-cay-shell:'+root.pathname+':'

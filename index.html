@@ -9,11 +9,11 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/heart-192.png">
 <link rel="stylesheet" href="./pwa.css">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#30355a;color:ivory;font:14px system-ui;overflow:hidden;user-select:none}canvas{position:fixed;inset:0;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}header,aside,footer,nav{position:fixed}header{left:5vw;top:6vh;text-shadow:0 2px 18px #592c5055;pointer-events:none}small{font:12px Georgia;letter-spacing:4px}h1{font:normal clamp(42px,5vw,76px) Georgia,'Songti TC',serif;letter-spacing:.24em;margin:10px 0}p{margin:0;letter-spacing:.17em;font-family:'Songti TC',serif}aside{right:5vw;top:6vh;display:flex;gap:10px}button,nav{border:1px solid #fff5;background:#17253d46;backdrop-filter:blur(18px);border-radius:45px;color:inherit;display:flex;align-items:center;justify-content:center;gap:8px}button{height:44px;min-width:44px;font:inherit;cursor:pointer;transition:.25s}button:hover{background:#ffffff42}svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}nav{right:5vw;bottom:6vh;flex-direction:column;gap:0;padding:3px}nav button,footer button{border:none;background:none;backdrop-filter:none}footer{left:50%;transform:translateX(-50%);bottom:6vh;text-align:center;white-space:nowrap}section{display:flex;border:1px solid #fff5;padding:5px;border-radius:34px;background:#162a40aa;backdrop-filter:blur(17px)}section button{padding:0 21px;letter-spacing:2px}button[aria-pressed=true]{background:#fff1d5;color:#803e35;box-shadow:0 2px 14px #ffbc8055}output{display:block;margin-bottom:14px;letter-spacing:3px;font-size:13px;text-shadow:0 1px 6px #201834}#focus{padding:0 17px}#tip{position:fixed;left:5vw;bottom:8vh;letter-spacing:2px;font-size:12px} @media(max-width:930px){#tip{display:none}nav{bottom:155px;right:4vw}header{top:4vh}aside{top:4vh}footer{bottom:max(4vh,20px)}section button{padding:0 12px;letter-spacing:1px}#focus span{display:none}#focus{padding:0}small{font-size:10px}p{font-size:12px}}@media(max-width:370px){section button{padding:0 8px}}@media(max-height:500px){nav{bottom:10px}footer{bottom:8px}h1{font-size:30px}p,output,#tip{display:none}button{height:36px}}
+*{box-sizing:border-box}body{margin:0;background:#30355a;color:ivory;font:14px system-ui;overflow:hidden;user-select:none}canvas{position:fixed;inset:0;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}header,aside,footer,nav{position:fixed}header{left:5vw;top:6vh;text-shadow:0 2px 18px #592c5055;pointer-events:none}small{font:12px Georgia;letter-spacing:4px}h1{font:normal clamp(42px,5vw,76px) Georgia,'Songti TC',serif;letter-spacing:.24em;margin:10px 0}p{margin:0;letter-spacing:.17em;font-family:'Songti TC',serif}aside{right:5vw;top:6vh;display:flex;gap:10px}button,nav{border:1px solid #fff5;background:#17253d46;backdrop-filter:blur(18px);border-radius:45px;color:inherit;display:flex;align-items:center;justify-content:center;gap:8px}button{height:44px;min-width:44px;font:inherit;cursor:pointer;transition:.25s}button:hover{background:#ffffff42}svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}nav{right:5vw;bottom:6vh;flex-direction:column;gap:0;padding:3px}nav button,footer button{border:none;background:none;backdrop-filter:none}footer{left:50%;transform:translateX(-50%);bottom:6vh;text-align:center;white-space:nowrap}button[aria-pressed=true]{background:#fff1d5;color:#803e35;box-shadow:0 2px 14px #ffbc8055}#focus{padding:0 17px}#tip{position:fixed;left:5vw;bottom:8vh;letter-spacing:2px;font-size:12px} @media(max-width:930px){#tip{display:none}nav{bottom:155px;right:4vw}header{top:4vh}aside{top:4vh}footer{bottom:max(4vh,20px)}#focus span{display:none}#focus{padding:0}small{font-size:10px}p{font-size:12px}}@media(max-height:500px){nav{bottom:10px}footer{bottom:8px}h1{font-size:30px}p,#tip{display:none}button{height:36px}}
 #say{position:fixed;top:9%;left:50%;transform:translate(-50%,-6px);padding:10px 19px;background:#fff8eaf2;color:#522f38;box-shadow:0 4px 22px #522f3828;border-radius:22px;transition:.32s;opacity:0;pointer-events:none;white-space:nowrap;letter-spacing:1px}#say.show{opacity:1;transform:translate(-50%,0)}
 #hint{position:fixed;bottom:19%;left:50%;transform:translateX(-50%);background:#221e36a8;white-space:nowrap;border-radius:25px;padding:7px 15px;pointer-events:none;font-size:12px;letter-spacing:1px}
-aside button,nav{background:#20264182}header{text-shadow:0 1px 6px #382438ab}output{font-weight:600;text-shadow:0 1px 3px #18112d,0 1px 10px #18112d}
-@media(max-width:930px){#say{top:23%;font-size:13px}body.near header p{display:none}body.near nav{bottom:auto;top:13vh;flex-direction:row;right:4vw}#hint{bottom:18%}}
+aside button,nav{background:#20264182}header{text-shadow:0 1px 6px #382438ab}
+@media(max-width:930px){#say{top:23%;font-size:13px}body.near nav{bottom:auto;top:13vh;flex-direction:row;right:4vw}#hint{bottom:18%}}
 @media(max-height:600px){#say{top:3%}#hint{display:none}body.near nav{top:auto;bottom:8px}}
 #soundPanel{width:100%;margin-top:14px}
 .level{display:grid;grid-template-columns:1fr 46px;align-items:center;gap:5px}
@@ -22,16 +22,24 @@ aside button,nav{background:#20264182}header{text-shadow:0 1px 6px #382438ab}out
 @media(max-width:370px){aside button{min-width:38px;height:38px}}
 </style>
 <canvas id="view" aria-label="可以拖曳旋轉的心形小島"></canvas>
-<header><small>ÎLE D’AMOUR</small><h1>心嶼</h1><p>有你的地方，時間慢了一點。</p><span id="days"></span><button id="treeLink" aria-haspopup="dialog" aria-controls="together"><span aria-hidden="true">♥</span><b>0%</b> 愛情之樹 <i aria-hidden="true">›</i></button></header>
+<header>
+ <h1>心嶼</h1><span id="days"></span>
+ <button id="treeLink" aria-haspopup="dialog" aria-controls="together"><span aria-hidden="true">♥</span><b></b>愛情之樹<i aria-hidden="true">›</i></button>
+</header>
 <aside aria-label="小島工具">
-<button id="bellCay" title="島上消息與想你了" aria-label="島上消息與想你了" aria-haspopup="dialog" aria-controls="notices"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 5 3 6 3 8H3c0-2 3-3 3-8Zm4 11q2 3 4 0"/><path d="M12 3V1"/></svg><span hidden></span></button>
+ <button id="bellCay" title="島上消息" aria-label="島上消息" aria-haspopup="dialog" aria-controls="notices"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 5 3 6 3 8H3c0-2 3-3 3-8Zm4 11q2 3 4 0M12 3V1"/></svg><span hidden></span></button>
+ <button id="settingsCay" title="設定" aria-label="設定" aria-haspopup="dialog" aria-controls="prefsPane"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 2-.7 2.3-2.6 1.5-2.3-.6-2.1 3.6L4 10.5v3l-1.7 1.7 2.1 3.6 2.3-.6 2.6 1.5L10 22h4l.7-2.3 2.6-1.5 2.3.6 2.1-3.6-1.7-1.7v-3l1.7-1.7-2.1-3.6-2.3.6-2.6-1.5L14 2Z"/><circle cx="12" cy="12" r="3.3"/></svg></button>
+</aside>
+<footer aria-label="常用功能">
 <button id="book16" title="信匣、漂流瓶與紀念日" aria-haspopup="dialog" aria-controls="journal16">
 <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m3 6 9 7 9-7"/></svg>信匣<span id="mailCount" hidden></span></button>
-<button id="open" title="天氣、浪漫、留念、聲音與設定" aria-haspopup="dialog" aria-controls="panel">
+<button id="missYou"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3 12C-3 4 7-1 12 6c5-7 15-2 9 6Z"/></svg><span>想你了</span></button>
+<button id="open" title="時段、天氣、浪漫、留念與聲音" aria-haspopup="dialog" aria-controls="panel">
 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 3c1 7 2 8 9 9-7 1-8 2-9 9-1-7-2-8-9-9 7-1 8-2 9-9Z M19 1v6m-3-3h6m-3 13v5m-2.5-2.5h5"/></svg>特效</button>
-</aside>
+</footer>
+<div id="missFeedback" hidden><span id="missResult" role="status" aria-live="polite"></span><button id="undoMiss" hidden>撤銷</button></div>
 <nav aria-label="調整視角"><button title="放大"></button><button title="縮小"></button><button title="重置視角"></button></nav>
-<div id="tip">拖曳旋轉　·　點木屋讀信　·　點海上的漂流瓶拆信</div><footer><output></output><section><button>晨曦</button><button>午後</button><button>夕陽</button><button>星夜</button></section></footer>
+<div id="tip">拖曳旋轉　·　點木屋讀信　·　點海上的漂流瓶拆信</div>
 <div id="say" role="status"></div><style>
 #hint{pointer-events:auto;display:flex;padding:4px 14px 4px 6px;gap:8px;align-items:center;bottom:max(124px,17%);font-size:13px;background:#322034d9;border:1px solid #ffefe365;box-shadow:0 4px 16px #44243323}
 #hint[hidden],body.cinema #hint{display:none}
@@ -44,36 +52,17 @@ aside button,nav{background:#20264182}header{text-shadow:0 1px 6px #382438ab}out
 #rewards button:enabled{background:#ffd6b1;color:#64343c}
 #say{z-index:2;max-width:94vw;text-align:center}
 canvas{-webkit-touch-callout:none;-webkit-user-select:none}
-@media(max-height:735px){#hint{bottom:105px;height:38px}body.near output{display:none}body.near footer{bottom:18px}}
+@media(max-height:735px){#hint{bottom:105px;height:38px}}
 @media(max-height:550px){#hint{left:12px;bottom:12px;transform:none;padding:0 5px}#hint span:last-child{display:none}body.near #say{top:2%;font-size:12px}body.near header{display:none}}
 @media(max-width:600px){#say{font-size:13px;letter-spacing:0;padding:8px 12px}body.near #say{top:21%}}
 </style>
 <button id="hint" hidden aria-label="心動手冊"><svg viewBox="0 0 40 40"><defs><clipPath id="glass"><path d="M20 36C13 30 1 22 2 12C3 2 15 1 20 9C25 1 37 2 38 12C39 22 27 30 20 36Z"/></clipPath></defs><g clip-path="url(#glass)"><rect width="40" height="40" fill="#ffc5b84d"/><rect id="liquid" width="40" height="40" y="36" fill="#fa5975"/><ellipse cx="11" cy="10" rx="5" ry="2.5" transform="rotate(-32 11 10)" fill="#fffa"/></g><path stroke="#ffe6ce" d="M20 36C13 30 1 22 2 12C3 2 15 1 20 9C25 1 37 2 38 12C39 22 27 30 20 36Z"/></svg><span id="percent">0%</span><span>心動互動　›</span></button>
 <dialog id="moments" aria-label="心動手冊"><button id="closeMom" aria-label="關閉心動手冊">×</button><h2>心動時刻</h2><p id="progress10"></p>
 <div class="grid" id="actions10"></div><p>每次互動增加 10%，點亮的驚喜可以重播。</p><div id="rewards"></div><p id="momentSave"></p><button id="momentTree">愛情之樹　›</button></dialog><style>
-aside{gap:8px;align-items:center}
-aside :is(#open,#book16){gap:7px;padding:0 16px;font-weight:550;letter-spacing:1px;white-space:nowrap}
-#book16{position:relative;background:#ffebcd;color:#603447;border-color:#fff1d1;box-shadow:0 3px 14px #461f3828}
 #mailCount{position:absolute;top:-5px;right:-3px;background:#b6304c;color:white;border:1px solid #ffdcbc;border-radius:16px;min-width:20px;padding:0 4px;font:600 12px/18px system-ui;letter-spacing:0}
 aside svg,#panel svg,#paper svg{stroke-linejoin:round;stroke-linecap:round;flex-shrink:0}
-aside #open{background:#262341ad}
-aside :is(#open,#book16):hover{filter:brightness(1.12)}
-#days{display:block;margin-top:10px;font:14px system-ui;letter-spacing:2px}
+#days{display:block}
 @media(max-width:1080px){#tip{display:none}}
-@media(max-width:600px){
- aside{gap:6px;right:4vw}
- aside :is(#open,#book16){padding:0 11px;font-size:14px;height:44px;gap:5px}
-}
-@media(max-width:360px){aside :is(#open,#book16) svg{display:none}}
-@media(max-width:370px){
- aside :is(#open,#book16){padding:0 8px;height:40px}
- header small{letter-spacing:1px;font-size:9px}
-}
-@media(max-width:350px){
- aside{right:3vw;gap:4px}
- header small{display:none}
- header h1{font-size:28px;letter-spacing:.12em;margin:0 0 12px}
-}
 dialog{width:min(410px,93vw);max-height:88dvh;overflow:auto;border:1px solid #fff8;border-radius:26px;background:#20213cf7;color:#fff8e7;padding:22px;box-shadow:0 18px 70px #20132988;scrollbar-width:thin}
 dialog::backdrop{background:#12152a60;backdrop-filter:blur(5px)}
 dialog button{background:#ffffff0d;padding:0 14px;border:1px solid #ffffff32;cursor:pointer}
@@ -84,7 +73,6 @@ dialog label,dialog summary{display:block;margin:14px 0 6px;line-height:1.6}dial
 dialog input,dialog textarea{font:16px system-ui;display:block;background:#11142b;color:white;border:1px solid #ffffff40;border-radius:10px;padding:9px;width:100%;color-scheme:dark;min-width:0}dialog textarea{resize:vertical}dialog input[type=range]{accent-color:#ffbc98;padding:0}dialog audio{width:100%;height:40px;margin-top:6px}dialog p{font:13px/1.65 system-ui;letter-spacing:.04em;color:#e1cfcc;margin:10px 0}#save{background:#ffe3be;color:#562536;width:100%}
 #note{background:#fff1d6;color:#602b36}#note button{background:#713340;color:white}#letterBody{white-space:pre-wrap;overflow-wrap:anywhere;font:18px/1.9 'Songti TC',serif;color:#653b35;user-select:text}#signature{text-align:right;margin:16px 0;color:#9d5446}#toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);border-radius:30px;background:#221e39de;padding:10px 16px;white-space:nowrap;pointer-events:none}#leave{display:none;position:fixed;top:5%;right:5%;padding:0 18px;background:#101633a8}
 body.cinema :is(aside,header,nav,footer,#hint,#tip,#say){display:none}body.cinema #leave{display:flex;opacity:.15}body.cinema #leave:is(:hover,:focus){opacity:1}
-@media(min-width:371px) and (max-width:600px){header small{letter-spacing:2px}}
 @media(max-width:600px){#days{font-size:12px}#toast{top:28%;font-size:12px}}
 </style>
 <style>
@@ -110,13 +98,9 @@ body.capturing :is(aside,header,nav,footer,#hint,#tip,#say,#toast,#demo){display
 :is(#climate,#romance) [aria-pressed=true] svg{color:#ffd69e}
 #weatherInfo{margin:18px 2px 0;color:#f9e3d4}
 #panel #weatherPane{min-height:145px}
-#panel :is(#focus,#pause,#loginLink){width:100%;border-radius:14px;height:48px}
+#panel :is(#focus,#pause){width:100%;border-radius:14px;height:48px}
 #panel #focus span{display:inline}
 #pause,#mailSettings .grid,#mailSettings .mailActions{margin-top:10px}
-#mailSettings h3{font-weight:500;letter-spacing:2px;margin:20px 0 0}
-#mailSettings button{border-radius:14px;padding-inline:6px}
-#mailSettings #clear{color:#ffbcb2}
-#mailSettings #last18{overflow-wrap:anywhere;color:#bce5dc}
 @media(max-width:370px){#panel{padding:16px}#fxTabs button{font-size:13px;letter-spacing:0}}
 #panel :is(.switchRow,#moment,#wish,#soundPanel){width:100%;height:48px;border-radius:14px;margin:0}
 #panel :is(.switchRow,#moment,#wish){justify-content:space-between;padding:0 16px}
@@ -137,12 +121,10 @@ body.film:after{inset:auto 0 0}
 </style><div id="verse" aria-live="polite"></div><style>
 /* The sea and the cabin share the same stationery. */
 body:not(.cinema) :is(aside,footer,#hint,#tip,nav){transition:opacity .52s ease}
-body.resting :is(aside,footer,#hint,#tip),body:not(.moving) nav{opacity:0;pointer-events:none}
-body.resting #hint{pointer-events:none}
-body.resting :is(aside,footer,#hint):focus-visible,body.resting :is(aside,footer):has(:focus-visible),body nav:has(:focus-visible){opacity:1;pointer-events:auto}
-header:has(#days:not(:empty)) p,#days:empty{display:none}
+body.resting :is(#hint,#tip),body:not(.moving) nav{opacity:0;pointer-events:none}
+body.resting #hint:focus-visible,body nav:has(:focus-visible){opacity:1;pointer-events:auto}
+#days:empty{display:none}
 #days{color:#fff4da;font-weight:550;text-shadow:0 1px 6px #431d32}
-#book16:has(#mailCount:not([hidden])){box-shadow:0 0 20px #ffcd7f88}
 dialog{overscroll-behavior:contain}
 dialog.station{--ink:#3d3047;--soft:#705e73;--rule:#e6d9de;--paper:#fffaf4;--tint:#f8ede9;--berry:#653d57;
  width:min(398px,94vw);padding:0;background:var(--paper);color:var(--ink);border:0;overflow:auto;isolation:isolate}
@@ -326,15 +308,19 @@ dialog .home19{margin:12px 0 0;width:100%;min-height:44px;border-radius:14px;jus
 <dialog id="panel" aria-labelledby="fxTitle">
 <button id="close" aria-label="關閉特效">×</button><h2 id="fxTitle">島嶼特效</h2>
 <div id="fxTabs" role="tablist" aria-label="特效分類">
-<button role="tab" id="weatherTab" aria-selected="true" aria-controls="weatherPane">天氣</button>
+<button role="tab" id="weatherTab" aria-selected="true" aria-controls="weatherPane">島景</button>
 <button role="tab" id="playTab" aria-selected="false" aria-controls="playPane" tabindex="-1">浪漫</button>
 <button role="tab" id="photoTab" aria-selected="false" aria-controls="photoPane" tabindex="-1">留念</button>
 <button role="tab" id="soundTab" aria-selected="false" aria-controls="soundPane" tabindex="-1">聲音</button>
-<button role="tab" id="prefsTab" aria-selected="false" aria-controls="prefsPane" tabindex="-1">設定</button>
 </div>
 <div id="weatherPane" role="tabpanel" aria-labelledby="weatherTab">
+<div class="sceneTitle">時段<output></output></div>
+<div id="periods" role="group" aria-label="切換時段"><button>晨曦</button><button>午後</button><button>夕陽</button><button>星夜</button></div>
+<div class="sceneTitle">天氣</div>
 <div id="climate" role="group" aria-label="島上天氣"></div>
 <p id="weatherInfo"></p>
+<button class="switchRow" id="clock" aria-pressed="false">日夜跟隨當地時間</button>
+<button id="pause" title="暫停動畫"><span>暫停動畫</span></button>
 </div>
 <div id="playPane" role="tabpanel" aria-labelledby="playTab" hidden>
 <div id="romance" role="group" aria-label="浪漫特效"></div>
@@ -359,13 +345,11 @@ dialog .home19{margin:12px 0 0;width:100%;min-height:44px;border-radius:14px;jus
 <label>自選背景音樂<input type="file" accept="audio/*" id="song"></label><audio controls loop id="music"></audio>
 <label>海浪或其他環境音<input type="file" accept="audio/*" id="sea"></label><audio controls loop id="surf"></audio></details>
 </div>
-<div id="prefsPane" role="tabpanel" aria-labelledby="prefsTab" hidden>
-<button id="openCay" aria-haspopup="dialog"><img src="./icons/heart-192.png" width="36" height="36" alt=""><span>心嶼 App<em id="appCaption">安裝、離線與更新</em></span><b aria-hidden="true">›</b></button>
-<button id="notificationPrefs" aria-haspopup="dialog">島上消息與通知設定　›</button>
-<button class="switchRow" id="clock" aria-pressed="false">日夜跟隨當地時間</button>
-<button id="pause" title="暫停動畫"><span>暫停動畫</span></button>
-<div id="mailSettings">
-<h3>信匣與帳號</h3>
+</dialog>
+<dialog id="prefsPane" class="station" aria-labelledby="prefsTitle">
+ <div class="prefsTop"><h2 id="prefsTitle">設定</h2><button id="closePrefs" aria-label="關閉設定" autofocus>×</button></div>
+ <details id="mailSettings">
+ <summary><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21v-2a7 6 0 0 1 14 0v2M16 4a4 4 0 0 1 0 8m2 2q4 1 4 6"/></svg><span>帳號與信匣<em id="accountCaption"></em></span></summary>
 <div class="grid"><button id="localPrefs">本機信匣</button><button id="sharedPrefs">共同信匣</button></div>
 <p id="last18" role="status"></p>
 <button id="loginLink">登入共同信匣</button>
@@ -373,8 +357,18 @@ dialog .home19{margin:12px 0 0;width:100%;min-height:44px;border-radius:14px;jus
 <div id="session16" class="grid" hidden><button id="sync16">重新同步</button><button id="logout16">登出</button></div>
 <div class="mailActions"><button id="export16">匯出備份</button><button id="import16">匯入到本機</button></div>
 <div class="mailActions"><button id="edit" hidden>沿用最近一封</button><button id="clear" hidden>清空本機信匣</button></div>
-<p id="foot16"></p></div>
-</div></dialog>
+<p id="foot16"></p>
+ </details>
+ <button id="notificationPrefs" aria-haspopup="dialog" aria-controls="notices">
+  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 5 3 6 3 8H3c0-2 3-3 3-8Zm4 11q2 3 4 0M12 3V1"/></svg>
+  <span>推播通知<em>通知類型、隱私與勿擾時段</em></span><b aria-hidden="true">›</b>
+ </button>
+ <button id="openCay" aria-haspopup="dialog" aria-controls="cayPanel">
+  <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 6v8m-3-3 3 3 3-3m-5 7h4"/></svg>
+  <span>心嶼 App<em id="appCaption">安裝、離線與更新</em></span><b aria-hidden="true">›</b>
+ </button>
+ <button id="quickInstall" hidden>立即安裝心嶼</button>
+</dialog>
 <dialog id="editor"><button class="x19" type="button" aria-label="關閉寫信，回到小島">×</button><h2>我們的紀念日</h2><form id="memory">
 <div class="grid"><label>署名<input id="fromName" maxlength="10" placeholder="我的名字"></label><label>收信人<input id="toName" maxlength="10" placeholder="你的名字"></label></div>
 <label>在一起的第一天<input type="date" id="since"></label><label>給你的信<textarea id="words" rows="5" maxlength="1000"></textarea></label>
@@ -423,6 +417,8 @@ dialog .home19{margin:12px 0 0;width:100%;min-height:44px;border-radius:14px;jus
    <button id="pulse" aria-label="按住同步心跳" aria-pressed="false"><svg viewBox="0 0 100 92" aria-hidden="true"><path d="M50 88C35 75 4 54 4 28C4 3 35-4 50 17C65-4 96 3 96 28C96 54 65 75 50 88Z"/><path d="M16 42h18l7-12 9 26 9-19 5 5h20"/></svg><span>按住</span></button>
    <div id="otherBeat" class="partnerBeat"><span aria-hidden="true">♥</span>對方</div></div>
    <div id="pulseStatus" role="status"></div>
+   <button id="sendBeat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>邀請對方一起心跳</button>
+   <div id="beatStatus" role="status" hidden></div>
    <!-- local-partner -->
   </div>
   <div id="storyPane" hidden>
@@ -484,11 +480,6 @@ dialog .home19{margin:12px 0 0;width:100%;min-height:44px;border-radius:14px;jus
  <button id="skipLaunch">略過</button>
 </dialog>
 <button id="cayFlag" hidden aria-haspopup="dialog"></button>
-<div id="takeHome" hidden>
- <button id="quickInstall" aria-label="把心嶼帶回家，安裝心嶼"><img src="./icons/heart-192.png" alt="" width="34" height="34"><span>把心嶼帶回家<small id="quickTip">加入主畫面</small></span>
- <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg></button>
- <button id="laterInstall" aria-label="下次再說" title="下次再說">×</button>
-</div>
 <dialog class="station" id="notices" aria-labelledby="noticeTitle">
  <div class="nSky">
   <svg aria-hidden="true" viewBox="0 0 420 154" preserveAspectRatio="xMidYMax slice">
@@ -511,24 +502,16 @@ dialog .home19{margin:12px 0 0;width:100%;min-height:44px;border-radius:14px;jus
    <path fill="#ffe1cc" d="M295 69l51-37-30 64z"/>
    <path fill="#c34461" d="M309 65c-7-7 1-12 5-7 5-5 11 1 5 6l-5 5Z"/></g>
   </svg>
-  <div><small>HEART CAY</small><h2 id="noticeTitle">島上消息</h2><p>讓海風替你，捎一點想念。</p></div>
+  <div><small>HEART CAY</small><h2 id="noticeTitle">島上消息</h2></div>
   <button id="closeNotices" class="closeSheet" aria-label="關閉島上消息" autofocus>×</button>
- </div>
- <div id="nTabs" role="group" aria-label="消息分類">
-  <button id="nInbox" aria-pressed="true">最新消息</button>
-  <button id="nSetup" aria-pressed="false">通知設定</button>
  </div>
  <div class="nBody">
   <div id="noticeStatus" role="status" hidden></div>
   <div id="nLogin" hidden><p>登入共同信匣，就能傳送想念、回抱對方，也能選擇在這台裝置接收通知。</p><button class="nPrimary" id="noticeLogin">登入共同信匣</button></div>
   <div id="nFeed">
-   <div class="nPair">
-    <button id="missYou" class="nPrimary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3 12C-3 4 7-1 12 6c5-7 15-2 9 6Z"/></svg><span>想你了</span></button>
-    <button id="sendBeat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>邀請心跳</button>
-   </div>
-   <div id="nDemo" hidden><strong>本機試玩</strong><span>模擬收到</span><button data-sample="bottle">瓶中信</button><button data-sample="gift">驚喜券</button><button data-sample="miss">想念</button></div>
    <div class="nHeading"><strong>最近 30 天</strong><button id="nRefresh" aria-label="更新消息">重新整理</button></div>
    <div id="noticeRows"></div>
+   <details id="nDemo" hidden><summary>本機試玩 · 模擬收到消息</summary><div><button data-sample="bottle">瓶中信</button><button data-sample="gift">驚喜券</button><button data-sample="miss">想念</button></div></details>
   </div>
   <div id="nOptions" hidden>
    <div id="nSupport"></div>
@@ -541,16 +524,19 @@ dialog .home19{margin:12px 0 0;width:100%;min-height:44px;border-radius:14px;jus
 </dialog>
 <button id="nBanner" hidden></button>
 <link rel="stylesheet" href="./notices.css">
+<link rel="stylesheet" href="./home.css">
 <script src="./notices.js"></script>
 <script src="./pwa.js"></script>
 <script src="./together.js"></script>
 <script>
-const $=x=>document.querySelector(x), c=$('canvas'),g=c.getContext('2d'),B=[$('#focus'),$('#pause'),...document.querySelectorAll('nav button,footer button')],pi=Math.PI,{cos,sin,abs,pow}=Math;
+const $=x=>document.querySelector(x), c=$('canvas'),g=c.getContext('2d'),B=[$('#focus'),$('#pause'),...document.querySelectorAll('nav button'),...document.querySelectorAll('#periods button')],pi=Math.PI,{cos,sin,abs,pow}=Math;
 function icon(i,d){B[i].querySelector('svg')?.remove();B[i].insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>');B[i].ariaLabel=B[i].title||B[i].textContent}
 let paths=['M12 21L3 12C-2 5 7 0 12 7C17 0 26 5 21 12Z','M8 5V19M16 5V19','M5 12H19M12 5V19','M5 12H19','M4 4V10H10M4 10A8.5 8.5 0 1 1 5 17','M2 16H22M6 20H18M6 16A6 6 0 0 1 18 16M12 3V6M3 7L5 9M21 7L19 9','M17 12A5 5 0 1 1 7 12A5 5 0 1 1 17 12M12 2V4M12 20V22M2 12H4M20 12H22M5 5L6 6M18 18L19 19M5 19L6 18M18 6L19 5','M2 15H22M5 19H19M6 15A6 6 0 0 1 18 15M12 2V6M10 4L12 6L14 4','M20 15A9 9 0 0 1 9 4A9 9 0 1 0 20 15ZM17 3V9M14 6H20'];paths.forEach((d,i)=>icon(i,d))
 let W,H,S,t=0,stop=false,A=0,a=0,Z=1,z=1,E=.54,e=.54,F=0,f=0,mode=2,seed=21;
 function resize(){W=innerWidth;H=innerHeight;let k=Math.min(2,devicePixelRatio);c.width=W*k;c.height=H*k;c.style.width=W+'px';c.style.height=H+'px';g.setTransform(k,0,0,k,0,0)}
-onresize=resize;resize()
+// A resize clears the canvas. Update the scene and its tap targets in the same frame.
+onresize=()=>{resize();draw()}
+resize()
 let palettes=[
 ['#637ac0','#ffb5ad','#ffefba','#ffd4af','#73c7d1','#307996','#153455','#ffe8bf','#e8af87','#f4ffff'],
 ['#2875bc','#5fcdf6','#fff8da','#80dbed','#22bfc9','#1087ae','#103756','#fff0bf','#eeb27a','#ffffff'],
@@ -575,7 +561,6 @@ const extra10=['我想把今天收藏起來。','嗯，這裡剛好是我的位�
 let words10=[]
 function update10(){
  $('#liquid').setAttribute('y',36-points*.33);$('#percent').textContent=points+'%'
- $('#treeLink b').textContent=points+'%'
  $('#momentSave').textContent=sharedRounds?'甜蜜度重新累積，解鎖的時刻都可以重播。':'在愛情之樹登入，就能與對方共同累積。'
  $('#progress10').textContent='甜蜜度 '+points+'%　·　點選動作，或直接碰觸畫面'
  $('#moment').textContent='♡　心動時刻　'+points+'%'
@@ -1123,7 +1108,7 @@ if(kind===13&&t-act<5)voyage(H*(.291-(e-.54)*.34));sparkle();shower10();if(!film
 const key6='heartCay.v6',defaultLetter='如果能把今天裝進一個瓶子，我想留下海風吹過的聲音，還有你轉過頭對我笑的那一秒。\n\n下次來，我們還坐在這裡，好嗎？'
 let mem={},toastTimer,treeOn=false,orbit=false,bottleXY=[],party=-50,clockOn=false,previous=2,paint=palettes[2].slice(),alt=.78,darkness=0,clockKey='',orbitStart=0
 try{mem=JSON.parse(localStorage.getItem(key6)||'{}')||{}}catch{}
-const panel=$('#panel'),editor=$('#editor'),note=$('#note')
+const panel=$('#panel'),prefs=$('#prefsPane'),editor=$('#editor'),note=$('#note')
 // Wake the interface without intercepting a direct tap on an island object.
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
 let restTimer,moveTimer
@@ -1154,6 +1139,7 @@ document.addEventListener('pointermove',ev=>{
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)wakeIsland()})
 wakeIsland()
 function popup(id){
+ if(id)alertsCay.cancelMiss()
  for(const d of document.querySelectorAll('dialog[open]'))if(d!==id)d.close()
  if(id&&!id.open)id.showModal()
  wakeIsland()
@@ -1226,7 +1212,7 @@ function refresh18(){
  $('#book16').setAttribute('aria-label',count?'信匣，'+count+' 封未讀瓶中信':'信匣')
  days()
  if(seaPost.open)renderSea()
- if(panel.open&&!$('#prefsPane').hidden)renderPrefs()
+ if(prefs.open)renderPrefs()
 }
 function renderSea(){
  const rows=seaRows()
@@ -1470,7 +1456,7 @@ function render16(){
   const empty=document.createElement('p')
   empty.className='emptyMail'
   empty.innerHTML='<svg aria-hidden="true"><use href="#plainArt"/></svg>'
-  empty.append(cloud16&&!stamp18?'正在同步信匣…':cloud16?'寫封信，留給下一個來島上的人。':'在這裡寫信，或記下你們的紀念日。')
+  empty.append(cloud16&&!stamp18?'正在同步信匣…':cloud16&&hiddenBottles?.length?'目前沒有顯示中的信。可從下方「已隱藏」查看。':cloud16?'寫封信，留給下一個來島上的人。':'在這裡寫信，或記下你們的紀念日。')
   fragment.append(empty)
  }
  for(const row of rows.slice(0,limit16)){
@@ -1493,6 +1479,7 @@ function render16(){
 }
 function renderPrefs(){
  const ready=!cloud16||!!user16,rows=rows16()
+ $('#accountCaption').textContent=user16?(remembered?'已登入 · 保持登入中':'已登入共同信匣'):'登入共同信匣、管理本機備份'
  $('#localPrefs').setAttribute('aria-pressed',!cloud16)
  $('#sharedPrefs').setAttribute('aria-pressed',cloud16)
  $('#loginLink').hidden=ready
@@ -1507,7 +1494,13 @@ function renderPrefs(){
 $('#localPrefs').onclick=()=>{cloud16=false;renderPrefs()}
 $('#sharedPrefs').onclick=()=>{cloud16=true;renderPrefs();if(user16)sync16()}
 $('#loginLink').onclick=()=>open16(true)
-$('#mailPrefs').onclick=()=>{popup(panel);showEffectTab($('#prefsTab'))}
+function showSettings(manage=false){
+ $('#mailSettings').open=manage
+ renderPrefs();popup(prefs);prefs.scrollTop=0
+}
+$('#mailPrefs').onclick=()=>showSettings(true)
+$('#settingsCay').onclick=()=>{cloud16=!!cfg16.url;showSettings()}
+$('#closePrefs').onclick=()=>popup()
 function clearCloudNote(){
  selected16=null
  for(const s of ['#letterBody','#recipient','#signature','#context16','#draft16'])$(s).textContent=''
@@ -1606,7 +1599,7 @@ $('#export16').onclick=async()=>{
  if(cloud16){
   const current=db16
   const synced=await sync16()
-  if(!panel.open||$('#prefsPane').hidden||!cloud16||db16!==current)return
+  if(!prefs.open||!cloud16||db16!==current)return
   if(!synced)return alert('請先重新同步，再匯出共同信匣。')
  }
  let rows=rows16();if(!rows.length||!confirm('備份檔含有未加密的信件和署名，請妥善保管。要下載嗎？'))return
@@ -1743,7 +1736,7 @@ function expiredCaySession(){
  const sharedOpen=cloud16&&(journal.open||note.open||editor.open||bottleMenu.open||$('#hiddenMail').open)
  clearCaySession()
  if(sharedOpen)open16(true)
- if(panel.open)renderPrefs()
+ if(prefs.open)renderPrefs()
  info('登入已結束，請重新登入共同信匣。')
 }
 async function connectCayLogin(restore){
@@ -1782,6 +1775,7 @@ async function connectCayLogin(restore){
   boxChooser(false)
   if(after18==='sea')dock18()
   else if(after18==='compose')compose18()
+  else if(after18==='miss'){popup();info('已登入，輕點「想你了」送出想念。')}
   after18=false
  }
  }catch{
@@ -1798,7 +1792,7 @@ async function connectCayLogin(restore){
  }finally{
   if(!restore)form.elements[1].value=''
   loggingIn=false;btn.disabled=!cayOnline()
-  if(panel.open)renderPrefs()
+  if(prefs.open)renderPrefs()
  }
 }
 function restoreCayLogin(){
@@ -1844,7 +1838,6 @@ function showEffectTab(tab){
   button.tabIndex=active?0:-1
   document.getElementById(button.getAttribute('aria-controls')).hidden=!active
  }
- if(tab.id==='prefsTab')renderPrefs()
  panel.scrollTop=0
 }
 for(const [i,tab] of fxTabs.entries()){
@@ -1856,11 +1849,7 @@ for(const [i,tab] of fxTabs.entries()){
   ev.preventDefault();showEffectTab(fxTabs[next]);fxTabs[next].focus()
  }
 }
-$('#open').onclick=()=>{
- cloud16=!!user16
- popup(panel);panel.scrollTop=0
- if(!$('#prefsPane').hidden)renderPrefs()
-}
+$('#open').onclick=()=>{showEffectTab($('#weatherTab'));popup(panel)}
 days()
 for(let pair of [['#song','#music'],['#sea','#surf']]){
  let input=$(pair[0]),player=$(pair[1]),url

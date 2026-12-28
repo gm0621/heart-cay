@@ -33,6 +33,23 @@ for(const engine of [chromium,webkit])test('island and shared mail · '+engine.n
   await a.goto(fixture.url+'/a')
   await visible('#mailCount')
   await shot('island')
+  for(const [width,height] of [[320,568],[375,667],[844,390],[1280,800],[390,844]]){
+   await a.setViewportSize({width,height})
+   await a.waitForFunction(([width,height])=>{
+    const canvas=document.querySelector('#view')
+    return canvas.clientWidth===width&&canvas.clientHeight===height&&canvas.getContext('2d').getImageData(1,1,1,1).data[3]>0
+   },[width,height])
+   const buttons=await a.locator('footer button').evaluateAll(controls=>controls.map(btn=>btn.id))
+   assert.deepEqual(buttons,['book16','missYou','open'])
+   for(const sel of ['#treeLink','#bellCay','#settingsCay','#book16','#missYou','#open']){
+    const hit=await a.locator(sel).evaluate(btn=>{
+     const r=btn.getBoundingClientRect()
+     return r.x>=0&&r.y>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&btn.scrollWidth<=btn.clientWidth+1&&btn.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
+    })
+    assert.ok(hit,sel+' inaccessible at '+width)
+   }
+   if(width!==390)await shot('island'+width)
+  }
   await a.touchscreen.tap(82,568)
   await visible('#bottles18[open]');await shot('sea')
   await tap('#nextSea');await tap('#prevSea')
@@ -85,12 +102,19 @@ for(const engine of [chromium,webkit])test('island and shared mail · '+engine.n
   await b.close()
   await tap('#exit16')
   await tap('#open')
-  for(const key of ['weather','play','photo','sound','prefs']){
+  for(const key of ['weather','play','photo','sound']){
    await tap('#'+key+'Tab')
    await visible('#'+key+'Pane')
    await shot(key)
   }
   assert.equal(await a.locator('#climate button').count(),4)
+  assert.equal(await a.locator('#fxTabs button').count(),4)
+  await tap('#weatherTab')
+  assert.equal(await a.locator('#periods button').count(),4)
+  await tap('#periods button:last-child')
+  assert.equal(await a.locator('#periods button[aria-pressed=true]').textContent(),'星夜')
+  await shot('night')
+  await tap('#periods button:nth-child(3)')
   assert.equal(await a.locator('#romance button').count(),4)
   await tap('#photoTab')
   if(await a.isEnabled('#recordIsland')){
@@ -103,7 +127,9 @@ for(const engine of [chromium,webkit])test('island and shared mail · '+engine.n
    assert.match(await a.getAttribute('#getClip','download'),/\.(mp4|webm)$/)
    await tap('#closeClip');await tap('#open')
   }
-  await tap('#prefsTab')
+  await tap('#close')
+  await tap('#settingsCay');await visible('#prefsPane[open]');await shot('settings')
+  await tap('#mailSettings summary');await shot('prefs')
   await tap('#localPrefs');await visible('#import16')
   await tap('#sharedPrefs');await visible('#logout16')
   await tap('#logout16');await visible('#login16')
@@ -126,6 +152,9 @@ for(const engine of [chromium,webkit])test('island and shared mail · '+engine.n
   await tap('#exit16')
   await a.mouse.move(100,100)
   await a.locator('body.resting').waitFor({state:'attached',timeout:8500})
+  for(const sel of ['footer','#settingsCay','#bellCay']){
+   assert.equal(await a.locator(sel).evaluate(el=>getComputedStyle(el).opacity),'1')
+  }
   await a.mouse.click(98,250)
   await a.locator('body.resting').waitFor({state:'detached'})
   if(process.env.ISLAND_SHOTS&&engine===chromium){
