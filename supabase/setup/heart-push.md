@@ -16,10 +16,10 @@
 
 本機預覽不需要以下步驟。正式環境需要獨立的發布授權和裝置通知授權。
 
-1. 核對既有五個遷移和兩位成員。只套用新增的 `202612280004_island_notices.sql`，避免重跑初始化。它為新事件建立通知，不回補歷史信件或舊券。啟用 Supabase Vault、pg_net 和 pg_cron。
+1. 核對既有五個遷移和兩位成員。只套用新增的 `202612280004_island_notices.sql`，避免重跑初始化。它為新事件建立通知，不回補歷史信件或舊券。啟用 Supabase Vault、pg_net、pg_cron 與 extensions 結構描述中的 pgcrypto。
 2. 使用 Web Push 函式庫產生一次 VAPID 金鑰組。將私鑰存放在部署環境的秘密管理服務，保留同一組以免已訂閱的裝置需要重新授權。使用 Supabase Edge Function secrets 設定 `VAPID_PUBLIC_KEY`、`VAPID_PRIVATE_KEY`、`VAPID_SUBJECT`（可聯絡的 mailto 或 HTTPS 網址）及 `HEART_DISPATCH_TOKEN`（獨立且隨機的至少 32 位元組秘密值）。不要把秘密放入前端、版本庫、測試或執行紀錄。
 3. 在專案 Vault 設定 `heart_vapid_public` 為同一個 VAPID 公鑰，`heart_dispatch_token` 為同一個派送秘密值，`heart_function_url` 為該專案的 HTTPS 函式網址，路徑為 `/functions/v1/heart-push`。限制 Vault、pg_net 請求與營運紀錄存取。
-4. 部署 `heart-push` 時只對這個內部排程函式指定 `--no-verify-jwt`。此函式以 Vault 中的派送秘密值驗證請求，未提供正確值回應 403。它只處理資料庫內待送的事件，忽略外部傳入的收件人或內容。使用平台注入的服務角色，僅後端能領取工作。
+4. 部署 `heart-push` 時只對這個內部排程函式指定 `--no-verify-jwt`。此函式驗證 HMAC 簽章，資料庫會消耗一次性識別碼，效期 60 秒。pg_net 只傳識別碼與簽章。未經簽署、過期或重複的請求都回應 403。它只處理資料庫內待送的事件，忽略外部傳入的收件人或內容。使用平台注入的服務角色，僅後端能領取工作。
 5. 執行一次 `supabase/setup/enable-push.sql`。新事件寫入後立即請求派送，另每分鐘處理到期、重試與勿擾結束的工作。若需暫停，停用 `heart_private.push_jobs` 的 `start_push` 觸發器及 `heart-push-retry` 排程。保留既有資料。
 6. 發布前端後，分別在兩台個人裝置從「島上消息 → 通知設定」開啟裝置推播，按「傳送測試通知」。先確認自己裝置能收到，再依授權做雙人實機測試，包含鎖定畫面、登出後停用、已收回通知、到期膠囊與多裝置。送達時間受網路、作業系統及專注模式影響。
 

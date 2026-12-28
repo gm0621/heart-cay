@@ -1,5 +1,5 @@
 import webpush from 'npm:web-push@3.6.7'
-import {sendOne} from './dispatch.mjs'
+import {sendOne,verifyWake} from './dispatch.mjs'
 
 // Called from the private scheduler only. The function has its own long random secret.
 const env=(k:string)=>Deno.env.get(k) || ''
@@ -13,13 +13,14 @@ const rpc=async (method:string,args:Record<string,string>={})=>{
  return res.status===204?null:res.json()
 }
 Deno.serve(async req=>{
- const secret=env('HEART_DISPATCH_TOKEN')
- if(req.method!=='POST'||secret.length<32||req.headers.get('x-heart-dispatch')!==secret)
+ const nonce=req.method==='POST'&&await verifyWake(req.headers,env('HEART_DISPATCH_TOKEN'))
+ if(!nonce)
   return new Response(null,{status:403})
  const vapid={publicKey:env('VAPID_PUBLIC_KEY'),privateKey:env('VAPID_PRIVATE_KEY'),subject:env('VAPID_SUBJECT')}
  if(!vapid.privateKey||!vapid.publicKey||!vapid.subject)return new Response(null,{status:503})
  try{
-  const jobs=await rpc('heart_push_claim')
+  const jobs=await rpc('heart_push_take',{wake_id:nonce})
+  if(!Array.isArray(jobs))return new Response(null,{status:403})
   await Promise.all(jobs.map(async (job:{lease:string})=>{
    const outcome=await sendOne(job,webpush.generateRequestDetails.bind(webpush),vapid)
    await rpc('heart_push_complete',{receipt:job.lease,outcome})

@@ -119,7 +119,8 @@ test('local schedule harness signals on commit and preserves mail if dispatch is
  const {db,admin,send,a}=await arrange(t)
  await db.exec('reset role')
  await db.exec(`
-  create schema vault; create schema net; create schema cron;
+  create schema vault; create schema net; create schema cron; create schema if not exists extensions;
+  create function extensions.hmac(text,text,text) returns bytea language sql as $$ select decode(repeat('ab',32),'hex') $$;
   create table vault.decrypted_secrets(name text, decrypted_secret text);
   insert into vault.decrypted_secrets values
    ('heart_function_url','https://example.supabase.co/functions/v1/heart-push'),
@@ -128,7 +129,8 @@ test('local schedule harness signals on commit and preserves mail if dispatch is
   create function net.http_post(url text,headers jsonb,body jsonb,timeout_milliseconds int)
   returns int language plpgsql as $$
    begin
-    if body='{}'::jsonb and headers->>'x-heart-dispatch'=repeat('t',40) then insert into net.calls values(true);end if;
+    if body='{}'::jsonb and headers->>'x-heart-signature'=repeat('ab',32)
+     and headers->>'x-heart-wake' is not null and headers::text not like '%'||repeat('t',40)||'%' then insert into net.calls values(true);end if;
     return 1;
    end $$;
   create table cron.jobs(name text, interval_expr text, command text);
@@ -142,6 +144,13 @@ test('local schedule harness signals on commit and preserves mail if dispatch is
  assert.equal((await admin('select * from cron.jobs')).length,2)
  await send()
  assert.equal((await admin('select * from net.calls')).length,1)
+ const [{id}]=await admin('select id from heart_private.push_wakes')
+ await assert.rejects(db.query('select public.heart_push_take($1)',[id]),{code:'42501'})
+ const take=async()=> (await admin('select public.heart_push_take($1) as result',[id]))[0].result
+ assert.equal((await take()).length,1)
+ assert.equal(await take(),null)
+ await admin("insert into heart_private.push_wakes values($1,now()-interval '1 second')",[id])
+ assert.equal(await take(),null)
  await admin('drop function net.http_post(text,jsonb,jsonb,int)')
  await send()
  assert.equal((await a()).items.length,2)

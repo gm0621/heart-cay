@@ -27,3 +27,15 @@ Deno.test('VAPID push is sealed before transport, no redirects, status mapped fo
  assert.ok(!new TextDecoder().decode(opts.body as Uint8Array).includes(job.id))
  assert.equal(await sendOne({...job,endpoint:'https://example.invalid/not-a-provider'},build,vapid,async()=>{throw Error('must not run')}),'gone')
 })
+
+import {verifyWake} from '../supabase/functions/heart-push/dispatch.mjs'
+import {createHmac} from 'node:crypto'
+Deno.test('scoped notification wake signature',async()=>{
+ const secret=randomBytes(40).toString('hex'),nonce=crypto.randomUUID()
+ const sig=createHmac('sha256',secret).update('heart-push:v1:'+nonce).digest('hex')
+ const headers=new Headers({'x-heart-signature':sig,'x-heart-wake':nonce})
+ assert.equal(await verifyWake(headers,secret),nonce)
+ assert.equal(await verifyWake(new Headers(),secret),null)
+ headers.set('x-heart-wake',crypto.randomUUID())
+ assert.equal(await verifyWake(headers,secret),null)
+})

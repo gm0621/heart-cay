@@ -14,3 +14,15 @@ export async function sendOne(job, generate, vapidDetails, send = fetch) {
   return res.ok?'ok':res.status===410||res.status===404?'gone':'retry'
  }catch{return 'retry'}
 }
+
+// Only the scoped signature and a single-use id cross the pg_net queue.
+// The database enforces the lifetime and atomically consumes the id.
+export async function verifyWake(headers, secret) {
+ const nonce=headers.get('x-heart-wake')||''
+ const signature=headers.get('x-heart-signature')||''
+ if(secret.length<32||!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(nonce)||!/^[a-f0-9]{64}$/.test(signature))return null
+ const bytes=new TextEncoder()
+ const key=await crypto.subtle.importKey('raw',bytes.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['verify'])
+ const tag=Uint8Array.from(signature.match(/../g),s=>parseInt(s,16))
+ return await crypto.subtle.verify('HMAC',key,tag,bytes.encode('heart-push:v1:'+nonce))?nonce:null
+}
