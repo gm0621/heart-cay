@@ -6,7 +6,6 @@
 aside button,nav{background:#20264182}header{text-shadow:0 1px 6px #382438ab}output{font-weight:600;text-shadow:0 1px 3px #18112d,0 1px 10px #18112d}
 @media(max-width:930px){#say{top:23%;font-size:13px}body.near header p{display:none}body.near nav{bottom:auto;top:13vh;flex-direction:row;right:4vw}#hint{bottom:18%}}
 @media(max-height:600px){#say{top:3%}#hint{display:none}body.near nav{top:auto;bottom:8px}}
-#audioSwitch[aria-pressed=true] .off,#audioSwitch[aria-pressed=false] .on{display:none}
 #soundPanel{width:100%;margin-top:14px}
 .level{display:grid;grid-template-columns:1fr 46px;align-items:center;gap:5px}
 .level span{text-align:right;font-variant-numeric:tabular-nums}
@@ -16,18 +15,13 @@ aside button,nav{background:#20264182}header{text-shadow:0 1px 6px #382438ab}out
 <canvas id="view" aria-label="可以拖曳旋轉的心形小島"></canvas>
 <header><small>ÎLE D’AMOUR</small><h1>心嶼</h1><p>有你的地方，時間慢了一點。</p><span id="days"></span></header>
 <aside aria-label="小島工具">
-<div class="playback">
-<button id="focus" title="情侶特寫"><span>靠近我們</span></button>
-<button id="pause" title="暫停動畫"></button>
-<button id="audioSwitch" aria-label="開啟配樂與音效" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="on" d="M15 8q4 4 0 8M18 5q7 7 0 14"/><path class="off" d="m16 10 5 5m-5 0 5-5"/></svg></button>
-</div>
 <button id="book16" title="信匣、漂流瓶與紀念日" aria-haspopup="dialog" aria-controls="journal16">
 <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m3 6 9 7 9-7"/></svg>信匣<span id="mailCount" hidden></span></button>
-<button id="open" title="天氣、互動、影像與聲音" aria-haspopup="dialog" aria-controls="panel">
+<button id="open" title="天氣、浪漫、留念、聲音與設定" aria-haspopup="dialog" aria-controls="panel">
 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 3c1 7 2 8 9 9-7 1-8 2-9 9-1-7-2-8-9-9 7-1 8-2 9-9Z M19 1v6m-3-3h6m-3 13v5m-2.5-2.5h5"/></svg>特效</button>
 </aside>
-<nav><button title="放大"></button><button title="縮小"></button><button title="重置視角"></button></nav>
-<div id="tip">拖曳旋轉　·　滾輪縮放　·　點小木屋讀信</div><footer><output></output><section><button>晨曦</button><button>午後</button><button>夕陽</button><button>星夜</button></section></footer>
+<nav aria-label="調整視角"><button title="放大"></button><button title="縮小"></button><button title="重置視角"></button></nav>
+<div id="tip">拖曳旋轉　·　點木屋讀信　·　點海上的漂流瓶拆信</div><footer><output></output><section><button>晨曦</button><button>午後</button><button>夕陽</button><button>星夜</button></section></footer>
 <div id="say" role="status"></div><style>
 #hint{pointer-events:auto;display:flex;padding:4px 14px 4px 6px;gap:8px;align-items:center;bottom:max(124px,17%);font-size:13px;background:#322034d9;border:1px solid #ffefe365;box-shadow:0 4px 16px #44243323}
 #hint[hidden],body.cinema #hint{display:none}
@@ -48,7 +42,6 @@ canvas{-webkit-touch-callout:none;-webkit-user-select:none}
 <dialog id="moments" aria-label="心動手冊"><button id="closeMom" aria-label="關閉心動手冊">×</button><h2>心動時刻</h2><p id="progress10"></p>
 <div class="grid" id="actions10"></div><p>每次互動增加 10%，點亮的驚喜可以重播。</p><div id="rewards"></div><p>靜靜待一會兒，兩人會偷偷互動。進度只保存在此瀏覽器。</p></dialog><style>
 aside{gap:8px;align-items:center}
-.playback{display:flex;gap:6px}
 aside :is(#open,#book16){gap:7px;padding:0 16px;font-weight:550;letter-spacing:1px;white-space:nowrap}
 #book16{position:relative;background:#ffebcd;color:#603447;border-color:#fff1d1;box-shadow:0 3px 14px #461f3828}
 #mailCount{position:absolute;top:-5px;right:-3px;background:#b6304c;color:white;border:1px solid #ffdcbc;border-radius:16px;min-width:20px;padding:0 4px;font:600 12px/18px system-ui;letter-spacing:0}
@@ -59,14 +52,10 @@ aside :is(#open,#book16):hover{filter:brightness(1.12)}
 @media(max-width:1080px){#tip{display:none}}
 @media(max-width:600px){
  aside{gap:6px;right:4vw}
- .playback{gap:0;background:#20264180;border:1px solid #fff5;backdrop-filter:blur(18px);border-radius:30px}
- .playback button{background:transparent;border:none;backdrop-filter:none;min-width:40px;height:42px}
- .playback button[aria-pressed=true]{color:#ffe1b1;box-shadow:none}
  aside :is(#open,#book16){padding:0 11px;font-size:14px;height:44px;gap:5px}
 }
-@media(max-width:460px){aside :is(#open,#book16) svg{display:none}}
+@media(max-width:360px){aside :is(#open,#book16) svg{display:none}}
 @media(max-width:370px){
- .playback button{min-width:36px;height:38px}
  aside :is(#open,#book16){padding:0 8px;height:40px}
  header small{letter-spacing:1px;font-size:9px}
 }
@@ -90,16 +79,35 @@ body.cinema :is(aside,header,nav,footer,#hint,#tip,#say){display:none}body.cinem
 </style>
 <style>
 #film15{width:100%;margin:2px 0 12px;height:56px;justify-content:space-between;background:linear-gradient(115deg,#edb296,#fbdcbd);color:#502839;border-radius:16px;font:600 17px serif;letter-spacing:2px}
-#film15 small{font:12px Georgia;letter-spacing:2px}
+#film15 small,#recordIsland small{font:12px system-ui;letter-spacing:1px}
+#recordIsland{width:100%;justify-content:space-between;border-radius:14px}
+#clipHelp{margin:6px 0 16px}
+body.capturing :is(aside,header,nav,footer,#hint,#tip,#say,#toast,#demo){display:none}
+#stopClip[hidden]{display:none}
+#stopClip{position:fixed;z-index:3;top:max(20px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#321e38e8;white-space:nowrap;padding-inline:18px;font-variant-numeric:tabular-nums}
+#stopClip:before{content:'';width:11px;height:11px;border-radius:3px;background:#ff8d89}
+#clipPreview video{display:block;width:100%;max-height:55dvh;margin:0 auto 16px;border-radius:12px}
+#getClip{background:#ffe0af;color:#57312e;border-radius:16px;display:grid;place-items:center;text-decoration:none}
 #panel{background:radial-gradient(ellipse at top right,#405778,transparent 65%),linear-gradient(165deg,#292943,#1d1d35)}
 #fxTabs{display:flex;gap:3px;background:#10112466;padding:4px;border-radius:15px;margin:0 0 20px}
 #fxTabs button{border:0;background:transparent;flex:1;min-width:0;padding:0;border-radius:11px;letter-spacing:.09em;backdrop-filter:none;transition:none}
 #fxTabs [aria-selected=true]{background:#fce1bd;color:#542d38;font-weight:600}
-#climate{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
-#climate button{height:74px;flex-direction:column;font-size:13px;padding:0;border-radius:14px;min-width:0}
-#climate svg{width:24px;height:24px;color:#c4def9}
-#climate [aria-pressed=true]{color:#ffe6bc;border-color:#ffc99a;background:#db95612e;box-shadow:none}
-#climate [aria-pressed=true] svg{color:#ffd69e}
+#climate,#romance{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+:is(#climate,#romance) button{height:80px;flex-direction:column;font-size:14px;padding:0;border-radius:16px;min-width:0}
+:is(#climate,#romance) svg{width:26px;height:26px;color:#c4def9}
+#romance svg{color:#ffc6cc}
+:is(#climate,#romance) [aria-pressed=true]{color:#ffe6bc;border-color:#ffc99a;background:#db95612e;box-shadow:none}
+:is(#climate,#romance) [aria-pressed=true] svg{color:#ffd69e}
+#weatherInfo{margin:18px 2px 0;color:#f9e3d4}
+#panel #weatherPane{min-height:145px}
+#panel :is(#focus,#pause,#loginLink){width:100%;border-radius:14px;height:48px}
+#panel #focus span{display:inline}
+#pause,#mailSettings .grid,#mailSettings .mailActions{margin-top:10px}
+#mailSettings h3{font-weight:500;letter-spacing:2px;margin:20px 0 0}
+#mailSettings button{border-radius:14px;padding-inline:6px}
+#mailSettings #clear{color:#ffbcb2}
+#mailSettings #last18{overflow-wrap:anywhere;color:#bce5dc}
+@media(max-width:370px){#panel{padding:16px}#fxTabs button{font-size:13px;letter-spacing:0}}
 #panel :is(.switchRow,#moment,#wish,#soundPanel){width:100%;height:48px;border-radius:14px;margin:0}
 #panel :is(.switchRow,#moment,#wish){justify-content:space-between;padding:0 16px}
 #panel :is(#moment,#wish):after{content:'›';font-size:21px;color:#ffd6b5}
@@ -117,64 +125,112 @@ body.film:before,body.film:after{content:'';position:fixed;inset:0 0 auto;height
 body.film:after{inset:auto 0 0}
 #panel button:focus-visible{outline:2px solid #fff3ca}
 </style><div id="verse" aria-live="polite"></div><style>
-#journal16 small{font:12px/1.6 system-ui;color:#e9ccbd;letter-spacing:0}
-#journal16{background:radial-gradient(ellipse at top left,#593848,transparent 70%),#22213b}
-.inboxHead{display:flex;align-items:center;gap:12px;margin-right:42px}
-#journal16 h2{margin:0}
-#journal16 button{font-size:14px;padding:8px 10px;border-radius:14px;min-height:42px;height:auto}
-#journal16 .accent,#save{background:#ffe0b9;color:#492131}
-#journal16 .grid{margin:11px 0}
-#journal16 button[aria-pressed=true]{color:#ffdab1;border-color:#ebb891;background:#ffdaae18}
-#journal16 button:disabled{opacity:.55;cursor:default}
-#journal16 #paper{background:#ffd2960f;color:#ffe0b9;gap:4px}
-.mailActions{display:flex;gap:8px}
+/* The sea and the cabin share the same stationery. */
+body:not(.cinema) :is(aside,footer,#hint,#tip,nav){transition:opacity .52s ease}
+body.resting :is(aside,footer,#hint,#tip),body:not(.moving) nav{opacity:0;pointer-events:none}
+body.resting #hint{pointer-events:none}
+body.resting :is(aside,footer,#hint):focus-visible,body.resting :is(aside,footer):has(:focus-visible),body nav:has(:focus-visible){opacity:1;pointer-events:auto}
+header:has(#days:not(:empty)) p,#days:empty{display:none}
+#days{color:#fff4da;font-weight:550;text-shadow:0 1px 6px #431d32}
+#book16:has(#mailCount:not([hidden])){box-shadow:0 0 20px #ffcd7f88}
+dialog{overscroll-behavior:contain}
+dialog.station{--ink:#3d3047;--soft:#705e73;--rule:#e6d9de;--paper:#fffaf4;--tint:#f8ede9;--berry:#653d57;
+ width:min(398px,94vw);padding:0;background:var(--paper);color:var(--ink);border:0;overflow:auto;isolation:isolate}
+.station button,#journal16 button{border:0;background:transparent;backdrop-filter:none;min-height:44px;height:auto;border-radius:13px;padding:7px 10px;font-size:14px}
+.station button:hover,#journal16 button:hover{background:var(--tint)}
+.station button:focus-visible{outline:2px solid #d57b52;outline-offset:-3px}
+.seaHead{height:clamp(98px,28vw,122px);padding:0 22px 7px;position:relative;isolation:isolate;background:#47304e;display:flex;flex-direction:column;justify-content:center;color:#fff3df}
+.seaHead>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.seaHead h2{margin:0;font:600 25px/1.55 'Songti TC',serif;letter-spacing:2px}
+.seaHead p{color:#ffe9dc;margin:3px 0 0;font-size:13px;text-shadow:0 1px 4px #3b223c}
+#journal16 #chooseBox{margin:0;background:none;color:inherit;padding:0;font:inherit;letter-spacing:inherit}
+#chooseBox span+span{font:18px system-ui}
+#chooseBox[aria-expanded=true] span+span{transform:rotate(180deg)}
+#journal16 #exit16,#bottles18 #leave18,dialog .closeSheet{position:absolute;top:10px;right:10px;border-radius:50%;width:44px;height:44px;font:22px system-ui;background:#32273c80;color:#fff4e9;border:1px solid #fff5}
+#boxChoices{display:flex;gap:4px;background:#f4e8e5;padding:5px 9px}
+#boxChoices button{flex:1;white-space:nowrap;min-width:0;padding:3px}
+#boxChoices [aria-pressed=true]{background:#fffaf4;color:#7e4448;box-shadow:0 1px 5px #5d354522}
+#mailIssue{color:#843f43;margin:15px 20px 0}
+#login16{padding:4px 20px 22px}
+#login16 input{background:white;color:var(--ink);border-color:#d4bfc2;color-scheme:light}
+#mailList{padding:6px 14px 0}
+#letters16:empty{display:none}
+#letters16 .emptyMail,#hiddenMail .emptyMail{padding:24px 0 30px;text-align:center}
+#letters16 .emptyMail{color:var(--soft)}
+#letters16 .emptyMail svg{display:block;width:56px;height:56px;margin:0 auto 8px}
+.mailActions,.mailRow,.mailBar,#mailFeedback{display:flex;align-items:center;gap:8px}
 .mailActions button{flex:1}
-.mailActions+.mailActions button{margin-top:8px}
-#journal16 #clear,#bottleMenu #recallBottle{color:#ffb7b2;border-color:#e8918b66}
-#journal16 summary{margin:6px 0;padding:11px 2px;border-top:none;color:#efdbd7;font-weight:400}
-#journal16 details{border-bottom:1px solid #ffffff20}
-#journal16 #more16,#editor #cancel,#note #share16,#note #manageNote{width:100%;margin-top:10px;border-radius:14px}
-#note #manageNote{color:#814840;border-color:#ab715b88;background:transparent}
-#bottleMenu{width:min(350px,90vw)}
-#bottleMenu button{width:100%;border-radius:14px}
+.mailRow{gap:0;min-height:80px}
+#journal16 .mailRow+.mailRow,#sealed18:not([hidden]){border-top:1px solid var(--rule)}
+#journal16 .mailRow:has(.fresh18){background:#ffecde;border-radius:16px;border-top-color:transparent}
+#journal16 .mailRow:has(.fresh18)+.mailRow{border-top-color:transparent}
+#journal16 .mailRow .manage,#bottles18 .manage{font-size:17px;letter-spacing:1px;flex:none;width:44px;padding:0;color:var(--soft)}
+#journal16 .mailRow .letter,#journal16 .mailRow .sealed{flex:1;min-width:0;display:flex;align-items:center;text-align:left;gap:10px;padding:12px 4px 12px 10px;min-height:78px}
+#journal16 .mailRow svg,#writeChoices svg{stroke:none;width:38px;height:42px;flex-shrink:0}
+#journal16 .copy{flex:1;min-width:0}
+#journal16 .copy>span{display:flex;align-items:center;gap:3px;justify-content:space-between;line-height:1.45}
+#journal16 .copy b{font-size:15px;font-weight:550;overflow-wrap:anywhere}
+#journal16 .copy time{font-size:12px;font-variant-numeric:tabular-nums;flex-shrink:0;color:var(--soft)}
+#journal16 .copy small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--soft);font:13px/1.5 system-ui;letter-spacing:0;margin-top:4px}
+#journal16 .fresh18 .copy small{color:#964936}
+#journal16 .fresh18 .copy b{font-weight:650}
+.mailBar,#mailFeedback{position:sticky;bottom:0;background:var(--paper);min-height:78px;padding:12px 18px 16px;justify-content:space-between;border-top:1px solid var(--rule);z-index:1;color:var(--soft)}
+#journal16 .mailBar button,#bottles18 .mailBar button{padding:8px;gap:5px;border-radius:26px}
+#journal16 .accent,#bottles18 .accent,#journal16 #undoHide{color:#fff8eb;background:var(--berry);font-weight:600;min-height:46px;width:49%;letter-spacing:1px}
+#journal16 #login16 button{width:100%;margin-top:16px}
+#journal16 #more16{width:100%;color:var(--berry);background:var(--tint);margin-bottom:10px}
+#journal16 #undoHide{width:auto;min-width:58px}
+#mailFeedback{padding-inline:12px;gap:4px}
+#mailFeedback span{flex:1;font-size:14px;color:var(--ink);overflow-wrap:anywhere}
+#mailFeedback:not([hidden]){box-shadow:0 -2px 14px #3519320a}
+#journal16 #mailFeedback button{padding-inline:8px}
+#tools16:has(+#mailFeedback:not([hidden])){display:none}
+#doneMessage{font-size:22px}
+#bottleMenu,#hiddenMail,#writeChoices{width:min(380px,93vw)}
+#bottleMenu button,#editor #cancel,#note :is(#backSea,#share16,#manageNote){border-radius:14px;width:100%;margin-top:9px}
+#bottleMenu #recallBottle{color:#ffb7b2;border-color:#e8918b66}
+#bottleMenu #confirmRecall{background:#ffb7b2;color:#542028}
 #bottleMenu #cancelManage{border:none;background:none}
-#bottleMenu #manageStatus{color:#ffce9c}
-#journal16 #last18:empty,#note #context16:empty{display:none}
-#journal16 #last18{margin-top:0}
-#journal16 #status16{margin-bottom:5px}
-.mailActions:first-child{margin-top:10px}
-.mailRow{display:flex;align-items:center;gap:6px;margin:10px 0}
-#journal16 .mailRow .manage{flex:none;background:transparent;color:#ffd8b8;font-size:18px;letter-spacing:1px;padding:0;width:44px;min-height:44px}
-#letters16 .letter{display:block;flex:1;min-width:0;text-align:left;padding:14px 16px;background:#ffffff09;overflow-wrap:anywhere}
-#letters16 small{display:flex;justify-content:space-between;align-items:center;gap:3px 8px;flex-wrap:wrap}
-#letters16 time{font-variant-numeric:tabular-nums;color:#e0ccc7}
-#letters16 b,#letters16 span{display:block;margin-top:6px;line-height:1.6;white-space:pre-line}
-#letters16 span{color:#f7e1d5;font-weight:400}
-#letters16 button:hover,#journal16 button:not(.accent):hover{background:#583e52;color:#fff3de}
-#journal16 #exit16{position:absolute;right:14px;top:14px;font-size:20px;width:42px}
-#status16{color:#ffd392}#login16 input{margin:7px 0}
+#bottleMenu #manageStatus,#editor #draft16{color:#ffd392;overflow-wrap:anywhere}
+#bottleMenu #manageStatus:empty,#note #context16:empty{display:none}
+#writeChoices button:not(.closeSheet){display:flex;justify-content:flex-start;text-align:left;gap:14px;width:100%;border-radius:16px;padding:12px;margin:10px 0 0;height:auto;font-size:16px}
+#writeChoices small{display:block;font:13px/1.5 system-ui;letter-spacing:0;color:#dacbd6;margin-top:4px}
+#save{background:#ffe0b9;color:#492131}
+#note :is(#manageNote,#backSea){color:#814840;border-color:#ab715b88;background:transparent}
 #context16{white-space:pre-line;overflow-wrap:anywhere;border-left:2px solid #ba856a;padding-left:10px;color:#885541}
-#editor #draft16{color:#ffd392;overflow-wrap:anywhere}
-</style>
-<style>
-#bottles18{background:radial-gradient(ellipse at 85% 0,#39566a,transparent 58%),linear-gradient(150deg,#242e49,#18182f)}
-#bottles18 small{font:12px Georgia;letter-spacing:3px;color:#ffdfac}
-#bottles18 h2{margin:12px 0 18px}
-#bottles18 #leave18{position:absolute;right:14px;top:14px;font-size:22px}
-#bottles18 #drift18,#send18{background:linear-gradient(110deg,#ffe8c1,#ffb996);color:#482539;width:100%;border-radius:15px;min-height:48px;font-size:16px}
-#drift18[hidden],#timer18[hidden],#share16[hidden],#compose18[hidden],#sealed18[hidden]{display:none!important}
-#send18{margin:6px 0}
+#hiddenMail .mailRow{white-space:pre-line;justify-content:space-between;line-height:1.6;font-size:13px;border-top:1px solid #ffffff22;gap:8px}
+#hiddenMail .mailRow button{flex-shrink:0}
+.envelopeView{padding:6px 16px 14px}
+#seaMeta,#seaPages{display:flex;align-items:center;gap:10px;min-height:46px}
+#seaMeta{justify-content:space-between;margin-left:8px;overflow-wrap:anywhere;font-weight:500}
+#seaLabel time{font-size:13px;margin-left:9px;color:var(--soft);font-weight:400}
+#seaPages{justify-content:center;color:var(--soft);font-variant-numeric:tabular-nums}
+#seaPages button{background:var(--tint);border-radius:50%;font-size:24px;padding:0}
+#mine18{margin:auto}
+#bottles18 #drift18{width:100%;display:flex;flex-direction:column;gap:20px;background:none;padding:18px 0 12px;font-size:15px;color:#984f40}
+.envelope{display:block;position:relative;width:min(79%,242px);aspect-ratio:1.73;transform:rotate(-4deg);border-radius:8px;background:#e8bb91;box-shadow:0 6px 15px #592e4126;perspective:600px}
+.envelope span{display:block;position:absolute;inset:0;border-radius:8px}
+.envelope .insert{inset:6% 6% 9%;background:repeating-linear-gradient(#fff4de 0 19%,#e2ae8f 19.5% 20%);transform-origin:bottom}
+.envelope .pocket{background:linear-gradient(to top right,#ffe4bf 49%,#e6b992 49.6%,#f5cfa3 50%) left/50% 100% no-repeat,linear-gradient(to top left,#ffe4bf 49%,#e6b992 49.6%,#f5cfa3 50%) right/50% 100% no-repeat;clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%)}
+.envelope .flap{background:linear-gradient(#fff4dd,#ffe7bc);clip-path:polygon(0 0,100% 0,50% 66%);transform-origin:top}
+.envelope .wax{display:grid;place-items:center;inset:57% auto auto 50%;transform:translate(-50%,-50%);width:17%;aspect-ratio:1;border-radius:50%;background:#bd514d;color:#ffdcba;border:3px solid #cb6860;box-shadow:inset 0 0 0 1px #e89280,0 2px 0 #993941;font:20px Georgia}
+.envelope .postmark{position:absolute;right:4%;bottom:8%;width:28%;height:auto;stroke:#bd8468;transform:rotate(-12deg);opacity:.8}
+#note[open]{animation:letterRise .46s ease-out}
+.opening .flap{transform:rotateX(178deg);transition:transform .38s ease}
+.opening .wax{opacity:0;transition:opacity .12s}
+.opening .insert{transform:translateY(-48%);transition:transform .4s .26s ease-out}
+.opening .envelope{transform:translateY(18%) rotate(0);transition:transform .28s}
+@keyframes letterRise{from{opacity:.15;transform:translateY(45px) scale(.97)}}
+@media(prefers-reduced-motion:reduce){#note[open]{animation:none}body:not(.cinema) :is(aside,footer,#hint,#tip,nav){transition:none}}
+@media(max-width:360px){
+ #journal16 .mailRow svg{width:31px}#mailList{padding-inline:8px}#journal16 .mailRow .letter{gap:7px;padding-left:7px}
+ #journal16 .copy b{font-size:14px}#journal16 .copy time{font-size:11px}
+ .seaHead{padding-left:16px}.seaHead h2{font-size:22px}
+}
 #timer18{padding:12px 14px;border-radius:14px;background:#ffffff0d;border:1px solid #ffd69842}
 #timer18 label{margin:0;display:flex;align-items:center;gap:9px}
 #timer18 input[type=checkbox]{width:18px;height:18px;accent-color:#e9977c}
 #timer18 input[type=date]{margin-top:10px}
-#sealed18 .mailRow,#hiddenMail .mailRow{white-space:pre-line;justify-content:space-between;line-height:1.6;font-size:13px;background:#ffdcab0a;border-radius:14px;padding:8px 10px 8px 14px}
-#sealed18 .mailRow{color:#ffdcab}
-#hiddenMail .mailRow button{flex-shrink:0}
-#journal16 #compose18{background:#294658;color:#edfffa}
-#journal16 #letters16 .fresh18{border-color:#ffbe88;background:#5e3d4c}
-#journal16 #letters16 .fresh18 small{color:#ffe5ac}
-#last18{color:#a9e3d7;font-size:12px}
 </style>
 <style>
 dialog .home19{margin:12px 0 0;width:100%;min-height:44px;border-radius:14px;justify-content:center}
@@ -182,34 +238,64 @@ dialog .home19{margin:12px 0 0;width:100%;min-height:44px;border-radius:14px;jus
 #editor .x19,#note .x19{position:absolute;right:12px;top:12px;width:42px;height:42px;padding:0;justify-content:center;font:22px system-ui;border-radius:50%}
 #note .x19{color:#66372a;background:#f8e4ca}
 #editor h2,#note h2,#bottles18 h2{padding-right:34px;overflow-wrap:anywhere}
-</style><dialog id="bottles18" aria-label="海上的漂流瓶">
-<button id="leave18" aria-label="收起漂流瓶">×</button>
-<small>POSTE　·　心嶼</small><h2>海上的漂流瓶</h2>
-<p id="message18" role="status"></p>
-<button id="drift18" hidden>讀新信</button>
-<div class="grid"><button id="mine18">讀本機的信</button><button id="box18">共同信匣</button></div>
-<button id="send18">寫一封瓶中信</button>
-<p>把信交給海，也可以約好哪一天再拆。寄出的信會收藏在小木屋的共同信匣。</p><button class="home19" type="button">回到小島</button>
-</dialog><dialog id="journal16" aria-labelledby="inboxTitle">
-<button id="exit16" aria-label="關閉信匣">×</button>
-<div class="inboxHead"><h2 id="inboxTitle">信匣</h2>
-<button id="paper" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(32 12 12)" d="M9 2h6v3h-1v3q4 1 4 5v6q0 3-3 3H9q-3 0-3-3v-6q0-4 4-5V5H9Z M9 5h6M6 14q3-2 6 0t6 0"/></svg>漂流瓶 ›</button></div>
-<div class="grid"><button id="local16">本機信匣</button><button id="shared16">共同信匣</button></div>
-<p id="status16" role="status"></p>
-<form id="login16" hidden><label>登入信箱<input required type="email" autocomplete="username" maxlength="254"></label><label>密碼<input required type="password" autocomplete="current-password"></label><button class="accent">登入共同信匣</button></form>
-<p id="last18"></p>
-<div id="tools16" hidden>
-<div class="mailActions"><button class="accent" id="new16">寫信與紀念日</button><button hidden id="compose18">寫瓶中信</button></div>
-<details id="mailSettings"><summary>備份與管理</summary>
-<div id="session16" class="grid" hidden><button id="sync16">重新同步</button><button id="logout16">登出</button></div>
-<div class="mailActions"><button id="export16">匯出備份</button><button id="import16">匯入到本機</button></div>
-<div class="mailActions"><button id="edit" hidden>沿用最近一封</button><button id="clear" hidden>清空本機信匣</button></div>
-<p id="foot16"></p></details>
-<details id="hiddenMail" hidden><summary></summary><div></div></details>
+</style><svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+<defs>
+<symbol id="bottleArt" viewBox="0 0 40 40"><g transform="rotate(23 20 20)" stroke-linejoin="round"><rect x="16" y="2" width="8" height="7" rx="2" fill="#cd8955" stroke="#94583d"/><path d="M15 7h10v3h-1v4q7 3 7 8v11q0 4-4 4H13q-4 0-4-4V22q0-5 7-8v-4h-1z" fill="#82d3cf" stroke="#4e9f9d" stroke-width="1.4"/><path d="M16 10h8m-8 7q-4 2-4 5v7" fill="none" stroke="#e6fff1" stroke-width="2" stroke-linecap="round"/><path d="M13 21l14-2 1 12-13 2z" fill="#fff0cc"/><path d="M20 24c-4-4-7 2 1 6 7-6 1-10-1-6" fill="#e76b69"/></g></symbol>
+<symbol id="plainArt" viewBox="0 0 40 40"><g transform="rotate(-8 20 20)" stroke="#c28463" stroke-linejoin="round"><rect x="3" y="9" width="34" height="24" rx="3" fill="#ffdfac"/><path d="M4 31l16-12 16 12" fill="#ffeace"/><path d="M4 11l16 13 16-13" fill="#fff0d5"/><circle cx="20" cy="23" r="4" fill="#ca615e"/></g></symbol>
+<symbol id="capsuleArt" viewBox="0 0 40 40"><g fill="none" stroke-linejoin="round" stroke-width="1.5"><circle cx="20" cy="21" r="15" fill="#8377a7" stroke="#a697c3"/><circle cx="20" cy="21" r="12" stroke="#ffe0ae"/><path d="M20 12v9l6 3" stroke-linecap="round" stroke="#fff0d9" stroke-width="2"/><path d="M32 2v9m-4.5-4.5h9" stroke="#e4ac71"/></g></symbol>
+<symbol id="sunsetArt" viewBox="0 0 377 119" preserveAspectRatio="none" stroke="none">
+
+<defs><linearGradient id="skyMail" x2="0" y2="1"><stop stop-color="#765384"/><stop offset=".47" stop-color="#e98490"/><stop offset=".66" stop-color="#ffcf91"/><stop offset=".68" stop-color="#f5a081"/><stop offset="1" stop-color="#81557b"/></linearGradient><linearGradient id="shadeMail"><stop stop-color="#362943"/><stop offset=".29" stop-color="#462d4b" stop-opacity=".96"/><stop offset=".65" stop-color="#5a324e" stop-opacity="0"/></linearGradient><radialGradient id="glowMail"><stop stop-color="#fff0bd"/><stop offset="1" stop-color="#ffb771" stop-opacity="0"/></radialGradient></defs>
+<path fill="url(#skyMail)" d="M0 0H377V119H0Z"/><circle cx="273" cy="61" r="59" fill="url(#glowMail)"/><circle cx="273" cy="61" r="13" fill="#fff3bf"/>
+<path fill="#ffcbb3" opacity=".54" d="M154 44q9-7 19-5 10-11 23 0 18-1 26 5zM301 32q5-4 12-4 13-12 24-1 12 0 18 5zM227 53q15-7 32 0z"/>
+<path fill="#a3657c" opacity=".71" d="M0 28l117 4 36 11 11 8 14-2 25 13 15 3 38 14H0zM377 31l-20 19-14 4-14 12-42 13h90z"/>
+<path fill="#785272" d="M0 50h161l19 10 17 2 40 18H0zM377 47l-12 7-22 17-37 9h71z"/>
+<path stroke="#ffddb2" stroke-width="1.45" stroke-linecap="round" d="M260 81h25m-34 4h25m-14 3h28m-40 4h17m5 0h12m-23 4h16m-20 4h29m-38 5h19m2 4h14m-24 4h13" opacity=".84"/>
+<path stroke="#ffd9c2" stroke-linecap="round" opacity=".5" d="M165 85h48m11 3h7m83-4h43m-14 4h19m-157 9h29m65-3h18m17 9h18m-128 5h17m59 4h15m-139-7h27m160-11h22m-41 18h12"/>
+<g transform="translate(323 94)"><path fill="#fff1cf" d="M-1-23L-12-1H-1z"/><path fill="#a34956" d="M1-18L8-2H1z"/><path fill="#5c3c59" d="M-15 0H12L7 4H-9Z"/><path stroke="#7c525d" d="M0-25V0"/><path stroke="#fbb4ac" d="M-12 6h22M-7 9H6"/></g>
+<path fill="none" stroke="#68435f" stroke-width="1.35" stroke-linecap="round" d="M221 25q5-1 9 3 4-5 9-4m-34 9q4 0 6 2 2-3 6-3m84-15q3 0 5 2 2-3 5-2"/><path fill="url(#shadeMail)" d="M0 0H377V119H0Z"/>
+</symbol>
+</defs></svg>
+<dialog id="bottles18" class="station" aria-label="海上的漂流瓶">
+<div class="seaHead"><svg aria-hidden="true"><use href="#sunsetArt"/></svg><h2>海上的漂流瓶</h2><p id="message18" role="status"></p>
+<button id="leave18" aria-label="收起漂流瓶">×</button></div>
+<div class="envelopeView">
+<div id="seaMeta"><span id="seaLabel"></span><button id="seaManage" class="manage" aria-label="管理瓶中信" hidden>•••</button></div>
+<button id="drift18" aria-label="拆開瓶中信">
+<span class="envelope" aria-hidden="true"><span class="insert"></span><span class="pocket"></span><span class="flap"></span><span class="wax">♥</span>
+<svg class="postmark" viewBox="0 0 67 36"><path d="M2 9q6-5 16 0t17 0M2 14q6-5 16 0t17 0M2 19q6-5 16 0t17 0"/><circle cx="49" cy="18" r="16"/><circle cx="49" cy="18" r="13" stroke-dasharray="2 2"/><path d="M49 9v12h-7zM52 13v8h4M41 23H57L54 26H45z"/></svg></span>
+<span id="openCaption">輕觸拆信</span></button>
+<div id="seaPages"><button id="prevSea" aria-label="上一封">‹</button><span id="seaIndex" aria-live="polite"></span><button id="nextSea" aria-label="下一封">›</button></div>
+<button id="mine18">讀本機的信</button>
 </div>
+<div class="mailBar"><button id="box18">共同信匣</button><button id="send18" class="accent">寫瓶中信</button></div>
+</dialog>
+<dialog id="journal16" class="station" aria-labelledby="inboxTitle">
+<div class="seaHead"><svg aria-hidden="true"><use href="#sunsetArt"/></svg>
+<h2><button type="button" id="chooseBox" aria-controls="boxChoices" aria-expanded="false"><span id="inboxTitle">信匣</span> <span aria-hidden="true">⌄</span></button></h2>
+<p id="status16" role="status"></p>
+<button id="exit16" aria-label="關閉信匣">×</button></div>
+<div id="boxChoices" hidden><button id="local16">本機信匣</button><button id="shared16">共同信匣</button><button id="paper" aria-haspopup="dialog">漂流瓶</button></div>
+<p id="mailIssue" role="status" hidden></p>
+<form id="login16" hidden><label>登入信箱<input required type="email" autocomplete="username" maxlength="254"></label><label>密碼<input required type="password" autocomplete="current-password"></label><button class="accent">登入共同信匣</button></form>
+<div id="mailList"><div id="letters16"></div><div id="sealed18" hidden></div>
+<button id="more16" hidden>載入更多</button></div>
+<div id="tools16" class="mailBar" hidden>
+<button id="hiddenLink" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 2l20 20M9 5q8-2 13 7l-3 4M5 7l-3 5q6 11 16 6M9 10a3.5 3.5 0 0 0 5 5"/></svg><span>已隱藏</span></button>
+<button id="mailPrefs">備份與管理</button>
+<button class="accent" id="new16"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5H6q-3 0-3 3v10q0 3 3 3h10q3 0 3-3v-6M17 3l4 4-10 10-5 1 1-5zM15 5l4 4"/></svg>寫信</button>
+</div>
+<div id="mailFeedback" role="status" hidden><span></span><button id="undoHide">復原</button><button id="doneMessage" aria-label="關閉提示">×</button></div>
+</dialog>
+<dialog id="writeChoices" aria-labelledby="writeTitle">
+<button id="backWrite" class="closeSheet" aria-label="回信匣">×</button>
+<h2 id="writeTitle">想怎麼寄？</h2>
+<button id="plainMail"><svg aria-hidden="true"><use href="#plainArt"/></svg><span>一般信<small>直接送到共同信匣</small></span></button>
+<button id="compose18"><svg aria-hidden="true"><use href="#bottleArt"/></svg><span>瓶中信<small>讓對方從海上撿到這封信</small></span></button>
+<button id="capsuleMail"><svg aria-hidden="true"><use href="#capsuleArt"/></svg><span>時光膠囊<small>約好日期，到那天才能拆開</small></span></button>
+</dialog>
+<dialog id="hiddenMail" aria-label="已隱藏的信"><button class="closeSheet" id="closeHidden" aria-label="回信匣">×</button><h2>已隱藏的信</h2><p>只有你看得到這份清單。</p><div></div></dialog>
 <input hidden id="file16" type="file" accept=".json,application/json">
-<div id="sealed18" hidden></div><div id="letters16"></div>
-<button id="more16" hidden>載入更多</button><button type="button" class="home19">回到小島</button></dialog>
 <dialog id="bottleMenu" aria-labelledby="manageTitle">
 <h2 id="manageTitle">管理瓶中信</h2>
 <p id="manageWhich"></p>
@@ -224,26 +310,33 @@ dialog .home19{margin:12px 0 0;width:100%;min-height:44px;border-radius:14px;jus
 <div id="restoreOptions" hidden><button id="restoreBottle">還原到共同信匣</button><p>只還原你自己信匣的顯示，保留原本的開信日期與已讀狀態。</p></div>
 <p role="status" id="manageStatus"></p>
 <button id="cancelManage">取消</button>
+<div id="recallCheck" hidden><p>同步後雙方都看不到這封信，且無法還原。既有回信和已下載的備份會保留。</p>
+<div class="grid"><button id="backRecall">取消</button><button id="confirmRecall">確認收回</button></div></div>
 </dialog>
 <dialog id="panel" aria-labelledby="fxTitle">
 <button id="close" aria-label="關閉特效">×</button><h2 id="fxTitle">島嶼特效</h2>
 <div id="fxTabs" role="tablist" aria-label="特效分類">
 <button role="tab" id="weatherTab" aria-selected="true" aria-controls="weatherPane">天氣</button>
-<button role="tab" id="playTab" aria-selected="false" aria-controls="playPane" tabindex="-1">互動</button>
-<button role="tab" id="photoTab" aria-selected="false" aria-controls="photoPane" tabindex="-1">影像</button>
+<button role="tab" id="playTab" aria-selected="false" aria-controls="playPane" tabindex="-1">浪漫</button>
+<button role="tab" id="photoTab" aria-selected="false" aria-controls="photoPane" tabindex="-1">留念</button>
 <button role="tab" id="soundTab" aria-selected="false" aria-controls="soundPane" tabindex="-1">聲音</button>
+<button role="tab" id="prefsTab" aria-selected="false" aria-controls="prefsPane" tabindex="-1">設定</button>
 </div>
 <div id="weatherPane" role="tabpanel" aria-labelledby="weatherTab">
 <div id="climate" role="group" aria-label="島上天氣"></div>
-<button class="switchRow" id="clock" aria-pressed="false">日夜跟隨當地時間</button>
+<p id="weatherInfo"></p>
 </div>
 <div id="playPane" role="tabpanel" aria-labelledby="playTab" hidden>
+<div id="romance" role="group" aria-label="浪漫特效"></div>
+<button id="focus" title="情侶特寫"><span>靠近我們</span></button>
 <button id="moment">心動時刻</button>
 <button id="wish">許願與煙火</button>
 <button class="switchRow" id="tree" aria-pressed="false">聖誕燈樹</button>
 </div>
 <div id="photoPane" role="tabpanel" aria-labelledby="photoTab" hidden>
 <button id="film15">▷　陪我一下 <small>45 秒</small></button>
+<button id="recordIsland">錄製島景 <small>最多 30 秒</small></button>
+<p id="clipHelp">只錄小島畫面，包含沙灘刻字。影片沒有聲音。</p>
 <div class="grid"><button id="tour">環島電影</button><button id="full15">全螢幕沉浸</button>
 <button id="snap">儲存風景照</button><button id="wall15">紀念桌布</button></div>
 <p>播放影片或環島時，輕點畫面就能回到小島。</p>
@@ -255,6 +348,19 @@ dialog .home19{margin:12px 0 0;width:100%;min-height:44px;border-radius:14px;jus
 <details><summary>自選音檔</summary>
 <label>自選背景音樂<input type="file" accept="audio/*" id="song"></label><audio controls loop id="music"></audio>
 <label>海浪或其他環境音<input type="file" accept="audio/*" id="sea"></label><audio controls loop id="surf"></audio></details>
+</div>
+<div id="prefsPane" role="tabpanel" aria-labelledby="prefsTab" hidden>
+<button class="switchRow" id="clock" aria-pressed="false">日夜跟隨當地時間</button>
+<button id="pause" title="暫停動畫"><span>暫停動畫</span></button>
+<div id="mailSettings">
+<h3>信匣與帳號</h3>
+<div class="grid"><button id="localPrefs">本機信匣</button><button id="sharedPrefs">共同信匣</button></div>
+<p id="last18" role="status"></p>
+<button id="loginLink">登入共同信匣</button>
+<div id="session16" class="grid" hidden><button id="sync16">重新同步</button><button id="logout16">登出</button></div>
+<div class="mailActions"><button id="export16">匯出備份</button><button id="import16">匯入到本機</button></div>
+<div class="mailActions"><button id="edit" hidden>沿用最近一封</button><button id="clear" hidden>清空本機信匣</button></div>
+<p id="foot16"></p></div>
 </div></dialog>
 <dialog id="editor"><button class="x19" type="button" aria-label="關閉寫信，回到小島">×</button><h2>我們的紀念日</h2><form id="memory">
 <div class="grid"><label>署名<input id="fromName" maxlength="10" placeholder="我的名字"></label><label>收信人<input id="toName" maxlength="10" placeholder="你的名字"></label></div>
@@ -262,7 +368,12 @@ dialog .home19{margin:12px 0 0;width:100%;min-height:44px;border-radius:14px;jus
 <div id="timer18" hidden><label><input type="checkbox" id="later18">指定開信日期</label><input id="date18" aria-label="開信日期" type="date" hidden disabled><p>以台灣時間當天凌晨 0 點開啟。到期前，雙方都看不到信件內容。</p></div><p id="draft16"></p>
 <button id="save" type="submit">儲存並讀信</button><button type="button" id="cancel">回信匣</button></form></dialog>
 <dialog id="note"><button class="x19" type="button" aria-label="收起信件，回到小島">×</button><small>ÎLE D’AMOUR</small><h2 id="recipient"></h2><p id="context16"></p><p id="letterBody"></p><div id="signature"></div><div class="grid"><button id="reply">回信</button><button id="fold">回信匣</button></div>
-<button hidden id="share16">轉寄為瓶中信</button><button hidden id="manageNote">管理瓶中信</button><button class="home19" type="button">回到小島</button></dialog>
+<button id="backSea" hidden>回漂流瓶</button><button hidden id="share16">轉寄為瓶中信</button><button hidden id="manageNote">管理瓶中信</button><button class="home19" type="button">回到小島</button></dialog>
+<button id="stopClip" hidden aria-label="停止錄影">停止錄影 <span>0:00</span></button>
+<dialog id="clipPreview" aria-label="島景影片">
+<h2>島上的這一刻</h2><video controls playsinline muted></video>
+<div class="grid"><a id="getClip">下載影片</a><button id="closeClip">回到小島</button></div>
+</dialog>
 <dialog id="postcard"><h2>這一刻的心嶼</h2><img id="capture" alt="心嶼風景照" style="display:block;width:100%;max-height:54dvh;object-fit:contain;user-select:auto;-webkit-touch-callout:default"><p>可長按圖片儲存，或點下方下載 PNG。</p><div class="grid"><a id="getPhoto" style="background:#ffe0af;color:#57312e;border-radius:24px;display:grid;place-items:center;text-decoration:none">下載 PNG</a><button id="dismiss">回到島上</button></div></dialog><button id="leave">結束環島</button><div id="toast" role="status" hidden></div><script>
 const $=x=>document.querySelector(x), c=$('canvas'),g=c.getContext('2d'),B=[$('#focus'),$('#pause'),...document.querySelectorAll('nav button,footer button')],pi=Math.PI,{cos,sin,abs,pow}=Math;
 function icon(i,d){B[i].querySelector('svg')?.remove();B[i].insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>');B[i].ariaLabel=B[i].title||B[i].textContent}
@@ -373,15 +484,16 @@ function armPress(r){
 }
 choose(2);function reset(){clearTaps();clearTimeout(pressTimer);B[0].ariaLabel=B[0].title="情侶特寫";document.body.classList.remove("near");$("#hint").hidden=true;$("#focus span").textContent="靠近我們";act=-100;idle=t;A=Math.round(a/6.283)*6.283;Z=1;E=.54;F=0}
 function zoom(v){if(film)return;Z=Math.min(8,Math.max(.65,Z*v))}
-B.forEach((b,i)=>b.onclick=()=>i>4?(soundFX("time"),clockOn&&clockSet(false),choose(i-5)):[()=>{if(F)return reset();reset();near()},()=>{stop=!stop;b.title=stop?'播放動畫':'暫停動畫';icon(1,stop?'M7 4L20 12L7 20Z':paths[1])},()=>zoom(1.25),()=>zoom(.8),reset][i]())
+B.forEach((b,i)=>b.onclick=()=>i>4?(soundFX("time"),clockOn&&clockSet(false),choose(i-5)):[()=>{popup();if(F)return reset();reset();near()},()=>{stop=!stop;b.querySelector('span').textContent=b.title=stop?'播放動畫':'暫停動畫';icon(1,stop?'M7 4L20 12L7 20Z':paths[1])},()=>zoom(1.25),()=>zoom(.8),reset][i]())
 let pts=new Map(),dist=()=>{let [[x,y],[u,v]]=[...pts.values()];return Math.hypot(x-u,y-v)||1}
-c.onpointerdown=r=>{if(film||quiet){tap=null;leave15();return}if(orbit){exitTour();return}c.setPointerCapture(r.pointerId);pts.set(r.pointerId,[r.x,r.y]);tap=pts.size===1?[r.x,r.y]:null;idle=t;armPress(r)}
+c.onpointerdown=r=>{if(film||quiet){tap=null;leave15();return}if(orbit){exitTour();return}c.setPointerCapture(r.pointerId);pts.set(r.pointerId,[r.x,r.y]);tap=pts.size===1?[r.x,r.y]:null;idle=t;if(!recording)armPress(r)}
 c.oncontextmenu=r=>r.preventDefault()
 // pointerup opens the dialog before the browser synthesizes a click at the same spot.
 c.addEventListener('touchend',ev=>{
  if(ev.cancelable&&(seaPost.open||journal.open))ev.preventDefault()
 },{passive:false})
-c.onpointerup=r=>{clearTimeout(pressTimer);
+c.onpointerup=r=>{clearTimeout(pressTimer)
+ if(recording){tap=null;return}
  if(!tap||Math.hypot(r.x-tap[0],r.y-tap[1])>7)return
  tap=null
  if(!orbit&&z<=1.55&&f<=.1&&Math.hypot(r.x-bottleXY[0],r.y-bottleXY[1]+12)<29){dock18();return}
@@ -464,7 +576,8 @@ function reef(){
  for(let i=0;i<190;i++){let u=i*2.39,p=(t*.22+i*.067)%1;let [x,y]=pt(...heart(u,1.01+p*.123),-14);oval(x,y,1.2+2*sin(p*pi),.86,'rgba(255,255,246,'+(1-p)*.76+')')}
 }
 function cabin17(){
- const pine='#60313a',rim='#ffd393',lamp=darkness>.4?'#fff3a4':'#ffce80'
+ const mailLight=unread18.size>0
+ const pine='#60313a',rim='#ffd393',lamp=mailLight?'#fff8bc':darkness>.4?'#fff3a4':'#ffce80'
  const plank=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)}
  oval(3,2,69,15,'#37243c54')
  for(let i=0;i<6;i++){
@@ -504,7 +617,10 @@ function cabin17(){
  for(let x of [-33,14,38]){
   g.save();g.translate(x,x===38?-28:-23);if(x===38)g.transform(.78,-.3,0,1,0,0)
   plank(-9,-12,18,24,pine);plank(-7,-10,14,19,lamp)
-  glow(0,0,24,26,'#ffb342aa')
+  if(mailLight){
+   const pulse=reducedMotion.matches?1:1+.12*sin(t*2.6)
+   glow(0,0,43*pulse,48*pulse,'#ffa43cef');glow(0,0,23,30,'#fff588e6')
+  }else glow(0,0,24,26,'#ffb34288')
   line(0,-10,0,9,pine,1.6);line(-7,-1,7,-1,pine,1.6)
   plank(-10,10,20,3,rim);g.restore()
  }
@@ -513,6 +629,7 @@ function cabin17(){
   let x=-9+s*(26+i*3),y=1-abs(7*sin(i*.6))
   oval(x,y,6,5,i%2?'#32634c':'#639044');oval(x,y-3,2,2,i%3?'#ff8280':'#fff2ac')
  }
+ if(mailLight){glow(-9,-56,24,23,'#ffcc50cf');glow(-9,6,56,13,'#ffcd72cf')}
  if(darkness>.1){glow(-9,-51,31,36,'#ffbe534a');glow(-9,6,31,9,'#ffb64993')}
 }
 function garden(add){
@@ -827,18 +944,52 @@ const key6='heartCay.v6',defaultLetter='如果能把今天裝進一個瓶子，�
 let mem={},toastTimer,treeOn=false,orbit=false,bottleXY=[],party=-50,clockOn=false,previous=2,paint=palettes[2].slice(),alt=.78,darkness=0,clockKey='',orbitStart=0
 try{mem=JSON.parse(localStorage.getItem(key6)||'{}')||{}}catch{}
 const panel=$('#panel'),editor=$('#editor'),note=$('#note')
-function popup(id){for(let d of [panel,editor,note,$('#bottles18'),$('#journal16'),$('#moments'),$('#postcard')])if(d.open)d.close();if(id)id.showModal()}
+// Wake the interface without intercepting a direct tap on an island object.
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
+let restTimer,moveTimer
+function wakeIsland(){
+ document.body.classList.remove('resting')
+ clearTimeout(restTimer)
+ restTimer=setTimeout(()=>{
+  if(document.querySelector('dialog[open]')||pts.size||document.activeElement?.matches(':focus-visible'))return
+  document.body.classList.add('resting')
+  document.body.classList.remove('moving')
+ },6000)
+}
+function showCamera(){
+ wakeIsland()
+ document.body.classList.add('moving')
+ clearTimeout(moveTimer)
+ moveTimer=setTimeout(()=>document.body.classList.remove('moving'),3700)
+}
+for(const type of ['pointerdown','pointerup','keydown','focusin','wheel']){
+ document.addEventListener(type,ev=>{
+  if(ev.target===c||ev.target.closest('nav')||ev.key==='Tab')showCamera()
+  else wakeIsland()
+ },{capture:true,passive:true})
+}
+document.addEventListener('pointermove',ev=>{
+ if(ev.pointerType==='mouse'&&!document.querySelector('dialog[open]'))wakeIsland()
+},{passive:true})
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)wakeIsland()})
+wakeIsland()
+function popup(id){
+ for(const d of document.querySelectorAll('dialog[open]'))if(d!==id)d.close()
+ if(id&&!id.open)id.showModal()
+ wakeIsland()
+}
 function info(s){clearTimeout(toastTimer);$('#toast').textContent=s;$('#toast').hidden=false;toastTimer=setTimeout(()=>$('#toast').hidden=true,2600)}
 function localDay(){let d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
 function days(){
- let n=Math.round((Date.parse(localDay())-Date.parse(mem.since))/86400000)
+ const since=(user16&&online16.find(r=>r.since&&!unread18.has(r.id))?.since)||mem.since
+ let n=Math.round((Date.parse(localDay())-Date.parse(since))/86400000)
  $('#days').textContent=Number.isFinite(n)&&n>=0?'相伴的第 '+(n+1)+' 天':''
 }
 
 // V16. Separate, append-only inboxes. The first run never uploads local letters.
 const store16='heartCay.inbox16',cfg16={url:'https://fobgodhynbjsefbuajet.supabase.co',publishable:'sb_publishable_jWJb0gJFDFN7fehNKs1POg_BUD81hoH'}
 const journal=$('#journal16'),state16=$('#status16')
-let cloud16=false,db16=null,user16=null,online16=[],limit16=15,selected16=null,parent16=null,busy16=false,epoch16=0,error16='',issue16='',pending16=''
+let cloud16=false,db16=null,user16=null,online16=[],limit16=15,selected16=null,parent16=null,busy16=false,error16='',issue16='',pending16=''
 function id16(){return crypto.randomUUID()}
 function valid16(r){
  const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -876,38 +1027,102 @@ const seaPost=$('#bottles18'), date18=$('#date18'), clock18=$('#later18')
 let unread18=new Set(),locked18=[],stamp18='',bottle18=false,after18=false
 const day18=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei'}).format(new Date())
 const fmt18=d=>new Date(d).toLocaleDateString('zh-TW',{timeZone:'Asia/Taipei',year:'numeric',month:'long',day:'numeric'})
+const shortStamp=value=>new Date(value).toLocaleString('zh-TW',{
+ ...(new Date(value).getFullYear()===new Date().getFullYear()?{}:{year:'numeric'}),
+ month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false
+})
+const typeOfMail=row=>row.opens?'時光膠囊':row.bottle?'瓶中信':'信'
+const titleOfMail=row=>{
+ if(!cloud16)return (row.fromName||'我')+' → '+(row.toName||'你')
+ const owner=row.author===user16?.id?'我寄':(row.fromName||'對方')
+ return owner+'的'+(row.parent&&!row.bottle?'回信':typeOfMail(row))
+}
+let seaID=null,unfolding=null
+const seaRows=()=>user16?online16.filter(r=>r.bottle):[]
 function refresh18(){
  const count=unread18.size
- $('#message18').textContent=!user16?'登入共同信匣，就能寄出、接收瓶中信。':error16||(count?'海浪帶來了 '+count+' 封新信。':'海面好安靜，目前沒有新的瓶中信。')+(locked18.length?'　下一封將在 '+fmt18(locked18[0].opens)+' 開啟。':'')
- $('#drift18').hidden=!user16||!count
- $('#drift18').textContent='拆開新信　·　'+count
  $('#mailCount').hidden=!count
  $('#mailCount').textContent=count>9?'9+':String(count)
  $('#book16').setAttribute('aria-label',count?'信匣，'+count+' 封未讀瓶中信':'信匣')
- $('#last18').textContent=cloud16&&user16?user16.email.split('@')[0].slice(0,4)+'…　'+(error16?'同步異常':stamp18?'上次同步 '+stamp18:'正在同步…'):''
+ days()
+ if(seaPost.open)renderSea()
+ if(panel.open&&!$('#prefsPane').hidden)renderPrefs()
 }
-function dock18(){
- after18=false;refresh18();popup(seaPost);soundFX('letter')
+function renderSea(){
+ const rows=seaRows()
+ const r=rows.find(l=>l.id===seaID)||rows.find(l=>unread18.has(l.id))||rows[0]
+ if(unfolding&&unfolding!==r?.id)stopUnfold()
+ seaID=r?.id||null
+ const count=unread18.size
+ $('#message18').textContent=!user16?'登入後就能收信':error16?'暫時無法同步':count?count+' 封未讀':rows.length?'共 '+rows.length+' 封':'海面好安靜'
+ const label=$('#seaLabel')
+ label.textContent=r?titleOfMail(r):!user16?'登入共同信匣，接收彼此的瓶中信。':locked18.length?'下一封時光膠囊將在 '+fmt18(locked18[0].opens)+' 開啟。':'寫封信，讓海浪替你送到對方身邊。'
+ if(r){
+  const time=document.createElement('time')
+  time.dateTime=r.created;time.textContent=shortStamp(r.created);label.append(time)
+ }
+ $('#seaManage').hidden=!r||hiddenBottles===null
+ $('#seaManage').setAttribute('aria-label','管理'+(r?typeOfMail(r):'瓶中信'))
+ $('#seaPages').hidden=rows.length<2
+ $('#seaIndex').textContent=r?(rows.indexOf(r)+1)+' / '+rows.length:''
+ $('#mine18').hidden=!!r
+ const caption=r?(unread18.has(r.id)?'未讀 · 輕觸拆信':'再次閱讀'):user16?'寫一封瓶中信':'登入共同信匣'
+ $('#drift18').setAttribute('aria-label',caption)
+ $('#openCaption').textContent=caption
+ $('#send18').hidden=!r
+ $('#box18').textContent=user16?'共同信匣':'前往信匣'
+}
+function dock18(id=null){
+ after18=false;cloud16=true;seaID=id
+ popup(seaPost);refresh18();seaPost.scrollTop=0;soundFX('letter')
  if(user16)sync16()
 }
-
+function flipSea(by){
+ const rows=seaRows(),i=rows.findIndex(l=>l.id===seaID)
+ if(unfolding||!rows.length)return
+ seaID=rows[(i+by+rows.length)%rows.length].id;renderSea()
+}
+$('#prevSea').onclick=()=>flipSea(-1)
+$('#nextSea').onclick=()=>flipSea(1)
+$('#seaManage').onclick=()=>{if(!unfolding)showBottleMenu(seaRows().find(r=>r.id===seaID))}
 $('#box18').onclick=()=>open16(true)
 $('#mine18').onclick=readLetter
+function stopUnfold(){
+ unfolding=null;seaPost.classList.remove('opening')
+}
+seaPost.addEventListener('close',stopUnfold)
 $('#drift18').onclick=()=>{
- let r=online16.find(x=>unread18.has(x.id))
- if(r){cloud16=true;read16(r)}else open16(true)
+ if(unfolding)return
+ if(!user16){open16(true);after18='sea';return}
+ if(!seaID){compose18();return}
+ const id=seaID
+ unfolding=id
+ const finish=()=>{
+  if(!seaPost.open||unfolding!==id||id!==seaID)return
+  const row=seaRows().find(r=>r.id===id)
+  stopUnfold()
+  if(row)read16(row,true)
+ }
+ if(reducedMotion.matches)finish()
+ else{seaPost.classList.add('opening');setTimeout(finish,690)}
 }
 function compose18(){
- if(!user16){open16(true);after18=true;state16.textContent='登入後即可寫瓶中信。';return}
+ if(!user16){open16(true);after18='compose';return}
  cloud16=true;edit16(false,null,true)
 }
 $('#send18').onclick=$('#compose18').onclick=compose18
+$('#plainMail').onclick=()=>edit16()
+$('#capsuleMail').onclick=()=>edit16(false,null,true,true)
+$('#backWrite').onclick=()=>$('#writeChoices').close()
 function setTimer18(){
  date18.hidden=!clock18.checked;date18.required=clock18.checked
  date18.disabled=!clock18.checked
  $('#save').textContent=bottle18?(clock18.checked?'封存並寄出':'放入漂流瓶並寄出'):cloud16?'寄到共同信匣':'儲存到本機'
 }
-clock18.onchange=setTimer18
+clock18.onchange=()=>{
+ setTimer18()
+ $('#editor h2').textContent=clock18.checked?'寄一封時光膠囊':parent16?'寄回一封瓶中信':'寫一封瓶中信'
+}
 // A server without the visibility migration still supports reading and writing.
 const bottleMenu=$('#bottleMenu')
 let hiddenBottles=null,managedBottle=null
@@ -920,6 +1135,7 @@ function manageButton(row){
  return button
 }
 function showBottleMenu(row,restore=false){
+ $('#recallCheck').hidden=true;$('#cancelManage').hidden=false
  if(!row||!cloud16||!user16||hiddenBottles===null||busy16)return
  managedBottle=row
  const mine=row.mine??(row.author===user16.id)
@@ -929,16 +1145,32 @@ function showBottleMenu(row,restore=false){
  $('#recallOptions').hidden=restore||!mine
  $('#restoreOptions').hidden=!restore
  $('#manageStatus').textContent=''
- bottleMenu.showModal()
+ if(!bottleMenu.open)bottleMenu.showModal()
 }
 $('#manageNote').onclick=()=>showBottleMenu(selected16)
 $('#cancelManage').onclick=()=>{if(!busy16)bottleMenu.close()}
 bottleMenu.oncancel=ev=>{if(busy16)ev.preventDefault()}
 bottleMenu.onclose=()=>{managedBottle=null}
-async function manageBottle(action){
- if(!managedBottle||!user16||!cloud16||busy16)return
- if(action==='recall'&&!confirm('確定收回這封信嗎？雙方同步後都看不到原文，且無法還原。既有回信與下載的備份會保留。'))return
- const mid=managedBottle.id,db=db16
+let undoID=null,feedbackClock
+function clearFeedback(){
+ clearTimeout(feedbackClock);undoID=null;$('#mailFeedback').hidden=true
+}
+function feedback(message,mid=null){
+ clearFeedback()
+ undoID=mid
+ $('#mailFeedback span').textContent=message
+ $('#undoHide').hidden=!mid
+ $('#mailFeedback').hidden=false
+ feedbackClock=setTimeout(clearFeedback,8000)
+}
+$('#doneMessage').onclick=clearFeedback
+$('#undoHide').onclick=()=>{if(undoID)manageBottle('restore',undoID)}
+async function manageBottle(action,mid=managedBottle?.id){
+ if(!mid||!user16||!cloud16||busy16)return
+ const db=db16
+ const undoing=!bottleMenu.open
+ if(undoing&&(action!=='restore'||mid!==undoID))return
+ if(undoing){clearFeedback();feedback('正在還原…')}
  busy16=true;++job16
  for(const b of bottleMenu.querySelectorAll('button'))b.disabled=true
  $('#manageStatus').textContent='處理中…'
@@ -952,22 +1184,39 @@ async function manageBottle(action){
   unread18.delete(mid)
   clearCloudNote()
   bottleMenu.close()
-  open16(true)
+  if(journal.open){
+   $('#hiddenMail').close();render16();sync16()
+  }else open16(true)
+  if(action==='hide')feedback('已從我的信匣隱藏',mid)
+  else feedback(action==='recall'?'已收回這封信':'已還原到共同信匣')
  }catch{
-  $('#manageStatus').textContent='未能確認結果，請取消後重新同步信匣。'
+  if(undoing)feedback('還原未確認，請重新同步')
+  else $('#manageStatus').textContent='未能確認結果，請取消後重新同步信匣。'
  }finally{
   busy16=false
   for(const b of bottleMenu.querySelectorAll('button'))b.disabled=false
  }
 }
 $('#hideBottle').onclick=()=>manageBottle('hide')
-$('#recallBottle').onclick=()=>manageBottle('recall')
+$('#recallBottle').onclick=()=>{
+ $('#hideOptions').hidden=$('#recallOptions').hidden=$('#cancelManage').hidden=true
+ $('#manageTitle').textContent='確定收回這封信？'
+ $('#recallCheck').hidden=false;$('#backRecall').focus()
+}
+$('#backRecall').onclick=()=>showBottleMenu(managedBottle)
+$('#confirmRecall').onclick=()=>manageBottle('recall')
 $('#restoreBottle').onclick=()=>manageBottle('restore')
+$('#hiddenLink').onclick=()=>{hiddenList();$('#hiddenMail').showModal()}
+$('#closeHidden').onclick=()=>$('#hiddenMail').close()
 function hiddenList(){
- const group=$('#hiddenMail'),list=group.querySelector('div')
- list.replaceChildren();group.hidden=!cloud16||!hiddenBottles?.length
- if(group.hidden)return
- group.querySelector('summary').textContent='已隱藏（'+hiddenBottles.length+'）'
+ const list=$('#hiddenMail div'),count=hiddenBottles?.length||0
+ list.replaceChildren()
+ $('#hiddenLink').hidden=!cloud16||hiddenBottles===null
+ $('#hiddenLink span').textContent=count?'已隱藏（'+count+'）':'已隱藏'
+ if(!count){
+  const empty=document.createElement('p');empty.className='emptyMail';empty.textContent='還沒有隱藏的信。'
+  list.append(empty);return
+ }
  for(const row of hiddenBottles){
   const item=document.createElement('div'),button=document.createElement('button')
   item.className='mailRow'
@@ -981,14 +1230,20 @@ function sealList18(){
  if(!list.hidden)for(let l of locked18){
   let item=document.createElement('div')
   item.className='mailRow'
-  item.textContent=(l.mine?'我寄出的時光膠囊':'給你的時光膠囊')+'\n'+fmt18(l.opens)+' 開啟'
+  const body=document.createElement('div')
+  body.className='sealed'
+  body.innerHTML='<svg aria-hidden="true"><use href="#capsuleArt"/></svg><span class="copy"><b></b><small></small></span>'
+  body.querySelector('b').textContent=l.mine?'我寄的時光膠囊':'給你的時光膠囊'
+  body.querySelector('small').textContent=fmt18(l.opens)+' 開啟'
+  item.append(body)
   if(hiddenBottles!==null)item.append(manageButton(l))
   list.append(item)
  }
 }
 async function opened18(row){
  const db=db16
- if(!cloud16||!db||!unread18.has(row.id))return; ++job16
+ if(!cloud16||!db||!unread18.has(row.id))return
+ ++job16
  try{
  const result=await db.rpc('bottle_open',{mid:row.id})
  if(db!==db16)return
@@ -1001,48 +1256,75 @@ function poll18(){
 }
 document.addEventListener('visibilitychange',poll18)
 
+function boxChooser(expanded){
+ $('#chooseBox').setAttribute('aria-expanded',expanded)
+ $('#boxChoices').hidden=!expanded
+}
+$('#chooseBox').onclick=()=>boxChooser($('#boxChoices').hidden)
 function open16(shared=false){
- after18=false
- $('#mailSettings').open=$('#hiddenMail').open=false
- cloud16=shared;limit16=15;selected16=parent16=null;error16=''
+ after18=false;clearFeedback()
+ cloud16=shared;limit16=15;selected16=parent16=null
+ boxChooser(!user16)
  popup(journal);render16();journal.scrollTop=0
  if(cloud16&&user16)sync16()
 }
 function render16(){
  const ready=!cloud16||!!user16,rows=rows16(),list=$('#letters16')
+ $('#inboxTitle').textContent=cloud16?'共同信匣':'本機信匣'
  $('#local16').setAttribute('aria-pressed',!cloud16);$('#shared16').setAttribute('aria-pressed',cloud16)
  $('#login16').hidden=!cloud16||ready||!cfg16.url
- $('#session16').hidden=!cloud16||!ready
- $('#tools16').hidden=!ready;$('#import16').hidden=cloud16
- $('#new16').textContent=cloud16?'寫一般信':'寫信與紀念日'
- $('#mailSettings summary').textContent=cloud16?'同步、備份與登出':'備份與管理'
- $('#edit').hidden=$('#clear').hidden=cloud16||!rows.length
- $('#more16').hidden=rows.length<=limit16;$('#export16').disabled=!rows.length
- $('#compose18').hidden=!cloud16||!user16;sealList18();hiddenList();refresh18()
- $('#foot16').textContent=cloud16?'在前景每 30 秒同步。未到期、已隱藏或收回的信不會匯出。本機信件不會自動上傳。':'只保存在這個瀏覽器。清除網站資料前，請先匯出備份。'
- const date=rows.find(r=>r.since)?.since,n=date?Math.round((Date.parse(localDay())-Date.parse(date))/86400000)+1:0
- state16.textContent=error16||(!cloud16&&issue16)||(ready?(cloud16?'兩人共享':'本機')+' · '+rows.length+' 封信'+(n>0?'　相伴第 '+n+' 天':''):cfg16.url?'使用心嶼專用的信箱與密碼登入。重新整理後需再次登入。':'共同信匣尚未連接雲端。現在可以先在本機寫信、回信和備份。')
- list.replaceChildren()
- for(const row of rows.slice(0,limit16)){
- const item=document.createElement('div'),b=document.createElement('button')
- item.className='mailRow';b.className='letter'
- const fresh=cloud16&&unread18.has(row.id);if(fresh)b.classList.add('fresh18')
- const meta=document.createElement('small'),time=document.createElement('time')
- const labels=[fresh&&'未讀',row.bottle&&(row.opens?'時光膠囊':'瓶中信'),row.parent&&'回信',
-  row.legacy&&'舊信件',cloud16&&user16?.id===row.author&&'我寄的']
- meta.textContent=labels.filter(Boolean).join(' · ')
- time.dateTime=row.created
- time.textContent=new Date(row.created).toLocaleString('zh-TW',{dateStyle:'short',hour12:false,timeStyle:'short'})
- meta.append(time)
- const names=document.createElement('b'),excerpt=document.createElement('span')
- names.textContent=(row.fromName||'我')+'　→　'+(row.toName||'你')
- excerpt.textContent=row.words.slice(0,52)+(row.words.length>52?'…':'')||'紀念日 · '+row.since
- b.append(meta,names,excerpt)
- b.onclick=()=>read16(row);item.append(b)
- if(cloud16&&row.bottle&&hiddenBottles!==null)item.append(manageButton(row))
- list.append(item)
+ $('#tools16').hidden=!ready
+ $('#mailPrefs').hidden=cloud16&&hiddenBottles!==null
+ $('#mailList').hidden=!ready
+ $('#more16').hidden=rows.length<=limit16
+ sealList18();hiddenList();refresh18()
+ const count=unread18.size
+ state16.textContent=cloud16?(!ready?'兩人共享':error16?'同步異常':!stamp18?'同步中…':'已同步 · '+(count?count+' 封未讀':rows.length+locked18.length+' 封信')):'僅此裝置 · '+rows.length+' 封信'
+ const issue=$('#mailIssue')
+ issue.textContent=!ready?(cfg16.url?'使用心嶼專用的信箱與密碼登入。重新整理後需再次登入。':'共同信匣尚未連接雲端。'):cloud16?error16:issue16
+ issue.hidden=!issue.textContent
+ const fragment=document.createDocumentFragment()
+ if(ready&&!rows.length&&(!cloud16||!locked18.length)){
+  const empty=document.createElement('p')
+  empty.className='emptyMail'
+  empty.innerHTML='<svg aria-hidden="true"><use href="#plainArt"/></svg>'
+  empty.append(cloud16&&!stamp18?'正在同步信匣…':cloud16?'寫封信，留給下一個來島上的人。':'在這裡寫信，或記下你們的紀念日。')
+  fragment.append(empty)
  }
+ for(const row of rows.slice(0,limit16)){
+  const item=document.createElement('div'),b=document.createElement('button')
+  item.className='mailRow';b.className='letter'
+  const fresh=cloud16&&unread18.has(row.id)
+  if(fresh)b.classList.add('fresh18')
+  const art=row.opens?'capsule':row.bottle?'bottle':'plain'
+  b.innerHTML='<svg aria-hidden="true"><use href="#'+art+'Art"/></svg><span class="copy"><span><b></b><time></time></span><small></small></span>'
+  b.querySelector('b').textContent=titleOfMail(row)
+  const time=b.querySelector('time')
+  time.dateTime=row.created;time.textContent=shortStamp(row.created)
+  b.querySelector('small').textContent=fresh?'未讀 · 輕觸拆信':
+   (row.parent?'回信 · ':'')+(row.words||'紀念日 · '+row.since)
+  b.onclick=()=>read16(row);item.append(b)
+  if(cloud16&&row.bottle&&hiddenBottles!==null)item.append(manageButton(row))
+  fragment.append(item)
+ }
+ list.replaceChildren(fragment)
 }
+function renderPrefs(){
+ const ready=!cloud16||!!user16,rows=rows16()
+ $('#localPrefs').setAttribute('aria-pressed',!cloud16)
+ $('#sharedPrefs').setAttribute('aria-pressed',cloud16)
+ $('#loginLink').hidden=ready
+ $('#session16').hidden=!cloud16||!ready
+ $('#import16').hidden=cloud16
+ $('#export16').hidden=!ready;$('#export16').disabled=!rows.length
+ $('#edit').hidden=$('#clear').hidden=cloud16||!rows.length
+ $('#last18').textContent=cloud16?(user16?user16.email.split('@')[0].slice(0,4)+'…　'+(error16|| (stamp18?'上次同步 '+stamp18:'正在同步…')):'尚未登入'):issue16||'本機共 '+rows.length+' 封信'
+ $('#foot16').textContent=cloud16?'每 30 秒同步。未到期、已隱藏或收回的信不會匯出。本機信件不會自動上傳。':'只保存在這個瀏覽器。清除網站資料前，請先匯出備份。'
+}
+$('#localPrefs').onclick=()=>{cloud16=false;renderPrefs()}
+$('#sharedPrefs').onclick=()=>{cloud16=true;renderPrefs();if(user16)sync16()}
+$('#loginLink').onclick=()=>open16(true)
+$('#mailPrefs').onclick=()=>{popup(panel);showEffectTab($('#prefsTab'))}
 function clearCloudNote(){
  selected16=null
  for(const s of ['#letterBody','#recipient','#signature','#context16','#draft16'])$(s).textContent=''
@@ -1050,7 +1332,7 @@ function clearCloudNote(){
 }
 function renderNote(row){
  let prev=rows16().find(r=>r.id===row.parent)
- $('#context16').textContent=prev?'回覆「'+prev.words.slice(0,68)+(prev.words.length>68?'…':'')+'」':''
+ $('#context16').textContent=prev&&cloud16&&unread18.has(prev.id)?'回覆一封尚未拆開的信':prev?'回覆「'+prev.words.slice(0,68)+(prev.words.length>68?'…':'')+'」':''
  $('#recipient').textContent='給'+(row.toName||'親愛的你')
  $('#letterBody').textContent=row.words||'紀念日 · '+row.since
  $('#signature').textContent='— '+(row.fromName||'陪你看海的人')
@@ -1058,12 +1340,13 @@ function renderNote(row){
  $('#share16').hidden=cloud16||!user16||!row.words
  $('#manageNote').hidden=!cloud16||!row.bottle||hiddenBottles===null
 }
-function read16(row){
+function read16(row,fromSea=false){
+ $('#backSea').hidden=!fromSea
  selected16=row;opened18(row)
  renderNote(row)
  popup(note);note.scrollTop=0;soundFX('letter')
 }
-function edit16(reply=false,copy=null,asBottle=false){
+function edit16(reply=false,copy=null,asBottle=false,scheduled=false){
  const row=reply?selected16:null,rows=rows16(),base=copy||row||(cloud16?rows.find(r=>r.author===user16?.id):mem)||{}
  parent16=row?.id||null;pending16=id16()
  $('#fromName').value=(reply?base.toName:base.fromName)||''
@@ -1073,9 +1356,9 @@ function edit16(reply=false,copy=null,asBottle=false){
  $('#editor h2').textContent=reply?'寫一封回信':copy?'另存一封信':'寫一封信'
  $('#draft16').textContent=(row&&!cloud16?'回覆「'+row.words.slice(0,45)+'」　':'')+(cloud16?'署名、收信人、日期與信件將分享給另一位成員。':'每次儲存都會新增一封，只留在本機。風景照會保留沙灘刻字。')
  bottle18=cloud16&&(asBottle||!!row?.bottle)
- $('#timer18').hidden=!bottle18;clock18.checked=false;date18.value=''
+ $('#timer18').hidden=!bottle18;clock18.checked=scheduled;date18.value=''
  date18.min=new Date(Date.parse(day18())+86400000).toISOString().slice(0,10);setTimer18()
- if(bottle18)$('#editor h2').textContent=reply?'寄回一封瓶中信':'寫一封瓶中信'
+ if(bottle18)$('#editor h2').textContent=scheduled?'寄一封時光膠囊':reply?'寄回一封瓶中信':'寫一封瓶中信'
  start19=draft19();popup(editor);editor.scrollTop=0
 }
 $('#book16').onclick=()=>open16(!!user16)
@@ -1091,14 +1374,15 @@ function draft19(){return JSON.stringify(['fromName','toName','since','words','d
 function changed19(){return start19!==draft19()}
 for(const b of document.querySelectorAll('.home19,.x19,#exit16,#leave18'))b.onclick=island19
 for(const d of [seaPost,note,journal,editor])d.addEventListener('cancel',ev=>{ev.preventDefault();island19()})
-$('#new16').onclick=()=>edit16()
+$('#new16').onclick=()=>cloud16?$('#writeChoices').showModal():edit16()
+$('#backSea').onclick=()=>dock18(selected16?.id)
 $('#edit').onclick=()=>{cloud16=false;edit16(false,mem)}
 $('#more16').onclick=()=>{limit16+=15;render16()}
 $('#reply').onclick=()=>edit16(true)
 $('#share16').onclick=()=>{if(user16){cloud16=true;edit16(false,selected16,true)}}
 $('#fold').onclick=()=>open16(cloud16)
 $('#cancel').onclick=()=>{if(!busy16&&(!changed19()||confirm('這封信尚未儲存，要放棄修改並回信匣嗎？')))open16(cloud16)}
-$('#paper').onclick=dock18
+$('#paper').onclick=()=>dock18()
 $('#close').onclick=()=>popup()
 function readLetter(){
  cloud16=false
@@ -1124,7 +1408,7 @@ $('#memory').onsubmit=async ev=>{
  if(navigator.locks)await navigator.locks.request(store16,add);else add()
  }
  $('#words').value=''
- if(row.opens){open16(true);info('已封存 · '+fmt18(row.opens)+' 開啟')}
+ if(row.bottle)castBottle(row)
  else read16(row)
  }catch{alert(cloud16?'尚未確認寄送成功，請保留文字並檢查網路或重新登入後確認信匣。':'無法儲存，請檢查瀏覽器的剩餘空間與儲存權限。')}
  finally{busy16=false;$('#save').disabled=$('#cancel').disabled=$('#clear').disabled=false}
@@ -1138,7 +1422,7 @@ $('#export16').onclick=async()=>{
  if(cloud16){
   const current=db16
   const synced=await sync16()
-  if(!journal.open||!cloud16||db16!==current)return
+  if(!panel.open||$('#prefsPane').hidden||!cloud16||db16!==current)return
   if(!synced)return alert('請先重新同步，再匯出共同信匣。')
  }
  let rows=rows16();if(!rows.length||!confirm('備份檔含有未加密的信件和署名，請妥善保管。要下載嗎？'))return
@@ -1153,7 +1437,7 @@ $('#file16').onchange=async ev=>{
  if(data.format!=='heart-cay-16'||!Array.isArray(data.letters)||!data.letters.every(valid16))throw Error()
  let rows=local16(),seen=new Set(rows.map(r=>r.id)),add=[]
  for(const r of data.letters)if(!seen.has(r.id)){add.push(r);seen.add(r.id)}
- if(!add.length){state16.textContent='沒有新的信件可匯入。';return}
+ if(!add.length){$('#last18').textContent='沒有新的信件可匯入。';return}
  if(!confirm('將 '+add.length+' 封新信合併到本機信匣。最新一封的署名可能顯示在沙灘上。'))return
  write16([...add,...rows].sort((a,b)=>Date.parse(b.created)-Date.parse(a.created)));open16()
  }catch{alert('無法匯入，請確認備份格式及本機空間。')}
@@ -1170,8 +1454,6 @@ async function sync16(){
  const access=await db.rpc('heart_access')
  if(job!==job16)return
  if(access.error||access.data!==true){online16=[];unread18.clear();locked18=[];hiddenBottles=null;throw Error()}
- const delivery=await db.rpc('bottle_state')
- if(!delivery.data||delivery.error)throw Error()
  let all=[]
  for(;;){
  let {data,error}=await db.from('heart_letters').select('*').order('created_at',{ascending:false}).order('id',{ascending:false}).range(all.length,all.length+199)
@@ -1182,7 +1464,14 @@ async function sync16(){
  if(data.length<200)break
  }
  if(job!==job16)return
+ const delivery=await db.rpc('bottle_state')
+ if(job!==job16)return
+ if(!delivery.data||delivery.error)throw Error()
  hiddenBottles=Array.isArray(delivery.data.hidden)?delivery.data.hidden:null
+ if(hiddenBottles?.length){
+  const hiddenIDs=new Set(hiddenBottles.map(h=>h.id))
+  all=all.filter(r=>!hiddenIDs.has(r.id))
+ }
  locked18=delivery.data.sealed.filter(l=>!all.some(r=>r.id===l.id))
  unread18=new Set(delivery.data.unread.filter(id=>all.some(r=>r.id===id)))
  stamp18=new Date().toLocaleTimeString('zh-TW',{hour12:false})
@@ -1202,7 +1491,7 @@ async function sync16(){
    if(current)renderNote(current)
    else{
     clearCloudNote();popup(journal);render16()
-    state16.textContent=error16||'這封信已不在共同信匣。'
+    if(!error16)feedback('這封信已不在共同信匣。')
     return !error16
    }
   }
@@ -1246,16 +1535,20 @@ $('#login16').onsubmit=async e=>{
  if(error||!data.user)throw Error()
  const access=await db.rpc('heart_access')
  if(access.error||access.data!==true)throw Error()
- db16=db;user16=data.user;form.reset();error16='';await sync16();if(after18&&journal.open&&cloud16&&user16){after18=false;compose18()}
+ db16=db;user16=data.user;form.reset();error16='';await sync16();if(journal.open&&cloud16&&user16){boxChooser(false);if(after18==='sea')dock18();else if(after18==='compose')compose18();after18=false}
  }catch{
  if(db)db.auth.signOut({scope:'local'}).catch(()=>{})
- if(cloud16)state16.textContent=db?'無法登入，請確認帳號已建立、密碼及信箱權限正確。':'無法載入登入服務，請確認網路後再試。'
+ if(cloud16){
+  state16.textContent='暫時無法登入'
+  $('#mailIssue').hidden=false
+  $('#mailIssue').textContent=db?'請確認帳號已建立、密碼及信箱權限正確。':'無法載入登入服務，請確認網路後再試。'
+ }
  }finally{form.elements[1].value='';btn.disabled=false}
 }
 $('#logout16').onclick=()=>{
- const db=db16;++job16;user16=db16=null;online16=[];hiddenBottles=null;unread18.clear();locked18=[];stamp18='';refresh18()
+ const db=db16;++job16;clearFeedback();user16=db16=null;online16=[];hiddenBottles=null;unread18.clear();locked18=[];stamp18='';refresh18()
  clearCloudNote()
- $('#memory').reset();open16(true)
+ $('#memory').reset();$('#letters16').replaceChildren();$('#hiddenMail div').replaceChildren();$('#seaLabel').textContent='';$('#last18').textContent='';error16='';open16(true)
  if(db)db.auth.signOut({scope:'local'}).catch(()=>{})
 }
 $('#sync16').onclick=sync16
@@ -1269,6 +1562,7 @@ function showEffectTab(tab){
   button.tabIndex=active?0:-1
   document.getElementById(button.getAttribute('aria-controls')).hidden=!active
  }
+ if(tab.id==='prefsTab')renderPrefs()
  panel.scrollTop=0
 }
 for(const [i,tab] of fxTabs.entries()){
@@ -1280,7 +1574,11 @@ for(const [i,tab] of fxTabs.entries()){
   ev.preventDefault();showEffectTab(fxTabs[next]);fxTabs[next].focus()
  }
 }
-$('#open').onclick=()=>{popup(panel);panel.scrollTop=0}
+$('#open').onclick=()=>{
+ cloud16=!!user16
+ popup(panel);panel.scrollTop=0
+ if(!$('#prefsPane').hidden)renderPrefs()
+}
 days()
 for(let pair of [['#song','#music'],['#sea','#surf']]){
  let input=$(pair[0]),player=$(pair[1]),url
@@ -1309,7 +1607,70 @@ $('#wish').onclick=()=>{popup();celebrate()}
 function exitTour(){if(!orbit)return;orbit=false;document.body.classList.remove('cinema');reset()}
 $('#tour').onclick=()=>{popup();awake();reset();orbit=true;$('#leave').textContent='結束環島';orbitStart=t;document.body.classList.add('cinema')}
 $('#leave').onclick=exitTour
-addEventListener('keydown',ev=>{if(ev.key==='Escape')leave15()})
+addEventListener('keydown',ev=>{if(ev.key==='Escape')recording?finishClip():leave15()})
+// Capture this canvas alone. No device permissions, DOM text, or audio tracks.
+const clipDialog=$('#clipPreview'),clipVideo=$('#clipPreview video'),stopClip=$('#stopClip')
+let recording=null,clipURL=''
+function finishClip(){
+ if(!recording||recording.state==='inactive')return
+ stopClip.disabled=true
+ recording.stop()
+}
+function offerRecording(){
+ const supported=typeof c.captureStream==='function'&&typeof MediaRecorder==='function'
+ $('#recordIsland').disabled=!supported
+ if(!supported)$('#clipHelp').textContent='這個瀏覽器無法錄影，仍可儲存風景照和紀念桌布。'
+}
+offerRecording()
+$('#recordIsland').onclick=()=>{
+ if(recording)return
+ let stream,interval,limit,failed=false
+ const parts=[]
+ function cleanup(){
+  clearInterval(interval);clearTimeout(limit)
+  stream?.getTracks().forEach(track=>track.stop())
+  document.body.classList.remove('capturing')
+  stopClip.hidden=true;recording=null;wakeIsland()
+ }
+ try{
+  stream=c.captureStream(24)
+  const mimeType=['video/mp4','video/webm;codecs=vp8','video/webm'].find(type=>MediaRecorder.isTypeSupported(type))
+  const recorder=new MediaRecorder(stream,mimeType?{mimeType}:{})
+  recorder.ondataavailable=e=>{if(e.data.size)parts.push(e.data)}
+  recorder.onerror=()=>{failed=true}
+  recorder.onstop=()=>{
+   cleanup()
+   if(!parts.length||failed){info('影片沒有錄好，請再試一次');return}
+   const type=parts[0].type||recorder.mimeType
+   clipURL=URL.createObjectURL(new Blob(parts,{type}))
+   clipVideo.src=$('#getClip').href=clipURL
+   $('#getClip').download='心嶼-'+localDay()+(type.includes('mp4')?'.mp4':'.webm')
+   popup(clipDialog)
+  }
+  recorder.start()
+  recording=recorder
+  popup();awake();clearTaps()
+  const started=performance.now()
+  document.body.classList.add('capturing')
+  stopClip.hidden=false;stopClip.disabled=false
+  $('#stopClip span').textContent='0:00'
+  interval=setInterval(()=>{
+   $('#stopClip span').textContent='0:'+String(Math.floor((performance.now()-started)/1000)).padStart(2,'0')
+  },500)
+  limit=setTimeout(finishClip,30000)
+ }catch{
+  cleanup();$('#clipHelp').textContent='無法開始錄影，請確認瀏覽器支援影片錄製。'
+ }
+}
+stopClip.onclick=finishClip
+document.addEventListener('visibilitychange',()=>{if(document.hidden)finishClip()})
+$('#closeClip').onclick=()=>clipDialog.close()
+clipDialog.onclose=()=>{
+ clipVideo.pause();clipVideo.removeAttribute('src');clipVideo.load()
+ $('#getClip').removeAttribute('href')
+ if(clipURL)URL.revokeObjectURL(clipURL)
+ clipURL='';wakeIsland()
+}
 $('#snap').onclick=()=>{soundFX('photo');
  popup()
  const link=$('#getPhoto')
@@ -1331,15 +1692,41 @@ function easeScene(dt){
  alt=startAlt+([.57,.43,.78,.56][mode]-startAlt)*v;darkness=startDark+((mode===3?1:0)-startDark)*v
 }
 let origin=paint.slice(),transition=1,startAlt=alt,startDark=0
+let departure=0
+function castBottle(row){
+ popup();reset()
+ if(!stop&&!reducedMotion.matches)departure=performance.now()
+ info(row.opens?'已封存 · '+fmt18(row.opens)+' 開啟':'瓶中信已寄出，正漂向對方')
+ sync16()
+}
 function floatingBottle(){
  let X=W*(.21+.018*sin(t*.52)),Y=H*(W<H?.688:.78)+4*sin(t*1.5)
- bottleXY=[X,Y];if(f>.1||z>1.55||orbit)return
- g.save();g.translate(X,Y);g.scale(.98,.98)
- if(unread18.size){
- const v=1+.15*sin(t*3)
+ const progress=departure?(performance.now()-departure)/3200:0
+ if(departure&&(progress>=1||stop||reducedMotion.matches))departure=0
+ const away=!!departure
+ if(away){
+  const k=smooth10(progress)
+  X+=W*.48*k
+  Y+=(H*.317-Y)*k+5*sin(progress*28)
+  g.save()
+  g.globalAlpha=.6*(1-k)
+  for(let j=1;j<=10;j++){
+   const p=Math.max(0,progress-j*.014),d=smooth10(p)
+   oval(W*(.21+.48*d),H*((W<H?.688:.78)*(1-d)+.317*d)+sin(p*28)*5+4,13*(1-d),1,'#fff4ca')
+  }
+  g.restore()
+ }
+ bottleXY=away?[]:[X,Y]
+ if(f>.1||z>1.55||orbit)return
+ g.save();g.translate(X,Y)
+ const size=away?1.2-.91*progress:.98
+ g.scale(size,size)
+ if(away)g.globalAlpha=Math.min(1,(1-progress)*4)
+ if(!away&&unread18.size){
+ const v=reducedMotion.matches?1:1+.15*sin(t*3)
  glow(0,-13,53*v,58*v,'#ff9959dd');glow(0,-17,33,33,'#fff3a8cc')
  for(let i=0;i<7;i++){
- let p=(t*.39+i/7)%1
+ let p=((reducedMotion.matches?0:t*.39)+i/7)%1
  g.save();g.globalAlpha=sin(pi*p);g.translate(23*sin(i*4+p),-20-p*45)
  art('M0 3Q-1 0 -3 0Q0 -1 0 -5Q0 -1 3 0Q1 0 0 3','#fff6cd');g.restore()
  }
@@ -1396,7 +1783,7 @@ function sparkle(){
 // Live, gesture-driven sound design. Each voice releases itself.
 let ctx,room,windBus,fxBus,air,airLevel,noiseBuffer,enabled=false,windTimer,latestGust=0
 const soundKey='heart-cay.sound.7'
-const soundSwitch=$('#audioSwitch'),windKnob=$('#windVolume'),fxKnob=$('#effectVolume')
+const soundSwitch=$('#soundPanel'),windKnob=$('#windVolume'),fxKnob=$('#effectVolume')
 
 // 「靠近一點」 — a live 6/8 score. Schedule against the audio clock.
 const scoreKnob=$('#scoreVolume')
@@ -1588,8 +1975,8 @@ function soundFX(kind){
 function displaySound(){
  soundSwitch.setAttribute('aria-pressed',String(enabled))
  soundSwitch.title=soundSwitch.ariaLabel=enabled?'關閉配樂與音效':'開啟配樂與音效'
- $('#soundPanel').textContent=enabled?'關閉配樂與音效':'開啟配樂與音效'
- $('#soundPanel').setAttribute('aria-pressed',String(enabled))
+ soundSwitch.textContent=soundSwitch.ariaLabel
+
 }
 async function flipSound(){
  try{
@@ -1608,7 +1995,7 @@ async function flipSound(){
   if(!panel.open)info(enabled?(+scoreKnob.value&&$('#music').paused?'正在播放《靠近一點》':'音效已開啟'):'配樂與音效已關閉')
  }catch{alert('瀏覽器未能啟動音效，請再點一次或檢查音訊權限。')}
 }
-soundSwitch.onclick=$('#soundPanel').onclick=flipSound
+soundSwitch.onclick=flipSound
 for(const knob of [windKnob,fxKnob,scoreKnob]){
  knob.oninput=reflectLevels
  knob.onchange=()=>{try{localStorage.setItem(soundKey,JSON.stringify([windKnob.value,fxKnob.value,scoreKnob.value]))}catch{}
@@ -1655,7 +2042,8 @@ function daily15(){
 }
 function setWeather(n){
  weather=n;weatherAt=t
- document.querySelectorAll('#climate button').forEach((b,i)=>b.setAttribute('aria-pressed',i===n))
+ document.querySelectorAll('[data-weather]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.weather)===n))
+ $('#weatherInfo').textContent='島上現在是'+names15[n]+'。'+(n===0?'試試細雨、彩虹或初雪。':'選擇晴朗，讓天空恢復明亮。')
  if(rain15)rain15.gain.setTargetAtTime(n===1?.135:0,ctx.currentTime,.35)
 }
 const weatherIcons=[
@@ -1671,7 +2059,8 @@ const weatherIcons=[
 names15.forEach((label,n)=>{
  const b=document.createElement('button')
  b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+weatherIcons[n]+'"/></svg>'
- b.append(label);$('#climate').append(b)
+ b.append(label);b.dataset.weather=n
+ $([0,1,2,4].includes(n)?'#climate':'#romance').append(b)
  b.onclick=()=>{
   popup();awake();queued=0;finalTime=-100;reset();setWeather(n);clockSet(false)
   choose([2,0,1,2,0,3,3,3][n]);if(n){near();if([2,5,6,7].includes(n)){Z=Math.min(5,H/490/Math.min(W/810,H/665));E=.19}moment15(n+16)}

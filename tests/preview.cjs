@@ -1,0 +1,115 @@
+// Local-only UI fixture. Run with @electric-sql/pglite available to Node.
+// Every process starts with two fictional partners. No account data or credentials are read.
+const { PGlite } = require('@electric-sql/pglite')
+const { createServer } = require('node:http')
+const { readFileSync } = require('node:fs')
+const { join } = require('node:path')
+const read = file => readFileSync(join(__dirname, '..', file), 'utf8')
+const id = n => '00000000-0000-4000-8000-' + String(n).padStart(12, '0')
+
+async function fixture() {
+  const db = new PGlite()
+  await db.exec(`
+    create role anon;
+    create role authenticated;
+    create schema auth;
+    create table auth.users(id uuid primary key, email text, email_confirmed_at timestamptz default now(), deleted_at timestamptz);
+    create function auth.uid() returns uuid language sql stable as $$ select current_setting('test.viewer')::uuid $$;
+    grant usage on schema auth to authenticated;
+    insert into auth.users(id,email) values ('${id(1)}','a@example.invalid'), ('${id(2)}','b@example.invalid');
+  `)
+  for(const file of ['202612270001_heart_letters','202612270002_bottles','202612280001_bottle_visibility']){
+    await db.exec(read('supabase/migrations/'+file+'.sql'))
+  }
+  await db.exec(`
+    insert into heart_private.partners values (1,'a@example.invalid'),(2,'b@example.invalid');
+    insert into public.heart_letters(id,author,sender,recipient,body,since,bottle,created_at,opens_at) values
+      ('${id(3)}','${id(2)}','小滿','小嶼','我在小木屋前等你。等太陽落進海裡，我們再一起走回家。',current_date-99,true,now()-interval '7 minutes',null),
+      ('${id(4)}','${id(1)}','小嶼','小滿','今天的海是蜜桃色的。路過的時候，想起你最喜歡這樣的傍晚。',current_date-99,true,now()-interval '1 day',null),
+      ('${id(5)}','${id(2)}','小滿','小嶼','週末去看海好嗎？我帶咖啡，你決定在哪裡停下來。',current_date-99,false,now()-interval '2 days',null),
+      ('${id(6)}','${id(1)}','小嶼','小滿','給未來的我們。',current_date-99,true,now()-interval '3 days',now()+interval '10 days');
+    set role authenticated;
+  `)
+  return db
+}
+
+async function execute(db,{seat,op,p={}}) {
+  if(!['a','b'].includes(seat))throw Error('invalid seat')
+  const uid=id(seat==='a'?1:2)
+  return db.transaction(async tx=>{
+    await tx.query("select set_config('test.viewer',$1,true)",[uid])
+    const rpc=async (sql,args=[]) => (await tx.query('select '+sql+' as value',args)).rows[0].value
+    if(op==='demo')return {user:{id:uid,email:seat+'@example.invalid'}}
+    if(op==='heart_access')return rpc('public.heart_access()')
+    if(op==='bottle_state')return rpc('public.bottle_state()')
+    if(op==='bottle_open')return rpc('public.bottle_open($1)',[p.mid])
+    if(op==='bottle_manage')return rpc('public.bottle_manage($1,$2)',[p.mid,p.action])
+    if(op==='inbox')return (await tx.query('select * from public.heart_letters order by created_at desc,id desc limit 200 offset $1',[p.lo])).rows
+    if(op==='insert'){
+      const {id,body,bottle,sender,recipient,parent,since,opens_at}=p
+      await tx.query('insert into public.heart_letters(id,body,bottle,sender,recipient,parent,since,opens_at) values($1,$2,$3,$4,$5,$6,$7,$8)',
+        [id,body,!!bottle,sender,recipient,parent,since,opens_at||null])
+      return (await tx.query('select * from public.heart_letters where id=$1',[id])).rows[0]||null
+    }
+    throw Error('invalid operation')
+  })
+}
+
+function mockClient(){
+  const seat=location.pathname==='/b'?'b':'a'
+  const rpc=async (op,p)=>{
+    const resp=await fetch('/data',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({seat,op,p})})
+    if(!resp.ok)throw Error('local fixture error')
+    return {data:await resp.json()}
+  }
+  return {
+    auth:{signInWithPassword:()=>rpc('demo'),async signOut(){}},
+    rpc,
+    from(table){
+      if(table!=='heart_letters')throw Error('unknown table')
+      return {
+        select(){return this},order(){return this},range(lo){return rpc('inbox',{lo})},
+        insert(item){const res=rpc('insert',item);res.select=()=>({single:()=>res});return res}
+      }
+    }
+  }
+}
+function page(path){
+  const a=path!=='/b',name=a?'小嶼':'小滿'
+  const html=read('index.html')
+    .replace(/cfg16=\{url:[^\n]+/,"cfg16={url:'local'}")
+    .replace(/const \{createClient\}=await import\([^\n]+/,'const createClient='+mockClient.toString())
+    .replace(/<form id="login16"[^\n]+/,`<form id="login16" hidden><input type="hidden"><input type="hidden"><button class="accent">進入範例信匣 · ${name}</button></form>`)
+    .replace('使用心嶼專用的信箱與密碼登入。重新整理後需再次登入。','這裡只有範例信件，不會連線到正式信匣。')
+    .replace('<canvas id="view"',`<style>header,aside{top:max(39px,6vh)}#demo{position:fixed;top:0;z-index:6;width:100%;text-align:center;background:#26213dcd;color:#fff3df;font:12px/29px system-ui}#demo a{color:#ffdaa1;padding:6px 12px}body.cinema #demo{display:none}</style><div id="demo">本機範例 · ${name}　未連雲端<a href="/${a?'b':'a'}">切換成${a?'小滿':'小嶼'} ⇄</a></div><canvas id="view"`)
+    .replace('</script></html>',"\n$('#login16').requestSubmit()\n</script></html>")
+  if(/supabase\.co|esm\.sh|sb_publishable_|type="password"/.test(html))throw Error('preview isolation failed')
+  return html
+}
+async function start(port=0) {
+  const db=await fixture()
+  const server=createServer(async (req,res)=>{
+    const base='127.0.0.1:'+server.address().port
+    res.setHeader('Cache-Control','no-store')
+    res.setHeader('Content-Security-Policy',"default-src 'none'; connect-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; form-action 'none'; frame-ancestors 'none'")
+    try{
+      if(req.headers.host!==base)throw Error()
+      if(req.method==='GET'&&['/','/a','/b'].includes(req.url)){
+        res.setHeader('Content-Type','text/html;charset=utf-8')
+        return res.end(page(req.url))
+      }
+      if(req.method==='POST'&&req.url==='/data'&&req.headers.origin==='http://'+base&&req.headers['content-type']==='application/json'){
+        let body=''
+        req.setEncoding('utf8')
+        for await(const chunk of req){body+=chunk;if(body.length>10000)throw Error()}
+        res.setHeader('Content-Type','application/json')
+        return res.end(JSON.stringify(await execute(db,JSON.parse(body))))
+      }
+      res.writeHead(404).end()
+    }catch{res.writeHead(400).end('Local preview unavailable')}
+  })
+  await new Promise(resolve=>server.listen(port,'127.0.0.1',resolve))
+  return {url:'http://127.0.0.1:'+server.address().port,close:async()=>{server.close();await db.close()}}
+}
+module.exports={start}
+if(require.main===module)start(Number(process.argv[2]||8082)).then(({url})=>console.log(url+'/a'))
