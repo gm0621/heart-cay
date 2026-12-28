@@ -76,6 +76,22 @@ test('only the viewer hides a bottle, only its author can recall it', async t =>
   assert.equal(await open(capsule), false)
   assert.equal(await manage(capsule, 'recall'), false)
   await manage(first, 'hide')
+  // Upgrade a populated inbox, including viewer-specific state, in place.
+  await db.query("insert into public.heart_letters(id,sender,recipient,body,bottle) values($1,'B','A','old bottle',true)",[id(8)])
+  assert.equal(await manage(id(8),'recall'),true)
+  const snapshot = async () => {
+    const result = []
+    for (const viewerId of [alice,bob,other]) {
+      await viewer(viewerId)
+      result.push([await value('public.heart_access()'),await state(),await letters()])
+    }
+    return result
+  }
+  const before = await snapshot()
+  await db.exec('reset role')
+  await migrate('202612280002_shared_island')
+  await db.exec('set role authenticated')
+  assert.deepEqual(await snapshot(),before)
   await viewer(alice)
   assert.equal(await manage(normal, 'recall'), false)
   assert.equal(await manage(first, 'recall'), true)
@@ -93,5 +109,7 @@ test('only the viewer hides a bottle, only its author can recall it', async t =>
   assert.equal(await state(), null)
   assert.equal(await manage(reply, 'hide'), false)
   await db.exec('reset role')
-  assert.deepEqual(await letters(), originals)
+  const stored=await letters()
+  assert.deepEqual(stored.slice(0,4), originals)
+  assert.equal(stored[4].body,'old bottle')
 })

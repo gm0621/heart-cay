@@ -13,7 +13,7 @@ aside button,nav{background:#20264182}header{text-shadow:0 1px 6px #382438ab}out
 @media(max-width:370px){aside button{min-width:38px;height:38px}}
 </style>
 <canvas id="view" aria-label="可以拖曳旋轉的心形小島"></canvas>
-<header><small>ÎLE D’AMOUR</small><h1>心嶼</h1><p>有你的地方，時間慢了一點。</p><span id="days"></span></header>
+<header><small>ÎLE D’AMOUR</small><h1>心嶼</h1><p>有你的地方，時間慢了一點。</p><span id="days"></span><button id="treeLink" aria-haspopup="dialog" aria-controls="together"><span aria-hidden="true">♥</span><b>0%</b> 愛情之樹 <i aria-hidden="true">›</i></button></header>
 <aside aria-label="小島工具">
 <button id="book16" title="信匣、漂流瓶與紀念日" aria-haspopup="dialog" aria-controls="journal16">
 <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m3 6 9 7 9-7"/></svg>信匣<span id="mailCount" hidden></span></button>
@@ -40,7 +40,7 @@ canvas{-webkit-touch-callout:none;-webkit-user-select:none}
 </style>
 <button id="hint" hidden aria-label="心動手冊"><svg viewBox="0 0 40 40"><defs><clipPath id="glass"><path d="M20 36C13 30 1 22 2 12C3 2 15 1 20 9C25 1 37 2 38 12C39 22 27 30 20 36Z"/></clipPath></defs><g clip-path="url(#glass)"><rect width="40" height="40" fill="#ffc5b84d"/><rect id="liquid" width="40" height="40" y="36" fill="#fa5975"/><ellipse cx="11" cy="10" rx="5" ry="2.5" transform="rotate(-32 11 10)" fill="#fffa"/></g><path stroke="#ffe6ce" d="M20 36C13 30 1 22 2 12C3 2 15 1 20 9C25 1 37 2 38 12C39 22 27 30 20 36Z"/></svg><span id="percent">0%</span><span>心動互動　›</span></button>
 <dialog id="moments" aria-label="心動手冊"><button id="closeMom" aria-label="關閉心動手冊">×</button><h2>心動時刻</h2><p id="progress10"></p>
-<div class="grid" id="actions10"></div><p>每次互動增加 10%，點亮的驚喜可以重播。</p><div id="rewards"></div><p>靜靜待一會兒，兩人會偷偷互動。進度只保存在此瀏覽器。</p></dialog><style>
+<div class="grid" id="actions10"></div><p>每次互動增加 10%，點亮的驚喜可以重播。</p><div id="rewards"></div><p id="momentSave"></p><button id="momentTree">愛情之樹　›</button></dialog><style>
 aside{gap:8px;align-items:center}
 aside :is(#open,#book16){gap:7px;padding:0 16px;font-weight:550;letter-spacing:1px;white-space:nowrap}
 #book16{position:relative;background:#ffebcd;color:#603447;border-color:#fff1d1;box-shadow:0 3px 14px #461f3828}
@@ -275,7 +275,7 @@ dialog .home19{margin:12px 0 0;width:100%;min-height:44px;border-radius:14px;jus
 <h2><button type="button" id="chooseBox" aria-controls="boxChoices" aria-expanded="false"><span id="inboxTitle">信匣</span> <span aria-hidden="true">⌄</span></button></h2>
 <p id="status16" role="status"></p>
 <button id="exit16" aria-label="關閉信匣">×</button></div>
-<div id="boxChoices" hidden><button id="local16">本機信匣</button><button id="shared16">共同信匣</button><button id="paper" aria-haspopup="dialog">漂流瓶</button></div>
+<div id="boxChoices" hidden><button id="local16">本機信匣</button><button id="shared16">共同信匣</button><button id="paper" aria-haspopup="dialog">漂流瓶</button><button id="storyLink" aria-haspopup="dialog">回憶錄</button></div>
 <p id="mailIssue" role="status" hidden></p>
 <form id="login16" hidden><label>登入信箱<input required type="email" autocomplete="username" maxlength="254"></label><label>密碼<input required type="password" autocomplete="current-password"></label><button class="accent">登入共同信匣</button></form>
 <div id="mailList"><div id="letters16"></div><div id="sealed18" hidden></div>
@@ -374,7 +374,59 @@ dialog .home19{margin:12px 0 0;width:100%;min-height:44px;border-radius:14px;jus
 <h2>島上的這一刻</h2><video controls playsinline muted></video>
 <div class="grid"><a id="getClip">下載影片</a><button id="closeClip">回到小島</button></div>
 </dialog>
-<dialog id="postcard"><h2>這一刻的心嶼</h2><img id="capture" alt="心嶼風景照" style="display:block;width:100%;max-height:54dvh;object-fit:contain;user-select:auto;-webkit-touch-callout:default"><p>可長按圖片儲存，或點下方下載 PNG。</p><div class="grid"><a id="getPhoto" style="background:#ffe0af;color:#57312e;border-radius:24px;display:grid;place-items:center;text-decoration:none">下載 PNG</a><button id="dismiss">回到島上</button></div></dialog><button id="leave">結束環島</button><div id="toast" role="status" hidden></div><script>
+<dialog id="postcard"><h2>這一刻的心嶼</h2><img id="capture" alt="心嶼風景照" style="display:block;width:100%;max-height:54dvh;object-fit:contain;user-select:auto;-webkit-touch-callout:default"><p>可長按圖片儲存，或點下方下載 PNG。</p><div class="grid"><a id="getPhoto" style="background:#ffe0af;color:#57312e;border-radius:24px;display:grid;place-items:center;text-decoration:none">下載 PNG</a><button id="dismiss">回到島上</button></div></dialog><button id="leave">結束環島</button><div id="toast" role="status" hidden></div><link rel="stylesheet" href="./together.css">
+<dialog class="station" id="together" aria-labelledby="treeTitle">
+ <div class="grove">
+  <div class="groveSky" aria-hidden="true"></div>
+  <button class="closeSheet" id="closeTree" aria-label="離開愛情之樹" autofocus>×</button>
+  <button id="treeFruit" aria-label="打開樹上的回憶"><canvas id="sapling" aria-hidden="true" width="360" height="300"></canvas></button>
+  <div class="groveTitle"><small>HEART CAY</small><h2 id="treeTitle">愛情之樹</h2><span id="growthName"></span></div>
+ </div>
+ <div id="treeTabs" role="group" aria-label="我們的小島">
+  <button data-pane="grow"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21V10M12 16C5 16 3 12 3 8q9 0 9 8ZM12 12Q12 3 21 3q0 9-9 9Z"/></svg>成長</button>
+  <button data-pane="ticket"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5h20v4a3 3 0 0 0 0 6v4H2v-4a3 3 0 0 0 0-6ZM15 6v2m0 3v2m0 3v2"/></svg>驚喜券</button>
+  <button data-pane="beat"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 10C1 4 8 2 12 7c4-5 11-3 10 3m-18 5 8 6 8-6M1 12h6l2-3 3 7 3-6 1 2h7"/></svg>同步心跳</button>
+  <button data-pane="story"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6q-4-3-10-1v14q5-2 10 1 5-3 10-1V5q-6-2-10 1v14"/></svg>回憶錄</button>
+ </div>
+ <div id="gardenBody">
+  <div id="treeMessage" role="status" hidden></div>
+  <div id="growPane">
+   <div class="twigRow"><strong id="treeMeter">共同甜蜜度</strong><b id="treePercent"></b></div>
+   <div class="sugar"><div></div></div>
+   <p id="nextTreat"></p>
+   <button id="treeActions" class="plum">一起累積甜蜜度　＋10%</button>
+   <div id="branching"><div class="twigRow"><strong>成長足跡</strong><span id="toGo"></span></div>
+   <ol id="stages"></ol></div>
+  </div>
+  <div id="ticketPane" hidden>
+   <strong>甜蜜驚喜券</strong>
+   <p>每次滿 100% 隨機獲得一張。誰都能送，只有收到的人能兌換一次。</p>
+   <div id="coupons"></div>
+  </div>
+  <div id="beatPane" hidden>
+   <strong id="presence"></strong>
+   <p>兩人同時按住愛心 3 秒，為樹添一顆心。</p>
+   <div class="heartPair"><div id="myBeat" class="partnerBeat"><span aria-hidden="true">♥</span>我</div>
+   <button id="pulse" aria-label="按住同步心跳" aria-pressed="false"><svg viewBox="0 0 100 92" aria-hidden="true"><path d="M50 88C35 75 4 54 4 28C4 3 35-4 50 17C65-4 96 3 96 28C96 54 65 75 50 88Z"/><path d="M16 42h18l7-12 9 26 9-19 5 5h20"/></svg><span>按住</span></button>
+   <div id="otherBeat" class="partnerBeat"><span aria-hidden="true">♥</span>對方</div></div>
+   <div id="pulseStatus" role="status"></div>
+   <!-- local-partner -->
+  </div>
+  <div id="storyPane" hidden>
+   <div class="twigRow"><strong>我們的回憶錄</strong><button id="addMemory">＋ 記一筆</button></div>
+   <form id="memoryForm" hidden>
+    <label for="memoryText">把今天留在樹上，兩個人都看得到。</label>
+    <textarea id="memoryText" required rows="3" maxlength="120" placeholder="今天想記住的那一刻…" ></textarea>
+    <div class="twigRow"><button type="button" id="noMemory">取消</button><button class="plum">存入回憶錄</button></div>
+   </form>
+   <ol id="timeline"></ol>
+  </div>
+  <div id="treeLogin" hidden><p>登入共同信匣後，就能一起養樹、送券、同步心跳和寫回憶。首次登入會沿用兩人較高的本機進度。</p><button class="plum">登入共同信匣</button></div>
+  <div class="twigRow" id="treeFooter"><span id="treeSync" data-saved="已存到共同小島"></span><button id="refreshTree">重新同步</button></div>
+ </div>
+</dialog>
+<script src="./together.js"></script>
+<script>
 const $=x=>document.querySelector(x), c=$('canvas'),g=c.getContext('2d'),B=[$('#focus'),$('#pause'),...document.querySelectorAll('nav button,footer button')],pi=Math.PI,{cos,sin,abs,pow}=Math;
 function icon(i,d){B[i].querySelector('svg')?.remove();B[i].insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>');B[i].ariaLabel=B[i].title||B[i].textContent}
 let paths=['M12 21L3 12C-2 5 7 0 12 7C17 0 26 5 21 12Z','M8 5V19M16 5V19','M5 12H19M12 5V19','M5 12H19','M4 4V10H10M4 10A8.5 8.5 0 1 1 5 17','M2 16H22M6 20H18M6 16A6 6 0 0 1 18 16M12 3V6M3 7L5 9M21 7L19 9','M17 12A5 5 0 1 1 7 12A5 5 0 1 1 17 12M12 2V4M12 20V22M2 12H4M20 12H22M5 5L6 6M18 18L19 19M5 19L6 18M18 6L19 5','M2 15H22M5 19H19M6 15A6 6 0 0 1 18 15M12 2V6M10 4L12 6L14 4','M20 15A9 9 0 0 1 9 4A9 9 0 1 0 20 15ZM17 3V9M14 6H20'];paths.forEach((d,i)=>icon(i,d))
@@ -389,9 +441,9 @@ let palettes=[
 function choose(i){if(i===3)meteor=t;mode=i;B.slice(5).forEach((b,j)=>b.setAttribute('aria-pressed',i==j));$('output').textContent=['06:15　·　晨光微醺','14:20　·　晴空蔚藍','18:10　·　落日餘暉','21:30　·　繁星入海'][i]}
 let act=-100,kind=0,idle=0,tap=null,counter=0,speech='',look=0,lean=0,hug=0
 function near(){soundFX('near');B[0].ariaLabel=B[0].title="回到全島";Z=Math.min(7.35,Math.max(4,H/W*3.35));F=1;E=.3;idle=t;document.body.classList.add('near');$('#focus span').textContent='回到全島';$('#hint').hidden=false}
-let points=0,petals=-100,pairTime=-100,cloudTime=-100,finalTime=-100,eventAt=-100,reward=0,queued=0,pose=0,pressTimer,tapTimer,taps=0,lastWord=-1
+let localPoints=0,sharedRounds=0,points=0,petals=-100,pairTime=-100,cloudTime=-100,finalTime=-100,eventAt=-100,reward=0,queued=0,pose=0,pressTimer,tapTimer,taps=0,lastWord=-1
 const heartsKey='heartCay.moments.10'
-try{points=Math.max(0,Math.min(100,Math.floor(Number(localStorage.getItem(heartsKey))||0)))}catch{}
+try{localPoints=points=Math.max(0,Math.min(100,Math.floor(Number(localStorage.getItem(heartsKey))||0)))}catch{}
 const acts10=[['對望','點男生'],['依偎','點女生衣服'],['擁抱','點愛心'],['牽緊手','點兩人的手'],['親臉頰','點女生臉頰'],['親吻','長按愛心'],['送玫瑰','連點愛心三下'],['送禮物','長按男生'],['撥髮','點女生頭髮'],['摸摸頭','點我或等待片刻'],['吻額頭','點我，靠近一點']]
 const rewards10=['相視','花雨','海豚','心雲','告白']
 const talk10=[
@@ -400,9 +452,11 @@ const extra10=['我想把今天收藏起來。','嗯，這裡剛好是我的位�
 let words10=[]
 function update10(){
  $('#liquid').setAttribute('y',36-points*.33);$('#percent').textContent=points+'%'
- $('#progress10').textContent='心動值 '+points+'%　·　點選動作，或直接碰觸畫面'
+ $('#treeLink b').textContent=points+'%'
+ $('#momentSave').textContent=sharedRounds?'甜蜜度重新累積，解鎖的時刻都可以重播。':'在愛情之樹登入，就能與對方共同累積。'
+ $('#progress10').textContent='甜蜜度 '+points+'%　·　點選動作，或直接碰觸畫面'
  $('#moment').textContent='♡　心動時刻　'+points+'%'
- $('#rewards').innerHTML=rewards10.map((name,k)=>'<button data-stage="'+(k+1)+'" '+(points<(k+1)*20?'disabled':'')+'>'+((k+1)*20)+'%<br>'+name+'</button>').join('')
+ $('#rewards').innerHTML=rewards10.map((name,k)=>'<button data-stage="'+(k+1)+'" '+(!sharedRounds&&points<(k+1)*20?'disabled':'')+'>'+((k+1)*20)+'%<br>'+name+'</button>').join('')
 }
 $('#actions10').innerHTML=acts10.map(([name,hint],i)=>'<button data-action="'+i+'">'+name+'<em>'+hint+'</em></button>').join('')
 update10()
@@ -411,8 +465,9 @@ $('#closeMom').onclick=()=>popup()
 $('#actions10').onclick=ev=>{let btn=ev.target.closest('button');if(btn){popup();reset();near();interact(+btn.dataset.action)}}
 $('#rewards').onclick=ev=>{let btn=ev.target.closest('button');if(btn&&!btn.disabled){popup();awake();show10(+btn.dataset.stage)}}
 function add10(){
+ if(user16){together.act(kind===2?'hug':'touch');return}
  if(points>=100)return
- points=Math.min(100,points+10);update10()
+ localPoints=points=Math.min(100,points+10);update10()
  try{localStorage.setItem(heartsKey,String(points))}catch{}
  if(points%20===0)queued=points/20
 }
@@ -430,7 +485,7 @@ function interact(i){
  if(stop)B[1].click()
  if(!F){reset();near()}
  finalTime=-100
- if(queued===5){show10(5);return}
+ if(queued===5){show10(5);if(user16)together.act(i===2?'hug':'touch');return}
  if(queued){let milestone=queued;queued=0;if(milestone===2)petals=t;info('已解鎖 · '+rewards10[milestone-1]+'，可在心動手冊重播')}
  kind=i;act=idle=t;counter++
  if(enabled&&[4,5,10].includes(i))bell(1318,.72,.095,fxBus,.08)
@@ -459,7 +514,7 @@ function feelings(){
  let visible=dt<duration-.6&&F&&speech&&!film
  let elapsed=t-finalTime
  if(elapsed>=0&&elapsed<12){
-  if(elapsed>=5&&!finaleWide){finaleWide=true;reset();clockSet(false);choose(3);party=meteor=t;soundFX('stars');petals=t}
+  if(elapsed>=5&&!finaleWide){finaleWide=true;reset();clockSet(false);choose(3);party=meteor=t;soundFX('stars');petals=t;together.fireworks()}
   let lines=['我曾經以為，最美的風景是夕陽。','直到我看見夕陽下的你。','往後的每一次日落，','我都想和你一起看。']
   speech=lines[elapsed<2.55?0:elapsed<5?1:elapsed<8?2:3];visible=true
  }else finaleWide=false
@@ -490,7 +545,7 @@ c.onpointerdown=r=>{if(film||quiet){tap=null;leave15();return}if(orbit){exitTour
 c.oncontextmenu=r=>r.preventDefault()
 // pointerup opens the dialog before the browser synthesizes a click at the same spot.
 c.addEventListener('touchend',ev=>{
- if(ev.cancelable&&(seaPost.open||journal.open))ev.preventDefault()
+ if(ev.cancelable&&(seaPost.open||journal.open||$('#together').open))ev.preventDefault()
 },{passive:false})
 c.onpointerup=r=>{clearTimeout(pressTimer)
  if(recording){tap=null;return}
@@ -498,6 +553,7 @@ c.onpointerup=r=>{clearTimeout(pressTimer)
  tap=null
  if(!orbit&&z<=1.55&&f<=.1&&Math.hypot(r.x-bottleXY[0],r.y-bottleXY[1]+12)<29){dock18();return}
  let [u,v]=pt(0,191),x=(r.x-W/2)/S-u,y=(r.y-H*(.525+.075*f))/S-v
+ if(!treeOn&&f<.15&&together.hit(x+u,y+v))return
  let [cx,cy]=pt(166,-45)
  if(Math.abs((x+u-cx)*S)<Math.max(22,51*S)&&Math.abs((y+v-cy+39)*S)<Math.max(22,44*S)&&!(abs(x)<34&&y>-80&&y<19)){soundFX('letter');open16(!!user16);return}
  if(abs(x)<Math.max(34,22/S)&&y>-80-6/S&&y<19+6/S){
@@ -509,7 +565,7 @@ c.onpointerup=r=>{clearTimeout(pressTimer)
  else if(y< -40)interact(8)
  else if(y< -23&&y> -34&&x>4&&x<24)interact(4)
  else interact(1)
- }else if(mode===3&&r.y<H*.29){awake();meteor=t;party=t;soundFX('stars')}
+ }else if(mode===3&&r.y<H*.29){awake();meteor=t;party=t;soundFX('stars');together.fireworks()}
 }
 c.onpointermove=r=>{let p=pts.get(r.pointerId);if(!p)return;if(tap&&Math.hypot(r.x-tap[0],r.y-tap[1])>7){tap=null;clearTimeout(pressTimer)}else if(tap)return;idle=t;let d=pts.size>1&&dist();pts.set(r.pointerId,[r.x,r.y]);if(d)zoom(dist()/d);else{A+=(r.x-p[0])*.008;E=Math.min(.86,Math.max(.19,E+(r.y-p[1])*.003))}}
 c.onlostpointercapture=c.onpointercancel=r=>{clearTimeout(pressTimer);pts.delete(r.pointerId);tap=null};c.onwheel=r=>zoom(Math.exp(-r.deltaY*.001))
@@ -633,6 +689,7 @@ function cabin17(){
  if(darkness>.1){glow(-9,-51,31,36,'#ffbe534a');glow(-9,6,31,9,'#ffb64993')}
 }
 function garden(add){
+ if(!treeOn)add(0,-18,0,together.paint)
  add(166,-45,0,cabin17)
  for(let s of [-1,1]){
  for(let i=0;i<26;i++){
@@ -1453,7 +1510,8 @@ async function sync16(){
  try{
  const access=await db.rpc('heart_access')
  if(job!==job16)return
- if(access.error||access.data!==true){online16=[];unread18.clear();locked18=[];hiddenBottles=null;throw Error()}
+ if(access.error||access.data!==true){together.disconnect();online16=[];unread18.clear();locked18=[];hiddenBottles=null;throw Error()}
+ together.connect(db)
  let all=[]
  for(;;){
  let {data,error}=await db.from('heart_letters').select('*').order('created_at',{ascending:false}).order('id',{ascending:false}).range(all.length,all.length+199)
@@ -1535,7 +1593,7 @@ $('#login16').onsubmit=async e=>{
  if(error||!data.user)throw Error()
  const access=await db.rpc('heart_access')
  if(access.error||access.data!==true)throw Error()
- db16=db;user16=data.user;form.reset();error16='';await sync16();if(journal.open&&cloud16&&user16){boxChooser(false);if(after18==='sea')dock18();else if(after18==='compose')compose18();after18=false}
+ db16=db;user16=data.user;together.connect(db);form.reset();error16='';await sync16();if(journal.open&&cloud16&&user16){if(together.returnToTree())return;boxChooser(false);if(after18==='sea')dock18();else if(after18==='compose')compose18();after18=false}
  }catch{
  if(db)db.auth.signOut({scope:'local'}).catch(()=>{})
  if(cloud16){
@@ -1546,7 +1604,7 @@ $('#login16').onsubmit=async e=>{
  }finally{form.elements[1].value='';btn.disabled=false}
 }
 $('#logout16').onclick=()=>{
- const db=db16;++job16;clearFeedback();user16=db16=null;online16=[];hiddenBottles=null;unread18.clear();locked18=[];stamp18='';refresh18()
+ const db=db16;++job16;clearFeedback();user16=db16=null;together.disconnect();online16=[];hiddenBottles=null;unread18.clear();locked18=[];stamp18='';refresh18()
  clearCloudNote()
  $('#memory').reset();$('#letters16').replaceChildren();$('#hiddenMail div').replaceChildren();$('#seaLabel').textContent='';$('#last18').textContent='';error16='';open16(true)
  if(db)db.auth.signOut({scope:'local'}).catch(()=>{})
@@ -1603,7 +1661,7 @@ setInterval(()=>{if(clockOn)syncClock();days()},15000)
 function awake(){if(stop)B[1].click()}
 $('#tree').onclick=()=>{treeOn=!treeOn;$('#tree').setAttribute('aria-pressed',treeOn);popup();reset();if(treeOn){soundFX('tree');clockSet(false);choose(3);awake()}}
 function celebrate(){soundFX('stars');awake();clockSet(false);choose(3);reset();party=t;meteor=t}
-$('#wish').onclick=()=>{popup();celebrate()}
+$('#wish').onclick=()=>{popup();celebrate();together.fireworks()}
 function exitTour(){if(!orbit)return;orbit=false;document.body.classList.remove('cinema');reset()}
 $('#tour').onclick=()=>{popup();awake();reset();orbit=true;$('#leave').textContent='結束環島';orbitStart=t;document.body.classList.add('cinema')}
 $('#leave').onclick=exitTour
@@ -2249,6 +2307,7 @@ function surf15(){
  tide.frequency.value=.126;v.gain.value=.078;sea15.gain.value=.12
  tide.connect(v);v.connect(sea15.gain);tide.start()
 }
+const together=createTogether()
 let last=0;document.addEventListener('visibilitychange',()=>last=performance.now())
 function loop(now){requestAnimationFrame(loop);if(document.hidden||now-last<(W<600&&!film?37:30))return;if(stop&&transition===1&&abs(Z-z)+abs(A-a)+abs(E-e)+abs(F-f)<.001&&now-last<200)return;let dt=Math.min(.1,(now-last)/1000);last=now;if(!stop)t+=dt;if(film)direct15();easeScene(dt);let k=1-Math.exp(-dt*7);a+=(A-a)*k;e+=(E-e)*k;z+=(Z-z)*k;f+=(F-f)*k;draw()}requestAnimationFrame(loop)
 </script></html>

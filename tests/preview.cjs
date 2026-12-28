@@ -7,7 +7,7 @@ const { join } = require('node:path')
 const read = file => readFileSync(join(__dirname, '..', file), 'utf8')
 const id = n => '00000000-0000-4000-8000-' + String(n).padStart(12, '0')
 
-async function fixture() {
+async function fixture(seed=true) {
   const db = new PGlite()
   await db.exec(`
     create role anon;
@@ -18,7 +18,7 @@ async function fixture() {
     grant usage on schema auth to authenticated;
     insert into auth.users(id,email) values ('${id(1)}','a@example.invalid'), ('${id(2)}','b@example.invalid');
   `)
-  for(const file of ['202612270001_heart_letters','202612270002_bottles','202612280001_bottle_visibility']){
+  for(const file of ['202612270001_heart_letters','202612270002_bottles','202612280001_bottle_visibility','202612280002_shared_island']){
     await db.exec(read('supabase/migrations/'+file+'.sql'))
   }
   await db.exec(`
@@ -28,8 +28,19 @@ async function fixture() {
       ('${id(4)}','${id(1)}','小嶼','小滿','今天的海是蜜桃色的。路過的時候，想起你最喜歡這樣的傍晚。',current_date-99,true,now()-interval '1 day',null),
       ('${id(5)}','${id(2)}','小滿','小嶼','週末去看海好嗎？我帶咖啡，你決定在哪裡停下來。',current_date-99,false,now()-interval '2 days',null),
       ('${id(6)}','${id(1)}','小嶼','小滿','給未來的我們。',current_date-99,true,now()-interval '3 days',now()+interval '10 days');
-    set role authenticated;
   `)
+  if(seed)await db.exec(`
+    update heart_private.island set steps=49;
+    insert into heart_private.keepsakes(kind,happened,first_only) values
+      ('arrival',now()-interval '99 days','arrival'),('hug',now()-interval '97 days','hug'),
+      ('full',now()-interval '94 days','full');
+    insert into heart_private.vouchers(kind,earned,giver,given,used) values
+      (2,now()-interval '94 days',1,now()-interval '90 days',now()-interval '89 days'),
+      (0,now()-interval '5 days',2,now()-interval '4 days',null),
+      (4,now()-interval '3 days',1,now()-interval '2 days',null),
+      (6,now()-interval '1 day',null,null,null);
+  `)
+  await db.exec('set role authenticated')
   return db
 }
 
@@ -41,6 +52,7 @@ async function execute(db,{seat,op,p={}}) {
     const rpc=async (sql,args=[]) => (await tx.query('select '+sql+' as value',args)).rows[0].value
     if(op==='demo')return {user:{id:uid,email:seat+'@example.invalid'}}
     if(op==='heart_access')return rpc('public.heart_access()')
+    if(op==='heart_island')return rpc('public.heart_island($1,$2,$3,$4)',[p.op,p.token,p.detail,p.full_view])
     if(op==='bottle_state')return rpc('public.bottle_state()')
     if(op==='bottle_open')return rpc('public.bottle_open($1)',[p.mid])
     if(op==='bottle_manage')return rpc('public.bottle_manage($1,$2)',[p.mid,p.action])
@@ -74,6 +86,28 @@ function mockClient(){
     }
   }
 }
+// Only in this loopback fixture. A mouse cannot press in two windows at once.
+function demoPartner(){
+  const button=document.querySelector('#demoPartner')
+  button.onclick=async()=>{
+    const token=crypto.randomUUID(),seat=location.pathname==='/b'?'a':'b'
+    const call=op=>fetch('/data',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({seat,op:'heart_island',p:{op,token,detail:'',full_view:false}})})
+    const start=Date.now()
+    button.disabled=true
+    try{
+      while(Date.now()-start<14000&&document.querySelector('#together[open] #beatPane:not([hidden])')){
+        button.textContent='範例搭檔正按著，換你了'
+        await call('pulse')
+        await new Promise(r=>setTimeout(r,350))
+      }
+    }finally{
+      await call('release')
+      button.textContent='邀請範例搭檔一起按'
+      button.disabled=false
+    }
+  }
+}
 function page(path){
   const a=path!=='/b',name=a?'小嶼':'小滿'
   const html=read('index.html')
@@ -82,7 +116,9 @@ function page(path){
     .replace(/<form id="login16"[^\n]+/,`<form id="login16" hidden><input type="hidden"><input type="hidden"><button class="accent">進入範例信匣 · ${name}</button></form>`)
     .replace('使用心嶼專用的信箱與密碼登入。重新整理後需再次登入。','這裡只有範例信件，不會連線到正式信匣。')
     .replace('<canvas id="view"',`<style>header,aside{top:max(39px,6vh)}#demo{position:fixed;top:0;z-index:6;width:100%;text-align:center;background:#26213dcd;color:#fff3df;font:12px/29px system-ui}#demo a{color:#ffdaa1;padding:6px 12px}body.cinema #demo{display:none}</style><div id="demo">本機範例 · ${name}　未連雲端<a href="/${a?'b':'a'}">切換成${a?'小滿':'小嶼'} ⇄</a></div><canvas id="view"`)
-    .replace('</script></html>',"\n$('#login16').requestSubmit()\n</script></html>")
+    .replace('<!-- local-partner -->','<button id="demoPartner">邀請範例搭檔一起按</button>')
+    .replace('已存到共同小島','已存到本機範例')
+    .replace('</script></html>',()=>";("+demoPartner.toString()+")()\n$('#login16').requestSubmit()\n</script></html>")
   if(/supabase\.co|esm\.sh|sb_publishable_|type="password"/.test(html))throw Error('preview isolation failed')
   return html
 }
@@ -91,9 +127,13 @@ async function start(port=0) {
   const server=createServer(async (req,res)=>{
     const base='127.0.0.1:'+server.address().port
     res.setHeader('Cache-Control','no-store')
-    res.setHeader('Content-Security-Policy',"default-src 'none'; connect-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; form-action 'none'; frame-ancestors 'none'")
+    res.setHeader('Content-Security-Policy',"default-src 'none'; connect-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src data: blob:; media-src blob:; form-action 'none'; frame-ancestors 'none'")
     try{
       if(req.headers.host!==base)throw Error()
+      if(req.method==='GET'&&['/together.js','/together.css'].includes(req.url)){
+        res.setHeader('Content-Type',(req.url.endsWith('js')?'text/javascript':'text/css')+';charset=utf-8')
+        return res.end(read(req.url.slice(1)))
+      }
       if(req.method==='GET'&&['/','/a','/b'].includes(req.url)){
         res.setHeader('Content-Type','text/html;charset=utf-8')
         return res.end(page(req.url))
@@ -111,5 +151,5 @@ async function start(port=0) {
   await new Promise(resolve=>server.listen(port,'127.0.0.1',resolve))
   return {url:'http://127.0.0.1:'+server.address().port,close:async()=>{server.close();await db.close()}}
 }
-module.exports={start}
+module.exports={start,fixture,execute}
 if(require.main===module)start(Number(process.argv[2]||8082)).then(({url})=>console.log(url+'/a'))
