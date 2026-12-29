@@ -232,8 +232,14 @@ for(const engine of [chromium,webkit])test('shared garden · '+engine.name(),asy
   await shot('joined')
   await a.tap('#hint');await a.tap('#momentTree')
   await text(a,'#growthName','6 顆')
-  await tab(a,'story');await text(a,'#timeline','心跳同步了')
+  // The view can show cached data before its refresh finishes. Do not cancel
+  // a loopback request by reloading or going offline in the same frame.
+  const completed=op=>a.waitForEvent('requestfinished',request=>
+   request.url()===fixture.url+'/data'&&request.postDataJSON()?.p?.op===op)
+  await Promise.all([completed('visit'),tab(a,'story')])
+  await text(a,'#timeline','心跳同步了')
   assert.equal(await a.locator('#timeline li').filter({hasText:'心跳同步了'}).count(),1)
+  if(engine===webkit)await a.waitForFunction(()=>!document.querySelector('#demoPartner').disabled)
   await a.reload();await a.waitForSelector('#mailCount');await open(a)
   await text(a,'#growthName','6 顆')
   await tab(a,'ticket')
@@ -243,7 +249,8 @@ for(const engine of [chromium,webkit])test('shared garden · '+engine.name(),asy
   await a.tap('#exit16');await open(a)
   await a.waitForSelector('#treeLogin button')
   assert.equal(await a.locator('#timeline li,#coupons article').count(),0)
-  await a.tap('#treeLogin button');await a.tap('#login16 button')
+  await a.tap('#treeLogin button')
+  await Promise.all([completed('list'),completed('visit'),a.tap('#login16 button')])
   await text(a,'#growthName','6 顆')
   await a.context().setOffline(true)
   await a.tap('#refreshTree')
