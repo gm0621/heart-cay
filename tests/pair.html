@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-Hant"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>心嶼 · 本機雙人預覽</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;display:flex;flex-direction:column;align-items:center;min-height:100dvh;color:#553047;font:14px system-ui;background:radial-gradient(ellipse at 15% 85%,#fce5d6,transparent 55%),linear-gradient(135deg,#fff9ef,#eee6ee)}
+header{width:min(884px,96vw);display:flex;align-items:center;justify-content:space-between;padding:14px 6px 10px;gap:8px}
+strong{font:600 21px 'Songti TC',serif;letter-spacing:.06em}
+small{display:block;font:12px/1.6 system-ui;color:#7b5767;margin-top:4px}
+nav{display:flex;gap:2px;background:#fff9f4;border:1px solid #e8d1cb;padding:3px;border-radius:30px}
+button{border:none;border-radius:30px;background:transparent;color:#764257;font:600 14px system-ui;cursor:pointer;min-width:54px;padding:0 14px;min-height:40px}
+button[aria-pressed=true]{background:#893952;color:white}
+main{width:min(884px,96vw);display:flex;gap:18px;align-items:center;justify-content:center;flex:1;padding:0 0 14px}
+section{border-radius:26px;overflow:hidden;box-shadow:0 6px 24px #76345422;flex:1;max-width:435px;position:relative;background:#43304a}
+section[hidden]{display:none}
+iframe{display:block;width:100%;height:clamp(485px,calc(100dvh - 130px),900px);border:0}
+h2{display:flex;align-items:center;justify-content:center;gap:8px;margin:0;color:#fff9ec;height:36px;font:600 14px system-ui;letter-spacing:.08em}
+h2:before{content:"";width:8px;height:8px;background:#ffb48e;border-radius:50%}
+section+section{background:#313553}
+section+section h2:before{background:#91ddcc}
+@media(max-width:700px){
+ #both{display:none}
+ header{padding:9px 3px}
+ strong{font-size:18px}
+ button{padding:0 12px;min-height:44px}
+ main{padding-bottom:5px;width:100%}
+ iframe{height:calc(100dvh - 76px);min-height:390px}
+ section{border-radius:18px}
+ h2{display:none}
+ small{font-size:11px}
+}
+</style></head>
+<body>
+<header>
+<div><strong>心嶼 · 雙人預覽</strong><small>本機範例　未連雲端，推播僅模擬</small></div>
+<nav aria-label="選擇登島視角"><button data-mode="a">小嶼</button><button id="both" data-mode="both">雙人</button><button data-mode="b">小滿</button></nav>
+</header>
+<main><section id="a"><h2>小嶼</h2></section><section id="b"><h2>小滿</h2></section></main>
+<script>
+const narrow=matchMedia('(max-width:700px)')
+let selected='a'
+function view(mode){
+ if(mode!=='both')selected=mode
+ for(const b of document.querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.mode===mode)
+ for(const pane of document.querySelectorAll('section')){
+  const active=mode==='both'||mode===pane.id
+  pane.hidden=!active
+  if(!active){pane.querySelector('iframe')?.remove();continue}
+  if(!pane.querySelector('iframe')){
+   const frame=document.createElement('iframe')
+   frame.title=pane.textContent+'的小島'
+   frame.src='/'+pane.id+'#paired'
+   pane.append(frame)
+  }
+ }
+}
+if(location.hostname==='127.0.0.1'){
+ for(const b of document.querySelectorAll('button'))b.onclick=()=>view(b.dataset.mode)
+ const fit=()=>view(narrow.matches?selected:'both')
+ narrow.addEventListener('change',fit);fit()
+}
+</script></body></html>

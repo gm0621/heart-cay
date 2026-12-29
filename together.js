@@ -7,7 +7,7 @@ function createTogether(){
  const firsts={arrival:'第一次踏上共同小島',hug:'第一個擁抱',full:'甜蜜度第一次滿 100%',fireworks:'第一次在島上看煙火',beat:'我們的心跳同步了',bottle:'第一封瓶中信'}
  let state=null,session=null,pane='grow',press=null,timeout,offline=false,noticeTimer,comesFromTree=false
  let ticketKey='',storyKey='',drawn=-1,lastFire=false
- const total=()=>state?state.rounds+state.beats:0
+ const total=()=>state?.hearts??0
  const stage=n=>stages.filter(([goal])=>n>=goal).length
  const datePart=at=>new Date(new Date(at).getTime()+28800000).toISOString().slice(0,10)
  const label=at=>datePart(at).replaceAll('-',' / ')
@@ -39,7 +39,7 @@ function createTogether(){
   $('.sugar div').style.width=points+'%'
   $('#growthName').textContent='♥ '+n+' 顆　·　'+(stages[level-1]?.[2]||'等待萌芽')
   $('#stepsLeft').textContent=active?'再互動 '+Math.ceil((100-points)/10)+' 次可得':
-   user16?'等待同步共同進度':'登入後一起累積，滿 100% 可獲得愛心和驚喜券。'
+   user16?'等待同步共同進度':'登入後一起累積，滿 100% 可獲得驚喜券。'
   $('#treats').hidden=!active
   $('#lastRound').hidden=!(active&&state.rounds&&points===0)
   $('#treeActions').textContent=active?'選擇互動　＋10%':'心動時刻'
@@ -144,6 +144,14 @@ function createTogether(){
   for(const row of rows.sort((a,b)=>Date.parse(b.at)-Date.parse(a.at))){
    const item=el('li'),when=el('time',label(row.at))
    when.dateTime=row.at
+   if(row.kind==='paired'){
+    const btn=el('button','重播')
+    btn.className='pairReplay';btn.dataset.moment=row.gesture
+    btn.setAttribute('aria-label','重播'+pairCay.label(row.gesture))
+    btn.onclick=()=>pairCay.replay(row)
+    item.append(when,el('span',pairCay.caption(row.gesture)),btn)
+    list.append(item);continue
+   }
    item.append(when,row.count?'相伴的第 '+row.count+' 天':row.note||firsts[row.kind])
    if(row.count||row.kind==='beat'||row.kind==='full'){
     const link=el('a','下載紀念卡 ↓')
@@ -205,7 +213,7 @@ function createTogether(){
      data=await request(op,detail,token)
     }
     if(current!==session||!cayOnline())return null
-    const old=state,changed=offline||old?.points!==data.points||old?.rounds!==data.rounds||old?.beats!==data.beats
+    const old=state,changed=offline||old?.points!==data.points||old?.rounds!==data.rounds||old?.beats!==data.beats||old?.hearts!==data.hearts
     state={...old,...data};offline=false
     if(changed)updateMeter()
     if(old&&data.beats>old.beats&&sheet.open&&pane==='beat'){
@@ -213,11 +221,11 @@ function createTogether(){
     }else if(old&&data.rounds>old.rounds){
      if(sheet.open){
       // The growth pane already confirms a completed round below the meter.
-      if(pane!=='grow'||data.points!==0)message('甜蜜度滿 100%！愛心 ＋1，驚喜券 ＋1')
+      if(pane!=='grow'||data.points!==0)message('甜蜜度滿 100%！驚喜券 ＋1')
      }
      else if(!document.querySelector('dialog[open]')&&!film&&!recording){
       queued=5
-      info('甜蜜度滿 100%　愛心 ＋1　驚喜券 ＋1',{round:true})
+      info('甜蜜度滿 100%　驚喜券 ＋1',{round:true})
      }
     }else if(['touch','hug'].includes(op)&&data.points&&data.points%20===0&&!sharedRounds&&queued!==5)queued=data.points/20
     if(sheet.open)refresh()

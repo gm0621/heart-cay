@@ -7,7 +7,7 @@ const { join } = require('node:path')
 const read = file => readFileSync(join(__dirname, '..', file), 'utf8')
 const id = n => '00000000-0000-4000-8000-' + String(n).padStart(12, '0')
 
-async function fixture(seed=true) {
+async function fixture(seed=true,beforeMoments) {
   const db = new PGlite()
   await db.exec(`
     create role anon;
@@ -43,6 +43,8 @@ async function fixture(seed=true) {
   `)
   await db.exec(read('supabase/migrations/202612280004_island_notices.sql'))
   await db.exec(read('supabase/migrations/202612280005_notice_read_all.sql'))
+  if(beforeMoments)await beforeMoments(db)
+  await db.exec(read('supabase/migrations/202612290001_mutual_moments.sql'))
   await db.exec('set role authenticated')
   return db
 }
@@ -55,6 +57,7 @@ async function execute(db,{seat,op,p={}}) {
     const rpc=async (sql,args=[]) => (await tx.query('select '+sql+' as value',args)).rows[0].value
     if(op==='demo')return {user:{id:uid,email:seat+'@example.invalid'}}
     if(op==='heart_access')return rpc('public.heart_access()')
+    if(op==='heart_moment')return rpc('public.heart_moment($1,$2,$3)',[p.op,p.gesture_key||null,p.token||null])
     if(op==='heart_island')return rpc('public.heart_island($1,$2,$3,$4)',[p.op,p.token,p.detail,p.full_view])
     if(op==='heart_alert')return rpc('public.heart_alert($1,$2)',[p.op,p.params])
     if(op==='heart_alert_seen_all')return rpc('public.heart_alert_seen_all($1,$2)',[p.through_at,p.device_endpoint??null])
@@ -104,6 +107,10 @@ function mockClient(url,key,{auth}){
 }
 // Only in this loopback fixture. A mouse cannot press in two windows at once.
 function demoPartner(){
+  if(location.hash==='#paired'&&parent!==window){
+    document.getElementById('demo').remove()
+    document.querySelector('style[data-demo]').remove()
+  }
   const button=document.querySelector('#demoPartner')
   button.onclick=async()=>{
     const token=crypto.randomUUID(),seat=cfg16.demoSeat==='b'?'a':'b'
@@ -164,7 +171,7 @@ function page(path){
     .replace(/<form id="login16"[^\n]+?(?=<label class="rememberCay")/,'<form id="login16" hidden><input type="hidden"><input type="hidden">')
     .replace('<button class="accent">登入共同信匣</button>',`<button class="accent">進入範例信匣 · ${name}</button>`)
     .replace('使用心嶼專用的信箱與密碼登入。','這裡只有範例信件，不會連線到正式信匣。')
-    .replace('<canvas id="view"',`<style>body header,body aside{top:max(39px,5dvh)}#demo{position:fixed;top:0;z-index:6;width:100%;text-align:center;background:#26213dcd;color:#fff3df;font:12px/29px system-ui}#demo a{color:#ffdaa1;padding:6px 12px}body.cinema #demo{display:none}</style><div id="demo">本機範例 · ${name}　未連雲端<a href="${partner}">切換成${a?'小滿':'小嶼'} ⇄</a></div><canvas id="view"`)
+    .replace('<canvas id="view"',`<style data-demo>body header,body aside{top:max(39px,5dvh)}#demo{position:fixed;top:0;z-index:6;width:100%;text-align:center;background:#26213dcd;color:#fff3df;font:12px/29px system-ui}#demo a{color:#ffdaa1;padding:6px 12px}body.cinema #demo{display:none}</style><div id="demo">本機範例 · ${name}　未連雲端<a href="${partner}">切換成${a?'小滿':'小嶼'} ⇄</a></div><canvas id="view"`)
     .replace('const alertsCay=createNotices()',()=>';('+previewNotifications.toString()+')()\nconst alertsCay=createNotices()')
     .replace('<!-- local-partner -->','<button id="demoPartner">邀請範例搭檔一起按</button>')
     .replace('已存到共同小島','已存到本機範例')
@@ -172,8 +179,11 @@ function page(path){
   if(/supabase\.co|esm\.sh|sb_publishable_|type="password"/.test(html))throw Error('preview isolation failed')
   return html
 }
-async function start(port=0,seed=true,notices=false) {
+async function start(port=0,seed=true,notices=false,paired=false) {
   const db=await fixture(seed)
+  if(paired){
+    for(let i=0;i<8;i++)await execute(db,{seat:'b',op:'heart_moment',p:{op:'send',gesture_key:'miss',token:id(100+i)}})
+  }
   if(notices){
     // Only the explicitly requested interactive demo. These are fictional, actionable events.
     await execute(db,{seat:'b',op:'insert',p:{id:id(21),sender:'小滿',recipient:'小嶼',body:'今晚的月亮很好看，留一半月光給你。',bottle:true}})
@@ -182,17 +192,28 @@ async function start(port=0,seed=true,notices=false) {
     await db.exec("reset role; update heart_private.notices set due=now()-case kind when 'miss' then interval '3 minutes' when 'gift' then interval '9 minutes' else interval '25 minutes' end; set role authenticated")
     await db.exec("reset role; insert into heart_private.vouchers(kind,earned) values(2,now()),(4,now()),(6,now());set role authenticated")
   }
+  const streams=new Set()
   let revision='',available=true,allowed=true
-  const files=new Set(['home.css','notices.js','notices.css','pwa.js','pwa.css','sw.js','manifest.webmanifest','together.js','together.css','icons/heart-180.png','icons/heart-192.png','icons/heart-512.png'])
+  const files=new Set(['home.css','moments.js','moments.css','notices.js','notices.css','pwa.js','pwa.css','sw.js','manifest.webmanifest','together.js','together.css','icons/heart-180.png','icons/heart-192.png','icons/heart-512.png'])
   const types={js:'text/javascript',css:'text/css',png:'image/png',webmanifest:'application/manifest+json'}
   const server=createServer(async (req,res)=>{
     if(!available){req.socket.destroy();return}
     const base='127.0.0.1:'+server.address().port
     res.setHeader('Cache-Control','no-store')
-    res.setHeader('Content-Security-Policy',"default-src 'none'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; form-action 'none'; frame-ancestors 'none'")
+    res.setHeader('Content-Security-Policy',"default-src 'none'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; form-action 'none'; frame-src 'self'; frame-ancestors 'self'")
     try{
       if(req.headers.host!==base)throw Error()
       const file=req.url.replace(/^\/(heart-cay\/)?/,'')
+      if(req.method==='GET'&&req.url==='/pair'){
+        res.setHeader('Content-Type','text/html;charset=utf-8')
+        return res.end(read('tests/pair.html'))
+      }
+      if(req.method==='GET'&&req.url==='/tick'){
+        res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-store'})
+        streams.add(res);res.write(': ready\n\n')
+        res.on('close',()=>streams.delete(res))
+        return
+      }
       if(req.method==='HEAD'&&file==='manifest.webmanifest')return res.writeHead(200).end()
       if(req.method==='GET'&&files.has(file)){
         res.setHeader('Content-Type',types[file.split('.').pop()])
@@ -210,7 +231,10 @@ async function start(port=0,seed=true,notices=false) {
         res.setHeader('Content-Type','application/json')
         const request=JSON.parse(body)
         if(request.op==='heart_access'&&!allowed)return res.end('false')
-        return res.end(JSON.stringify(await execute(db,request)))
+        const data=await execute(db,request)
+        res.end(JSON.stringify(data))
+        if(request.op==='heart_moment'&&data.changed)for(const client of streams)client.write('data: refresh\n\n')
+        return
       }
       res.writeHead(404).end()
     }catch{res.writeHead(400).end('Local preview unavailable')}
@@ -221,11 +245,11 @@ async function start(port=0,seed=true,notices=false) {
     setRevision(value){revision=value},
     setAvailable(value){available=value},
     setAccess(value){allowed=value},
-    close:async()=>{server.close();await db.close()}
+    close:async()=>{for(const client of streams)client.end();server.close();await db.close()}
   }
 }
 module.exports={start,fixture,execute}
 if(require.main===module){
- const notices=process.argv.includes('--notices')
- start(Number(process.argv[2]||8082),true,notices).then(({url})=>console.log(url+'/heart-cay/'+(notices?'#preview':'#app')))
+ const notices=process.argv.includes('--notices'),paired=process.argv.includes('--pair')
+ start(Number(process.argv[2]||8082),true,notices,paired).then(({url})=>console.log(url+(paired?'/pair':'/heart-cay/'+(notices?'#preview':'#app'))))
 }

@@ -32,14 +32,16 @@ aside button,nav{background:#20264182}header{text-shadow:0 1px 6px #382438ab}
 <footer aria-label="常用功能">
 <button id="book16" title="信匣、漂流瓶與紀念日" aria-haspopup="dialog" aria-controls="journal16">
 <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m3 6 9 7 9-7"/></svg>信匣<span id="mailCount" hidden></span></button>
-<button id="missYou">
+<div id="affection"><button id="missYou">
  <svg class="loveIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3 12C-3 4 7-1 12 6c5-7 15-2 9 6Z"/></svg>
  <svg class="undoIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4-6 6 6 6M3 10h11a7 7 0 0 1 7 7v2"/></svg>
  <span aria-live="polite" aria-atomic="true">想你了</span>
 </button>
+<button id="inviteToggle" aria-label="選擇心動邀請" aria-haspopup="dialog" aria-controls="inviteSheet" title="心動邀請"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button></div>
 <button id="open" title="時段、天氣、浪漫、留念與聲音" aria-haspopup="dialog" aria-controls="panel">
 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 3c1 7 2 8 9 9-7 1-8 2-9 9-1-7-2-8-9-9 7-1 8-2 9-9Z M19 1v6m-3-3h6m-3 13v5m-2.5-2.5h5"/></svg>特效</button>
 </footer>
+<button id="reunion" hidden></button>
 <div id="missFeedback" role="status" aria-live="polite" hidden></div>
 <nav aria-label="調整視角"><button title="放大"></button><button title="縮小"></button><button title="重置視角"></button></nav>
 <div id="tip">拖曳旋轉　·　點木屋讀信　·　點海上的漂流瓶拆信</div>
@@ -307,6 +309,33 @@ dialog.station{--ink:#3d3047;--soft:#705e73;--rule:#e6d9de;--paper:#fffaf4;--tin
 <div id="recallCheck" hidden><p>同步後雙方都看不到這封信，且無法還原。既有回信和已下載的備份會保留。</p>
 <div class="grid"><button id="backRecall">取消</button><button id="confirmRecall">確認收回</button></div></div>
 </dialog>
+<dialog id="inviteSheet" class="station" aria-labelledby="inviteTitle">
+ <div class="inviteDusk">
+  <svg viewBox="0 0 360 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+   <defs>
+    <linearGradient id="cayDusk" x1="0" y1="0" x2=".3" y2="1"><stop stop-color="#312d55"/><stop offset=".56" stop-color="#ab607d"/><stop offset="1" stop-color="#ffc794"/></linearGradient>
+    <linearGradient id="caySea" x2="0" y2="1"><stop stop-color="#af6484"/><stop offset="1" stop-color="#513250"/></linearGradient>
+   </defs>
+   <path fill="url(#cayDusk)" d="M0 0H360V120H0Z"/>
+   <circle cx="270" cy="89" r="37" fill="#ffdc9c" opacity=".24"/><circle cx="270" cy="89" r="27" fill="#ffe7b7"/>
+   <path d="M0 89H360V120H0Z" fill="url(#caySea)"/>
+   <path fill="#fbd0ac" d="M239 91h65l-42 3 25 2-17 2 26 2-51 3 32-5-20-2 22-3Z"/>
+   <path fill="#633752" d="M0 86q42-22 89 4H0M360 76q-23-1-41 8l-21 6h62"/>
+   <path fill="#432940" d="M0 95q53-12 104 6t125 12q50-12 131-10v20H0Z"/>
+   <g stroke="#ffeecb" stroke-width="1.2" stroke-linecap="round"><path d="M171 21v8m-4-4h8m48 4v4m-2-2h4m78 32v8m-4-4h8M202 53h4m-2-2v4"/><path d="M150 95h26m-11 4h30m7-6h11m85 4h17M116 92h16" opacity=".65"/></g>
+   <g class="twoHearts" stroke="#fff0d5" stroke-width="1.6" stroke-linejoin="round">
+    <path d="M251 79C213 66 218 41 234 45Q242 46 246 53C261 30 281 49 251 79Z" fill="#e65a77"/>
+    <path d="M272 84C243 60 264 47 274 62C292 48 305 71 272 84Z" fill="#ff9994"/>
+   </g>
+  </svg>
+  <div><small>HEART CAY</small><h2 id="inviteTitle">心動邀請</h2></div>
+  <button type="button" class="closeSheet" aria-label="關閉心動邀請">×</button>
+ </div>
+ <div id="inviteBody">
+  <div id="inviteChoices"></div>
+  <p id="inviteNote">想念不推播，其他邀請依設定通知。</p>
+ </div>
+</dialog>
 <dialog id="panel" aria-labelledby="fxTitle">
 <button id="close" aria-label="關閉特效">×</button><h2 id="fxTitle">島嶼特效</h2>
 <div id="fxTabs" role="tablist" aria-label="特效分類">
@@ -413,20 +442,19 @@ dialog.station{--ink:#3d3047;--soft:#705e73;--rule:#e6d9de;--paper:#fffaf4;--tin
   <div id="growPane">
    <div id="nextTreat">
     <div id="lastRound" role="status" hidden>
-     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3 12C-3 4 7-1 12 6c5-7 15-2 9 6Z"/><path d="m8 11 3 3 5-6"/></svg>
-     <div><b>上一輪已滿 100%</b><span>愛心 ＋1、驚喜券 ＋1 已入帳</span></div>
+     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5H22V9A3 3 0 0 0 22 15V19H2V15A3 3 0 0 0 2 9Z"/><path d="m7 12 3 3 6-6"/></svg>
+     <div><b>上一輪已滿 100%</b><span>驚喜券 ＋1 已入帳</span></div>
     </div>
     <div class="twigRow"><div id="treeMeter"><strong>共同甜蜜度</strong><small></small></div><b id="treePercent"></b></div>
     <div class="sugar" role="progressbar" aria-labelledby="treeMeter" aria-valuemin="0" aria-valuemax="100"><div></div></div>
     <div class="nextReward"><span id="stepsLeft"></span>
      <span id="treats" hidden>
-     <span><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M12 21 3 12C-3 4 7-1 12 6c5-7 15-2 9 6Z"/></svg>愛心 × 1</span>
      <span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5h20v4a3 3 0 0 0 0 6v4H2v-4a3 3 0 0 0 0-6ZM15 6v2m0 3v2m0 3v2"/></svg>驚喜券 × 1</span>
      </span>
     </div>
    </div>
    <button id="treeActions" class="plum">一起累積甜蜜度　＋10%</button>
-   <div id="branching"><div class="twigRow"><strong>成長足跡</strong><span id="toGo"></span></div>
+   <div id="branching"><div class="twigRow"><strong id="heartRule">回應邀請或同步心跳 ＋1 ♥</strong><span id="toGo"></span></div>
    <ol id="stages"></ol></div>
   </div>
   <div id="ticketPane" hidden>
@@ -540,6 +568,7 @@ dialog.station{--ink:#3d3047;--soft:#705e73;--rule:#e6d9de;--paper:#fffaf4;--tin
     </button>
     <button id="nRefresh" aria-label="更新消息" title="重新整理"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 4v6h-6M3 20v-6h6M21 10a9 9 0 0 0-16-4M3 14a9 9 0 0 0 16 4"/></svg></button>
    </div>
+   <div id="pairCards" aria-label="心動邀請與回應" role="region"></div>
    <div id="noticeRows"></div>
    <details id="nDemo" hidden><summary>本機試玩 · 模擬收到消息</summary><div><button data-sample="bottle">瓶中信</button><button data-sample="gift">驚喜券</button><button data-sample="miss">想念</button></div></details>
   </div>
@@ -555,6 +584,8 @@ dialog.station{--ink:#3d3047;--soft:#705e73;--rule:#e6d9de;--paper:#fffaf4;--tin
 <button id="nBanner" hidden></button>
 <link rel="stylesheet" href="./notices.css">
 <link rel="stylesheet" href="./home.css">
+<link rel="stylesheet" href="./moments.css">
+<script src="./moments.js"></script>
 <script src="./notices.js"></script>
 <script src="./pwa.js"></script>
 <script src="./together.js"></script>
@@ -707,7 +738,7 @@ function feelings(){
  if(box.textContent!==speech)box.textContent=speech
  box.classList.toggle('show',!!visible)
 }
-function xy10(r){let [u,v]=pt(0,191);return [(r.x-W/2)/S-u,(r.y-H*(.525+.075*f))/S-v]}
+function xy10(r){let [u,v]=pt(walkCamera?.x||0,walkCamera?.d||191);return [(r.x-W/2)/S-u,(r.y-H*(.525+.075*f))/S-v]}
 function clearTaps(){clearTimeout(tapTimer);taps=0}
 function heartTap(){
  clearTimeout(tapTimer)
@@ -722,7 +753,7 @@ function armPress(r){
  let action=y< -54&&abs(x)<17?5:x< -5&&y> -54?7:-1
  if(action>=0)pressTimer=setTimeout(()=>{if(tap&&pts.size===1){tap=null;clearTaps();interact(action)}},610)
 }
-choose(2);function reset(){clearTaps();clearTimeout(pressTimer);B[0].ariaLabel=B[0].title="情侶特寫";document.body.classList.remove("near");$("#hint").hidden=true;$("#focus span").textContent="靠近我們";act=-100;idle=t;A=Math.round(a/6.283)*6.283;Z=1;E=.54;F=0}
+choose(2);function reset(){mutualScene=null;walkCamera=null;clearTaps();clearTimeout(pressTimer);B[0].ariaLabel=B[0].title="情侶特寫";document.body.classList.remove("near");$("#hint").hidden=true;$("#focus span").textContent="靠近我們";act=-100;idle=t;A=Math.round(a/6.283)*6.283;Z=1;E=.54;F=0}
 function zoom(v){if(film)return;Z=Math.min(8,Math.max(.65,Z*v))}
 B.forEach((b,i)=>b.onclick=()=>i>4?(soundFX("time"),clockOn&&clockSet(false),choose(i-5)):[()=>{popup();if(F)return reset();reset();near()},()=>{stop=!stop;b.querySelector('span').textContent=b.title=stop?'播放動畫':'暫停動畫';icon(1,stop?'M7 4L20 12L7 20Z':paths[1])},()=>zoom(1.25),()=>zoom(.8),reset][i]())
 let pts=new Map(),dist=()=>{let [[x,y],[u,v]]=[...pts.values()];return Math.hypot(x-u,y-v)||1}
@@ -737,7 +768,7 @@ c.onpointerup=r=>{clearTimeout(pressTimer)
  if(!tap||Math.hypot(r.x-tap[0],r.y-tap[1])>7)return
  tap=null
  if(!orbit&&z<=1.55&&f<=.1&&Math.hypot(r.x-bottleXY[0],r.y-bottleXY[1]+12)<29){dock18();return}
- let [u,v]=pt(0,191),x=(r.x-W/2)/S-u,y=(r.y-H*(.525+.075*f))/S-v
+ let [u,v]=pt(walkCamera?.x||0,walkCamera?.d||191),x=(r.x-W/2)/S-u,y=(r.y-H*(.525+.075*f))/S-v
  if(!treeOn&&f<.15&&together.hit(x+u,y+v))return
  let [cx,cy]=pt(166,-45)
  if(Math.abs((x+u-cx)*S)<Math.max(22,51*S)&&Math.abs((y+v-cy+39)*S)<Math.max(22,44*S)&&!(abs(x)<34&&y>-80&&y<19)){soundFX('letter');open16(!!user16);return}
@@ -924,7 +955,9 @@ if(darkness>.02){
 for(let i=0;i<(W<600?2100:3700);i++){let v=rand()**2,u=rand(),l=(.2+v)*rand()*38,Y=h+v*(H-h),X=i<(W<600?480:1100)?x+(u-.5)*(R*2+v*W*.47):u*W;X+=sin(i+t*1.2)*l*.45;oval(X,Y+sin(i+t)*v*3,l,.35+v*1.45,i<(W<600?480:1100)?P[9]+(sin(i+t*2)>.3?'bb':'33'):i%2?'#ffffff25':'#221a4b18')}
 cloud10(h);if(!(kind===13&&t-act<5))voyage(h);for(let i=0;i<6;i++){let u=W*(.39+i*.026)+18*sin(t*.19+i*.4),v=h*(.54+sin(i*4)*.09)+sin(t+i)*4;for(let j of [-1,1])line(u,v,u+6*j,v-3+sin(t*3+i)*2,'#402941bb',1.4)}
 }
-function pt(x,d,h=0){return [(x*cos(a)-d*sin(a)),(x*sin(a)+d*cos(a)-f*177)*e-h*Math.sqrt(1-e*e)]}
+function pt(x,d,h=0){
+ if(walkCamera){x-=walkCamera.x*.91;d-=(walkCamera.d-191)*.94}
+ return [(x*cos(a)-d*sin(a)),(x*sin(a)+d*cos(a)-f*177)*e-h*Math.sqrt(1-e*e)]}
 function heart(u,k=1){return [320*sin(u)**3*k,(-13*cos(u)+5*cos(2*u)+2*cos(3*u)+cos(4*u)-2)*20*k]}
 function shore(k,h,col,w=0,m=0){g.beginPath();for(let i=0;i<=300;i++){let u=i*pi/150;g.lineTo(...pt(...heart(u,k+m*(sin(u*17+t*1.3)+.5*cos(31*u-t))),h))}g.closePath();if(w){g.lineWidth=w;g.strokeStyle=col;g.stroke()}else{g.fillStyle=col;g.fill()}}
 function palm(s){
@@ -1038,18 +1071,32 @@ function couple(){
 const steal=kind===14?pose*smooth10((3-(t-act))*1.8):0,kiss=kind===5?pose:0,cheek=kind===4?pose:0,brow=kind===10?pose:0
 const ink='#36202a',skin='#ffbd94',dark='#242536'
 g.save();g.lineJoin='round'
-oval(0,1,36,7,'#3d23396b')
+const stride=walkCamera?.weight||0,phase=(t-act)*8.7
+oval(0,1+13*stride,36,7-3*stride,'#3d23396b')
+if(stride)g.translate(0,-1.25*abs(sin(phase))*stride)
 for(const side of [-1,1]){
  const her=side===1
  g.save();g.translate(side*12,0);g.scale(1,1+.018*sin(1.7*t+side));line(0,-19,0,-27,skin,6.5)
  for(const j of [-1,1]){
+  if(stride){
+   const stridePhase=phase+(her?.32:0)+(j===1?pi:0)
+   const lift=Math.max(0,sin(stridePhase))*stride
+   const dx=cos(stridePhase)*stride*(walkCamera.angle>pi?1:-1)*5
+   const foot=j*6+dx,knee=j*5+dx*.46-lift*3.1
+   const y=14-4.5*lift,leg=her?'#414056':'#34415b'
+   line(j*5,0,knee,7-lift*1.2,leg,6.5)
+   line(knee,7-lift*1.2,foot,y,leg,6.1)
+   oval(foot,y+1,4,2.4,'#fff2da',lift*.28)
+   oval(foot,y,4,2.2,her?'#c08168':dark,lift*.28)
+   continue
+  }
   const y=14+sin(t*1.7+side+j)*1.8
   line(j*5,0,j*6,y,her?'#414056':'#34415b',6.6)
   line(j*6,y-2,j*6,y,'#fff1dc',5.9)
   oval(j*6,y+1,4,2.6,'#f4e2cc');oval(j*6,y,4,2.2,her?'#c08168':dark)
  }
  if(her)art('M-11 -36 Q-16 -19 -10 -13 Q0 -4 15 -11 Q12 -19 13 -34Z','#432536')
- g.save();g.translate(side*7,-18);g.rotate(side*hug*.58);g.globalAlpha=Math.max(0,1-hug-(her&&kind===8||kind===18||kind===20||!her&&kind===13?pose:0)-(!her&&weather===1&&kind!==2?1:0))
+ g.save();g.translate(side*7,-18);g.rotate(side*hug*.58+side*stride*.34*sin(phase));g.globalAlpha=Math.max(0,1-hug-(her&&kind===8||kind===18||kind===20||!her&&kind===13?pose:0)-(!her&&weather===1&&kind!==2?1:0))
  line(0,0,side*10,16,her?'#403444':'#222b47',7)
  line(side*9,15,side*10,17,her?'#655564':'#e7decc',5.6)
  oval(side*11,18,3.4,2.45,skin,side*.4)
@@ -1145,16 +1192,18 @@ gifts10();gesture15();if(weather===1)canopy15();if(look>0)for(let j=0;j<5;j++){
  let p=((t-act)*.52+j/5)%1
  g.save();g.globalAlpha=look*sin(pi*p);g.translate((j%2?-1:1)*(24+10*p),-33-35*p);g.scale(.6+p,.6+p);art('M0 2C-7 -2 -2 -5 0 -3C3 -5 6 -2 0 2','#ff617c','#ffefd1',.35);g.restore()
 }
-let y=-67+3*sin(t*2);if(film)return;if(weather===1){glow(0,y,12,10,"#fff3ce55")}glow(0,y,18,16,'#ff9268aa');g.beginPath();g.moveTo(0,y+6);g.bezierCurveTo(-16,y-4,-4,y-11,0,y-5);g.bezierCurveTo(4,y-11,16,y-4,0,y+6);g.fillStyle='#ff465d';g.fill()
+let y=-67+3*sin(t*2);if(film)return
+if(pairedPose('miss')){meetingHearts(y);return}
+if(weather===1){glow(0,y,12,10,"#fff3ce55")}glow(0,y,18,16,'#ff9268aa');g.beginPath();g.moveTo(0,y+6);g.bezierCurveTo(-16,y-4,-4,y-11,0,y-5);g.bezierCurveTo(4,y-11,16,y-4,0,y+6);g.fillStyle='#ff465d';g.fill()
 }
 function draw(){
-feelings();seed=31;let P=paint;sky(P);seed=413;S=Math.min(W/810,H/665)*z;g.save();g.translate(W*.5,H*(.525+.075*f));g.scale(S,S);g.lineCap='round'
+pairCamera();feelings();seed=31;let P=paint;sky(P);seed=413;S=Math.min(W/810,H/665)*z;g.save();g.translate(W*.5,H*(.525+.075*f));g.scale(S,S);g.lineCap='round'
 for(let i=12;i>=0;i--)shore(1.03+i*.018,-14,'#5affef0c',0,.009)
 reef();foam15();for(let i=0;i<3;i++){let k=(i+t*.39)%3;shore(1+k*.044,-15,'rgba(255,252,226,'+(.75-k*.24)+')',3-k*.7,.009)}
 shore(1,-16,'#fff2cc');shore(1,-12,P[8]);shore(.998,-6,P[8]);shore(.99,0,grad(-155,160,P[7],'#fff0bd',P[7]))
 g.save();g.clip()
 seed=525;for(let i=0;i<1800;i++){let x=rand()*660-330,y=rand()*640-320;oval(...pt(x,y),rand()*2+.2,.7,i%2?'#ae5e393b':'#ffffff66')}
-let items=[];function add(x,d,h,fn){let [u,v]=pt(x,d,h);items.push([x*sin(a)+d*cos(a),()=>{g.save();g.translate(u,v);fn();g.restore()}])}
+let items=[];function add(x,d,h,fn){let [u,v]=pt(x,d,h);items.push([walkCamera&&fn===couple?400:x*sin(a)+d*cos(a),()=>{g.save();g.translate(u,v);fn();g.restore()}])}
 for(let s of [-1,1]){
 let x=s*157,d=-87
 for(let j=0;j<70;j++){let q=rand()*pi*2,r=rand()*103;oval(...pt(x+r*cos(q),d+r*sin(q)),36,22*e,'#96a84b')}
@@ -1169,11 +1218,11 @@ for(let j=0;j<20;j++){
 let d=78+j*10;poly(j%2?'#b76843':'#c78051',...pt(-37,d),...pt(37,d),...pt(37,d+9.8),...pt(-37,d+9.8));line(...pt(-37,d),...pt(37,d),'#754134',1);line(...pt(-30,d+3),...pt(21,d+3),'#f9b779',.8)
 if(j%5===0)for(let s of [-1,1])add(s*37,d,0,()=>{line(0,0,0,-16,'#6f3635',7);oval(0,-16,4,2,'#ffdf94');glow(0,-18,15,15,'#ffc247cc')})
 }
-tracks15();if(mem.fromName||mem.toName){
+tracks15();pairedTracks();if(mem.fromName||mem.toName){
  let names=[mem.fromName,mem.toName].filter(Boolean).join('  ♡  ')
  g.save();g.translate(...pt(0,12));g.rotate(Math.atan2(e*sin(a),cos(a)));g.textAlign='center';g.font='italic bold 20px Georgia,serif';g.fillStyle='#fff3b6';g.fillText(names,0,1.3,152);g.fillStyle='#9d562f';g.fillText(names,0,0,152);g.restore()
 }
-festival(add);garden(add);add(0,191,0,couple);add(-175,-70,0,lighthouse)
+festival(add);garden(add);add(walkCamera?.x||0,walkCamera?.d||191,0,couple);add(-175,-70,0,lighthouse)
 for(let [x,d,s] of [[-109,43,1],[109,43,-1],[205,-130,-1],[236,-76,1],[-236,-52,1]]){
 let [u,v]=pt(x,d);oval(u-34,v+8,55,9,'#652c4432',-.21);add(x,d,0,()=>{g.scale(abs(x)>200?.64:1,abs(x)>200?.64:1);palm(s)})}
 for(let i=0;i<=24;i++){let u=i/24,x=(u-.5)*218;add(x,44,0,()=>{let y=-109+34*sin(pi*u);if(i<24)line(0,y,218/24*cos(a),-109+34*sin(pi*(u+1/24))+218/24*sin(a)*e,'#573342',1.3);if(i%2){line(0,y,0,y+6,'#553038',1);glow(0,y+7,14,14,'#ffc641');oval(0,y+7,2.6,3.5,'#ffffbd')}})}
@@ -1872,7 +1921,7 @@ function forgetCayLogin(){
  try{localStorage.removeItem(keepId);localStorage.removeItem(authId)}catch{}
 }
 function clearCaySession(){
- alertsCay.clear()
+ pairCay.clear();alertsCay.clear()
  authObserver?.unsubscribe();authObserver=null;remembered=false
  ++job16;clearFeedback();user16=db16=null;together.disconnect()
  online16=[];hiddenBottles=null;unread18.clear();locked18=[];stamp18='';error16=''
@@ -1922,7 +1971,7 @@ async function connectCayLogin(restore){
  together.connect(db);form.reset();error16=''
  if(restore&&!editor.open&&!note.open&&!journal.open)cloud16=true
  await sync16()
- if(db16===db&&user16)alertsCay.connect(db)
+ if(db16===db&&user16){alertsCay.connect(db);pairCay.connect(db)}
  if(journal.open&&cloud16&&user16){
   if(together.returnToTree())return
   boxChooser(false)
@@ -2595,7 +2644,7 @@ function air15(){
  if(weather===1||weather===4||weather===3){
  const rain=weather===1,snow=weather===4
  if(rain){g.fillStyle='#384a712e';g.fillRect(0,0,W,H)}
- let [u,v]=pt(0,191),cx=W/2+S*u,cy=H*(.525+.075*f)+v*S
+ let [u,v]=pt(walkCamera?.x||0,walkCamera?.d||191),cx=W/2+S*u,cy=H*(.525+.075*f)+v*S
  for(let i=0;i<(W<600?110:193);i++){
  let p=(i*.717+t*(rain?.84:snow?.085:.07)*(1+i%5*.13))%1
  let x=W*((1+i*.618034-p*.135)%1)+sin(i+t)*(rain?1:28),y=p*H
@@ -2671,6 +2720,7 @@ function surf15(){
  tide.connect(v);v.connect(sea15.gain);tide.start()
 }
 const together=createTogether()
+const pairCay=createMoments()
 const alertsCay=createNotices()
 const cayApp=createCayApp()
 // Two damped steps ease into a new view and also work when the target changes mid-pan.

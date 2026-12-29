@@ -6,7 +6,7 @@ function createNotices(){
  const miss=$('#missYou'),feedback=$('#missFeedback'),beat=$('#sendBeat')
  const grace=3500
  miss.style.setProperty('--grace',grace+'ms')
- let queuedMiss=null,feedbackTimer,cooldown,beatTimer,sendingMiss=false
+ let queuedMiss=null,feedbackTimer,cooldown,beatTimer,sendingMiss=false,selected='miss'
  const demo=!!cfg16.demoSeat
  const apple=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)
  const home=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true
@@ -19,14 +19,16 @@ function createNotices(){
   bottle:'M15 2l7 7M16 4l-5 5-3 1-6 6q-1 2 2 4t4 2l6-6 1-3 5-5M6 13l6 5'
  }
  const kinds={
-  miss:['想念','另一半想你了','love'],hug:['回抱','收到一個溫暖的擁抱','love'],
+  thought:['默默想念','有人偷偷想你了','love'],
+  invite:['心動邀請','收到一份心動邀請','love'],answer:['心動回應','收到一份心動回應','love'],
+  miss:['想念（舊版）','另一半想你了','love'],hug:['回抱（舊版）','收到一個溫暖的擁抱','love'],
   bottle:['瓶中信','有一封漂流瓶靠岸了','bottle'],letter:['一般信','共同信匣有新信','mail'],
   reply:['回信','你收到一封回信','mail'],capsule:['時光膠囊','時光膠囊可以拆開了','bottle'],
-  gift:['驚喜券','另一半送來一張驚喜券','gift'],full:['甜蜜度滿 100%','愛情之樹長出一顆心','love'],
+  gift:['驚喜券','另一半送來一張驚喜券','gift'],full:['甜蜜度滿 100%','收到一張驚喜券','love'],
   beat:['同步心跳邀請','一起來同步心跳吧','beat'],arrival:['另一半登島','另一半回到小島了','bell'],
   test:['測試','心嶼測試通知','bell']
  }
- const choices={private:'鎖定畫面隱藏內容',quiet:'夜間勿擾',...Object.fromEntries(Object.entries(kinds).filter(([k])=>k!=='test').map(([k,v])=>[k,v[0]]))}
+ const choices={private:'鎖定畫面隱藏內容',quiet:'夜間勿擾',...Object.fromEntries(Object.entries(kinds).filter(([k])=>!['test','thought'].includes(k)).map(([k,v])=>[k,v[0]]))}
  const defaults={private:true,quiet:true,arrival:false}
  const buttons=new Map()
  const node=(tag,txt)=>{const el=document.createElement(tag);if(txt!=null)el.textContent=txt;return el}
@@ -46,14 +48,15 @@ function createNotices(){
  }
  function renderRows(){
   const list=document.createDocumentFragment()
-  if(!model?.items.length){
+  const visible=(model?.items||[]).filter(item=>!pairCay.handles(item))
+  if(!visible.length&&!pairCay.hasCards()){
    const empty=node('div',model?'海面很安靜。送一句「想你了」給對方吧。':'正在等海風送來消息…')
    empty.className='nEmpty';list.append(empty)
   }
-  for(const item of model?.items||[]){
+  for(const item of visible){
    const row=node('div'),btn=node('button'),art=node('span'),copy=node('span')
    const kind=kinds[item.kind]||kinds.test
-   row.className='nRow';row.dataset.kind=item.kind
+   row.className='nRow';row.dataset.kind=item.kind;row.dataset.notice=item.id
    row.classList.toggle('unread',!item.seen)
    btn.className='nRead';btn.onclick=()=>visit(item.id,true)
    art.className='nArt'
@@ -84,11 +87,13 @@ function createNotices(){
   const count=model?.items.filter(x=>!x.seen).length||0
   bell.querySelector('span').hidden=!count
   bell.setAttribute('aria-label','島上消息'+(count?'，'+count+' 則未讀':''))
-  if(!cayOnline()&&queuedMiss)return cancelMiss('離線中，想念未送出')
+  if(!cayOnline()&&queuedMiss)return cancelMiss('離線中，未送出')
+  $('#inviteToggle').disabled=!!queuedMiss||!!cooldown||sendingMiss||busy||!cayOnline()
   beat.disabled=!db||busy||!cayOnline()
   // A refresh must not disable undo, restart its animation or repeat the live announcement.
   miss.disabled=!queuedMiss&&(!!(busy||sendingMiss||cooldown)||!cayOnline())
   const stage=queuedMiss?'undo':sendingMiss?'sending':cooldown?'sent':'idle'
+  miss.title=queuedMiss?'撤銷「'+pairCay.label(selected)+'」':'默默想你，不發推播'
   if(miss.dataset.stage!==stage){
    miss.dataset.stage=stage
    miss.querySelector('span').textContent={undo:'撤銷送出',sending:'送出中',sent:'已送出',idle:'想你了'}[stage]
@@ -114,26 +119,31 @@ function createNotices(){
   enable.disabled=blocked||(!demo&&!needHome&&!active&&(!supported()||denied||!model?.key))
   test.hidden=!active;test.disabled=blocked
   for(const [k,button]of buttons){
-   button.setAttribute('aria-checked',String(model?.flags[k]??defaults[k]??true))
+   button.setAttribute('aria-checked',String(wants(k)))
    button.disabled=blocked
   }
  }
  for(const [key,label]of Object.entries(choices)){
   const button=node('button'),labelBox=node('span',label)
   if(key==='private')$('#nChoices').append(node('h3','隱私與時段'))
-  if(key==='miss')$('#nChoices').append(node('h3','想收到的通知'))
+  if(key==='invite')$('#nChoices').append(node('h3','想收到的通知'))
+  if(key==='invite')labelBox.append(node('small','「想你了」只在島上累積'))
   if(key==='quiet')labelBox.append(node('small','台灣時間 23:00 – 08:00，早上再提醒'))
   button.setAttribute('role','switch')
   button.append(labelBox,node('i'));buttons.set(key,button)
   button.onclick=()=>perform('set',{key,value:button.getAttribute('aria-checked')!=='true'})
   $('#nChoices').append(button)
  }
+ function wants(key){
+  const fallback={invite:'miss',answer:'hug'}[key]
+  return model?.flags[key]??model?.flags[fallback]??defaults[key]??true
+ }
  function show(settings=false){
   options=settings;message()
   const title=options?'推播通知':'島上消息'
   $('#noticeTitle').textContent=title
   $('#closeNotices').setAttribute('aria-label','關閉'+title)
-  popup(sheet);sheet.scrollTop=0;renderRows();update();sync()
+  popup(sheet);sheet.scrollTop=0;renderRows();update();sync();if(!options)pairCay.sync()
  }
  function showBanner(item){
   const masked=model?.flags.private!==false&&item.kind!=='test'
@@ -161,8 +171,9 @@ function createNotices(){
   model=data
   if(demo&&enabled()&&old&&data.items[0]&&!old.items.some(x=>x.id===data.items[0].id)){
    const item=data.items[0],h=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Taipei',hour:'2-digit',hourCycle:'h23'}).format())
-   if(item.kind==='test'||((data.flags[item.kind]??true)&&(!data.flags.quiet||h>=8&&h<23)))showBanner(item)
+   if(item.kind==='test'||(item.kind!=='thought'&&wants(item.kind)&&(!wants('quiet')||h>=8&&h<23)))showBanner(item)
   }
+  pairCay.setNotices(data.items)
   if(!old||JSON.stringify(old.items)!==JSON.stringify(data.items))renderRows()
   update()
  }
@@ -191,7 +202,7 @@ function createNotices(){
   try{
    const data=task?await task(client):await call(client,op,params)
    if(client!==db)return
-   if(data)apply(data)
+   if(data&&op!=='miss')apply(data)
    if(data?.status==='wait'){resultMessage(op,'剛剛已經送過了，等一下再試。');return}
    return data
   }catch(e){
@@ -232,26 +243,28 @@ function createNotices(){
    setTimeout(()=>heart.remove(),2300)
   }
  }
- function queueMiss(){
+ function queueMiss(gesture='miss'){
   if(!db){
    if(user16||loggingIn){info('正在連線，請稍後再試。');return}
    wantsPanel=false;open16(true);after18='miss';return
   }
   if(miss.disabled||queuedMiss||sendingMiss||cooldown||!cayOnline())return
   const client=db
-  missResult()
+  selected=gesture
+  if(gesture==='miss')missResult()
+  else missResult('即將送出「'+pairCay.label(gesture)+'」')
   queuedMiss=setTimeout(async()=>{
    queuedMiss=null
    if(client!==db||document.hidden||!cayOnline()||busy||document.querySelector('dialog[open]')){
-    missResult('想念未送出');update();return
+    missResult('未送出');update();return
    }
    sendingMiss=true
-   const data=await perform('miss',{id:id16()})
+   const data=await perform('miss',{},()=>pairCay.send(gesture))
    if(client!==db)return
    sendingMiss=false
    if(data){
-    cooldown=setTimeout(()=>{cooldown=null;update()},60000)
-    missResult(demo?'已送到範例搭檔的小島':'想念已送到對方的小島')
+    cooldown=setTimeout(()=>{cooldown=null;update()},1000)
+    missResult(gesture==='miss'?'今天已經想你 '+data.times+' 次了':data.status==='merged'?'已保留這份邀請，不會重複提醒':'已送出「'+pairCay.label(gesture)+'」')
     releaseHearts()
    }
    update()
@@ -278,11 +291,18 @@ function createNotices(){
   }
   if(busy)return
   pending=''
+  const activeClient=db
   const data=await perform('seen',{id})
   if(!db)return
   if(!data){show();message('無法更新消息，請稍後再試。');return}
   const item=data.items.find(row=>row.id===id)
   if(!item){show();message('這則消息已失效或無法查看。');return}
+  if(['thought','invite','answer'].includes(item.kind)){
+   await pairCay.sync()
+   if(activeClient!==db||editor.open||recording||!$('#memoryForm').hidden)return
+   if(!pairCay.focus(item))together.open('story')
+   return
+  }
   if(['letter','bottle','reply','capsule'].includes(item.kind)){
    const client=db
    if(!await sync16()||client!==db||!db){if(client===db)show();return}
@@ -297,7 +317,7 @@ function createNotices(){
   else if(item.kind==='hug')embrace(true)
   else{
    show()
-   const row=rows.children[data.items.indexOf(item)]
+   const row=Array.from(rows.children).find(el=>el.dataset.notice===item.id)
    row?.scrollIntoView({block:'nearest'})
    row?.querySelector('button')?.focus({preventScroll:true})
   }
@@ -351,7 +371,7 @@ function createNotices(){
  beat.onclick=()=>signal('beat')
  bell.onclick=()=>show()
  $('#notificationPrefs').onclick=()=>show(true)
- $('#nRefresh').onclick=()=>sync()
+ $('#nRefresh').onclick=()=>{sync();pairCay.sync()}
  readAll.onclick=async()=>{
   // A newly arrived notice must stay unread even if the network is slow.
   const newest=model?.items[0]
@@ -395,5 +415,5 @@ function createNotices(){
  setInterval(sync,demo?4500:30000)
  if(pending&&!wantsCayLogin())queueMicrotask(()=>visit(pending))
  if(preview&&!wantsCayLogin())queueMicrotask(()=>$('#login16').requestSubmit())
- return {connect,sync,disable,clear,update,cancelMiss}
+ return {connect,sync,disable,clear,update,cancelMiss,queueMiss,pairFeedback:missResult,renderRows,show,message,visit}
 }

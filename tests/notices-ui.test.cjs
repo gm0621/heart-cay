@@ -59,7 +59,7 @@ for(const engine of [chromium,webkit])test('installation, settings, two-way affe
   await click('[data-kind=gift] .nRead');await wait('#coupons .fromNotice')
   await click('#closeTree')
   const misses=[]
-  a.on('request',r=>{if(r.url()===s.url+'/data'&&r.postDataJSON()?.p?.op==='miss')misses.push(r.postDataJSON())})
+  a.on('request',r=>{if(r.url()===s.url+'/data'&&r.postDataJSON()?.p?.op==='send')misses.push(r.postDataJSON())})
   const undo='#missYou[data-stage=undo]:enabled'
   await click('#missYou');await wait(undo);await click('#book16')
   await wait('#journal16[open]');await click('#exit16')
@@ -76,15 +76,15 @@ for(const engine of [chromium,webkit])test('installation, settings, two-way affe
   await txt('#missYou:enabled','想你了')
   await a.waitForTimeout(3650)
   assert.equal(misses.length,0)
-  await click('#missYou');await txt('#missFeedback','已送到範例')
+  await click('#missYou');await txt('#missFeedback','今天已經想你 1 次')
   assert.equal(misses.length,1)
   assert.equal(await a.isDisabled('#missYou'),true)
   const b=await ctx.newPage()
   await b.goto(root+'?seat=b#preview')
-  await wait('#mailCount',b);await click('#bellCay',b);await wait('.nHug',b);await click('.nHug',b)
+  await wait('#mailCount',b);await click('#bellCay',b);await wait('[data-response=miss]',b);await click('[data-response=miss]',b)
   await b.locator('#notices').waitFor({state:'hidden'})
   await a.bringToFront();await click('#bellCay');await click('#nRefresh')
-  await wait('[data-kind=hug]')
+  await wait('[data-kind=answer],#pairCards [data-gesture=miss]')
   await click('[data-kind=miss] .nHug')
   await a.locator('#notices').waitFor({state:'hidden'})
   await a.reload();await wait('#mailCount');await wait('#missYou:enabled')
@@ -231,7 +231,7 @@ test('login never sends affection, and leaving the page or going offline cancels
  page.setDefaultTimeout(6500)
  let count=0
  page.on('request',req=>{
-  if(req.url()===fixture.url+'/data'&&req.postDataJSON()?.p?.op==='miss')count++
+  if(req.url()===fixture.url+'/data'&&req.postDataJSON()?.p?.op==='send')count++
  })
  await page.goto(fixture.url+'/heart-cay/')
  await page.tap('#missYou')

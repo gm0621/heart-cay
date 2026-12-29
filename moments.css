@@ -1,0 +1,89 @@
+/* A split action keeps the three familiar destinations at thumb height. */
+footer{grid-template-columns:1fr 1.68fr 1fr;width:min(94vw,390px)}
+#affection{display:flex;align-items:stretch;min-width:0;background:#933b55;border-radius:32px;color:#fffaf2}
+#affection #missYou{flex:1;border-radius:32px 0 0 32px;gap:5px;padding:0 1px 0 9px;box-shadow:none}
+#inviteToggle{flex:none;width:44px;color:#fff8ef;border-radius:0 32px 32px 0}
+#inviteToggle:before{content:'';position:absolute;left:0;top:24%;height:52%;width:1px;background:#fff6eb55}
+#inviteToggle:hover{background:#7d304e}
+#inviteToggle svg{width:18px;stroke-width:2.4;margin-right:4px}
+#affection #missYou[data-stage=undo]{border-radius:32px;padding:0 4px}
+#affection:has([data-stage=undo]) #inviteToggle{display:none}
+#inviteSheet{width:min(384px,94vw);max-height:92dvh;padding:0;scrollbar-width:thin;overflow:auto}
+#inviteSheet .inviteDusk{position:relative;isolation:isolate;background:#543653;color:#fff5e4;height:116px;display:flex;align-items:center;padding-left:24px}
+#inviteSheet .inviteDusk>svg{position:absolute;inset:0;width:100%;height:100%;stroke:none;z-index:-1}
+#inviteSheet h2{font:var(--sheet-title);letter-spacing:.08em;margin:5px 0;color:inherit;text-shadow:0 2px 6px #56204466}
+#inviteSheet .inviteDusk small{color:#ffe0c4;font:11px Georgia;letter-spacing:3px}
+#inviteSheet .closeSheet{position:absolute;inset:9px 10px auto auto;background:#40233844;border:1px solid #fff5;color:#fff}
+#inviteBody{padding:18px 18px 16px}
+#inviteChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#inviteChoices button{
+ position:relative;flex-direction:column;align-items:flex-start;justify-content:center;
+ color:var(--ink);gap:3px;height:auto;min-height:84px;padding:10px 5px 10px 58px;
+ border:1px solid #ebdad9;background:#fff7f2;border-radius:18px;
+}
+#inviteChoices b{font-size:16px;font-weight:600}
+#inviteChoices :is(b,small){letter-spacing:0;white-space:nowrap}
+#inviteChoices button:not(:disabled) small{color:#785364}
+#inviteChoices small,.pairCard small{color:#815969;font-size:12px;line-height:1.55}
+#inviteChoices button:enabled:is(:hover,:focus-visible){border-color:#c77b80;background:#ffeae3}
+#inviteChoices button:active{transform:scale(.97)}
+#inviteChoices button:disabled{background:#f8f2ed;color:#795e6c}
+#inviteChoices button:disabled .pairArt{opacity:.6}
+#inviteChoices [data-invite=miss]{background:#f9eef3;border-color:#ebd5df}
+.pairArt{display:grid;place-items:center;background:#fbe2dd;color:#a43c5b;flex:none;width:38px;height:38px;border-radius:50%}
+.pairArt svg{width:24px;height:24px;stroke-width:1.65}
+#inviteChoices .pairArt{position:absolute;left:11px}
+:is([data-invite=walk],[data-gesture=walk]) .pairArt{background:#dfede6;color:#386d63}
+:is([data-invite=pat],[data-gesture=pat]) .pairArt{background:#f8e8cc;color:#975927}
+:is([data-invite=lean],[data-gesture=lean]) .pairArt{background:#eae3f1;color:#674876}
+#inviteSheet #inviteNote{display:block;color:#765866;font:13px/1.6 system-ui;margin:15px 4px 0;text-align:center;letter-spacing:0}
+#pairCards:empty{display:none}
+#pairCards{margin-block:6px 14px;display:grid;gap:8px}
+.pairCard{display:flex;align-items:center;gap:10px;padding:13px 10px;border-radius:17px;background:#f5eeeb;color:#4b3242}
+.pairCard.fresh{background:linear-gradient(120deg,#ffe4db,#fae8ed)}
+.pairCard strong{display:block;font:600 16px/1.55 'Songti TC',serif}
+#pairCards button,#timeline .pairReplay{flex:none;margin-left:auto;color:#fff5ec;background:#8e3956;min-height:44px;padding:0 13px;border-radius:24px;font-size:14px}
+#pairCards button:hover{background:#712a48}
+#pairCards summary{margin:0;padding:10px 5px;font:14px system-ui;cursor:pointer}
+#pairCards details article{margin-top:8px}
+#timeline li:has(.pairReplay){padding-right:72px}
+#timeline .pairReplay{position:absolute;top:0;right:0;color:#883b54;background:#f8e8e5;gap:4px}
+#timeline .pairReplay:before{content:'▶';font-size:10px}
+#together #heartRule{font:550 13px/1.4 system-ui;letter-spacing:0}
+@media(max-width:370px){#together #heartRule{font-size:12px}#branching .twigRow{gap:2px}#toGo{font-size:11px}}
+#together #treats svg{color:#a75c32;stroke-width:1.9}
+#reunion{
+ position:fixed;z-index:2;left:50%;bottom:calc(var(--dock-bottom) + 78px);transform:translateX(-50%);
+ background:#fff5e9;color:#783950;box-shadow:0 6px 17px #4f244533;min-height:46px;height:auto;
+ padding:10px 17px;width:max-content;max-width:90vw;font-weight:600;line-height:1.5
+}
+#reunion:before{content:'♥';color:#c14661}
+body:is(.cinema,.capturing) #reunion,body:has(#missFeedback:not([hidden])) #reunion,
+body:has(#reunion:not([hidden])) :is(#hint,#cayFlag),#reunion[hidden]{display:none}
+@media(max-width:370px){
+ footer{width:96vw}
+ footer button{gap:3px;padding:0 3px}
+ #inviteBody{padding:12px}
+ #inviteChoices{gap:7px}
+ #inviteChoices button{padding-left:45px;min-height:76px}
+ #inviteChoices .pairArt{left:7px}
+ .pairArt{width:32px;height:32px}
+ .pairArt svg{width:21px;height:21px}
+ .pairCard{gap:6px;padding:10px 7px}
+ .pairCard strong{font-size:15px}
+ #pairCards button{padding:0 10px;font-size:13px}
+ #inviteSheet .inviteDusk{height:97px}
+}
+@media(max-height:500px) and (min-width:530px){
+ footer{width:min(70vw,370px)}
+ #inviteSheet{width:min(550px,95vw)}
+ #inviteChoices{grid-template-columns:repeat(3,1fr)}
+ #inviteChoices button{min-height:67px}
+ #inviteSheet .inviteDusk{height:78px}
+ #inviteBody{padding:12px}
+ #inviteSheet #inviteNote{margin-top:10px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .twoHearts{animation:swayPair 3.8s ease-in-out infinite alternate}
+ @keyframes swayPair{to{transform:translateY(-5px)}}
+}

@@ -39,3 +39,23 @@ Deno.test('scoped notification wake signature',async()=>{
  headers.set('x-heart-wake',crypto.randomUUID())
  assert.equal(await verifyWake(headers,secret),null)
 })
+
+Deno.test('daily thoughts stay on the island and invitation push carries only a template and id',async()=>{
+ const id=crypto.randomUUID()
+ const job={id,endpoint:'https://web.push.apple.com/demo',keys:{},gesture:'kiss',times:8}
+ const bodies:string[]=[]
+ const generate=(_device:unknown,body:string)=>{
+  bodies.push(body)
+  return {endpoint:job.endpoint,headers:{},body:new Uint8Array()}
+ }
+ let calls=0
+ const send=async()=>{calls++;return new Response(null,{status:201})}
+ assert.equal(await sendOne({...job,kind:'thought'},generate,{},send),'ok')
+ assert.equal(calls,0)
+ assert.deepEqual(bodies,[])
+ for(const kind of ['invite','answer','private','miss','hug','gift','bottle','kiss']){
+  assert.equal(await sendOne({...job,kind},generate,{},send),'ok')
+  assert.deepEqual(JSON.parse(bodies.at(-1)!),{id,kind:kind==='kiss'?'private':kind})
+ }
+ assert.equal(calls,8)
+})
