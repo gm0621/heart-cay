@@ -87,14 +87,20 @@ function createTogether(){
   const sorted=[...(state.tickets||[])].sort((a,b)=>
    Number(!!a.used)-Number(!!b.used)||Date.parse(b.earned)-Date.parse(a.earned)||b.id-a.id)
   for(const v of sorted){
-   const row=el('article'),copy=el('div')
+   const row=el('article'),copy=el('div'),stub=el('div')
    row.dataset.ticket=v.id
-   const status=v.used?(v.mine?'對方已兌換':'你已兌換'):v.given?(v.mine?'已送給對方':'對方送給你'):'待贈送'
-   const when=el('time',label(v.used||v.given||v.earned))
-   when.dateTime=v.used||v.given||v.earned
+   row.dataset.state=v.used?'used':!v.given?'ready':v.mine?'sent':'received'
+   const status={used:'已使用',sent:'已送出',received:'可兌換',ready:'待贈送'}[row.dataset.state]
+   const event=v.used?(v.mine?'對方已兌換':'你已兌換'):v.given?(v.mine?'已送給對方':'對方送給你'):'取得'
+   const at=v.used||v.given||v.earned
+   const when=el('time',datePart(at).replaceAll('-','.'))
+   when.dateTime=at
    const title=el('b',gifts[v.kind])
    if(v===sorted[0]&&!v.used&&!v.given)title.append(el('small','最新'))
-   copy.append(title,el('span',status),when);row.append(copy)
+   const detail=el('span',event)
+   detail.append(when);copy.append(title,detail)
+   stub.className='stub';stub.append(el('span',status))
+   row.append(copy,stub)
    if(v.used)row.className='spent'
    else if(!v.mine){
     const action=el('button',v.given?'兌換':'贈送')
@@ -111,7 +117,7 @@ function createTogether(){
      action.disabled=false
      if(answer)message(answer.done?(v.given?'兌換成功，約個時間吧！':'已送給對方。'):'這張券已經更新。')
     }
-    row.append(action)
+    stub.append(action)
    }
    list.append(row)
   }

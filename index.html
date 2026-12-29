@@ -213,12 +213,12 @@ dialog.station{--ink:#3d3047;--soft:#705e73;--rule:#e6d9de;--paper:#fffaf4;--tin
 .envelope .flap{background:linear-gradient(#fff4dd,#ffe7bc);clip-path:polygon(0 0,100% 0,50% 66%);transform-origin:top}
 .envelope .wax{display:grid;place-items:center;inset:57% auto auto 50%;transform:translate(-50%,-50%);width:17%;aspect-ratio:1;border-radius:50%;background:#bd514d;color:#ffdcba;border:3px solid #cb6860;box-shadow:inset 0 0 0 1px #e89280,0 2px 0 #993941;font:20px Georgia}
 .envelope .postmark{position:absolute;right:4%;bottom:8%;width:28%;height:auto;stroke:#bd8468;transform:rotate(-12deg);opacity:.8}
-#note[open]{animation:letterRise .46s ease-out}
+#note[open]{animation:letterRise .28s ease-out}
 .opening .flap{transform:rotateX(178deg);transition:transform .38s ease}
 .opening .wax{opacity:0;transition:opacity .12s}
 .opening .insert{transform:translateY(-48%);transition:transform .4s .26s ease-out}
 .opening .envelope{transform:translateY(18%) rotate(0);transition:transform .28s}
-@keyframes letterRise{from{opacity:.15;transform:translateY(45px) scale(.97)}}
+@keyframes letterRise{from{opacity:.25;transform:translateY(12px)}}
 @media(prefers-reduced-motion:reduce){#note[open]{animation:none}body:not(.cinema) :is(aside,footer,#hint,#tip,nav){transition:none}}
 @media(max-width:360px){
  #journal16 .mailRow svg{width:31px}#mailList{padding-inline:8px}#journal16 .mailRow .letter{gap:7px;padding-left:7px}
@@ -378,11 +378,11 @@ dialog .home19{margin:12px 0 0;width:100%;min-height:44px;border-radius:14px;jus
  </button>
  <button id="quickInstall" hidden>立即安裝心嶼</button>
 </dialog>
-<dialog id="editor"><button class="x19" type="button" aria-label="關閉寫信，回到小島">×</button><h2>我們的紀念日</h2><form id="memory">
+<dialog id="editor" class="station" aria-labelledby="draftTitle" aria-describedby="draft16"><button class="x19" type="button" aria-label="關閉寫信，回到小島">×</button><h2 id="draftTitle">我們的紀念日</h2><form id="memory">
 <div class="grid"><label>署名<input id="fromName" maxlength="10" placeholder="我的名字"></label><label>收信人<input id="toName" maxlength="10" placeholder="你的名字"></label></div>
-<label>在一起的第一天<input type="date" id="since"></label><label>給你的信<textarea id="words" rows="5" maxlength="1000"></textarea></label>
+<label class="sinceLine">在一起的第一天<input type="date" id="since"></label><label>給你的信<textarea id="words" rows="7" maxlength="1000"></textarea></label>
 <div id="timer18" hidden><label><input type="checkbox" id="later18">指定開信日期</label><input id="date18" aria-label="開信日期" type="date" hidden disabled><p>以台灣時間當天凌晨 0 點開啟。到期前，雙方都看不到信件內容。</p></div><p id="draft16"></p>
-<button id="save" type="submit">儲存並讀信</button><button type="button" id="cancel">回信匣</button></form></dialog>
+<div class="draftActions"><button id="save" type="submit">儲存並讀信</button><button type="button" id="cancel">回信匣</button></div></form></dialog>
 <dialog id="note"><button class="x19" type="button" aria-label="收起信件，回到小島">×</button><small>ÎLE D’AMOUR</small><h2 id="recipient"></h2><p id="context16"></p><p id="letterBody"></p><div id="signature"></div><div class="grid"><button id="reply">回信</button><button id="fold">回信匣</button></div>
 <button id="backSea" hidden>回漂流瓶</button><button hidden id="share16">轉寄為瓶中信</button><button hidden id="manageNote">管理瓶中信</button><button class="home19" type="button">回到小島</button></dialog>
 <button id="stopClip" hidden aria-label="停止錄影">停止錄影 <span>0:00</span></button>
@@ -650,10 +650,15 @@ function interact(i){
  add10()
 }
 function smooth10(n){n=Math.min(1,Math.max(0,n));return n*n*(3-2*n)}
-let finaleWide=false
+let finaleWide=false,lastAct=-100,blendPose=null
 function feelings(){
  if(!film&&!stop)daily15()
  if(!film&&queued&&t-act>(queued===5?5.35:4.85)&&!document.querySelector('dialog[open]'))show10(queued)
+ // Keep the previous head and body angles when a new gesture interrupts a hug.
+ if(lastAct!==act){
+  blendPose=(!stop&&!film&&!reducedMotion.matches&&(look||lean||hug))?{look,lean,hug,start:t}:null
+  lastAct=act
+ }
  let dt=t-act,duration=kind===9?8:5.75
  pose=smooth10(dt/.93)*smooth10((duration-dt)/1.1)
  look=pose;lean=[1,2,9,10,17,23].includes(kind)?pose:0;hug=[2,23].includes(kind)?pose:0
@@ -663,6 +668,13 @@ function feelings(){
  if(kind===11)look=pose*(1-1.85*smooth10((dt-2.3)*2))
  if(kind===20)hug=pose*smooth10(dt-2)
  if(kind===21)lean=pose*.4
+ if(blendPose){
+  const w=smooth10((t-blendPose.start)/.32)
+  look+=(blendPose.look-look)*(1-w)
+  lean+=(blendPose.lean-lean)*(1-w)
+  hug+=(blendPose.hug-hug)*(1-w)
+  if(w===1)blendPose=null
+ }
  speech=words10[dt>2.42&&words10.length>1?1:0]||''
  let visible=dt<duration-.6&&F&&speech&&!film
  let elapsed=t-finalTime
@@ -1488,15 +1500,39 @@ function boxChooser(expanded){
  $('#boxChoices').hidden=!expanded
 }
 $('#chooseBox').onclick=()=>boxChooser($('#boxChoices').hidden)
-function open16(shared=false){
+// A reading position lives only for the trip from this list to a letter and back.
+let returnPlace16=null
+function mailPlace16(button){
+ if(!journal.open)return null
+ const top=journal.getBoundingClientRect().top
+ const focus=button||journal.querySelector('#letters16 .letter:focus')
+ if(!button){
+  if(!journal.scrollTop&&!focus)return null
+  button=Array.from(journal.querySelectorAll('#letters16 .letter')).find(b=>b.getBoundingClientRect().bottom>top)
+ }
+ return {id:button?.dataset.mail,offset:button&&button.getBoundingClientRect().top-top,
+  focus:focus?.dataset.mail,scroll:journal.scrollTop,end:journal.querySelector('#letters16 .mailRow:last-child .letter')?.dataset.mail,
+  limit:limit16,shared:cloud16,account:user16?.id,expanded:!$('#boxChoices').hidden}
+}
+function open16(shared=false,resume=false){
  after18=false;clearFeedback()
- cloud16=shared;limit16=15;selected16=parent16=null
- boxChooser(!user16)
- popup(journal);render16();journal.scrollTop=0
+ const place=resume&&returnPlace16?.shared===shared&&returnPlace16.account===user16?.id?returnPlace16:null
+ returnPlace16=null
+ cloud16=shared;limit16=place?.limit||15;selected16=parent16=null
+ boxChooser(place?place.expanded:!user16)
+ // WebKit may scroll the first focusable control into view after showModal.
+ journal.toggleAttribute('autofocus',!!place)
+ popup(journal);render16(place)
+ if(place)requestAnimationFrame(()=>{if(journal.open)restorePlace16(place)})
  if(cloud16&&user16)sync16()
 }
-function render16(){
+function render16(place=mailPlace16()){
  const ready=!cloud16||!!user16,rows=rows16(),list=$('#letters16')
+ // New arrivals can push the original row past a page boundary during sync.
+ if(place?.id){
+  const end=rows.findIndex(row=>row.id===place.end)
+  limit16=Math.max(limit16,(end<0?rows.findIndex(row=>row.id===place.id):end)+1)
+ }
  $('#inboxTitle').textContent=cloud16?'共同信匣':'本機信匣'
  $('#local16').setAttribute('aria-pressed',!cloud16);$('#shared16').setAttribute('aria-pressed',cloud16)
  $('#login16').hidden=!cloud16||ready||!cfg16.url
@@ -1523,7 +1559,7 @@ function render16(){
  }
  for(const row of rows.slice(0,limit16)){
   const item=document.createElement('div'),b=document.createElement('button')
-  item.className='mailRow';b.className='letter'
+  item.className='mailRow';b.className='letter';b.dataset.mail=row.id
   const fresh=cloud16&&unread18.has(row.id)
   if(fresh)b.classList.add('fresh18')
   const art=row.opens?'capsule':row.bottle?'bottle':'plain'
@@ -1536,11 +1572,19 @@ function render16(){
   if(fresh)b.setAttribute('aria-label',title+'，未讀，'+time.title+'，拆信')
   b.querySelector('small').textContent=fresh?'輕觸拆信':
    (row.parent&&(!cloud16||row.bottle||row.opens)?'回信 · ':'')+(row.words||'紀念日 · '+row.since)
-  b.onclick=()=>read16(row);item.append(b)
+  b.onclick=()=>read16(row,false,mailPlace16(b));item.append(b)
   if(cloud16&&row.bottle&&hiddenBottles!==null)item.append(manageButton(row))
   fragment.append(item)
  }
  list.replaceChildren(fragment)
+ if(!place){journal.scrollTop=0;return}
+ restorePlace16(place,true)
+}
+function restorePlace16(place,focus=false){
+ const buttons=Array.from(journal.querySelectorAll('#letters16 .letter'))
+ if(focus&&place.focus)buttons.find(b=>b.dataset.mail===place.focus)?.focus({preventScroll:true})
+ const anchor=buttons.find(b=>b.dataset.mail===place.id)
+ journal.scrollTop=anchor?journal.scrollTop+anchor.getBoundingClientRect().top-journal.getBoundingClientRect().top-place.offset:place.scroll
 }
 function renderPrefs(){
  const ready=!cloud16||!!user16,rows=rows16()
@@ -1567,7 +1611,7 @@ $('#mailPrefs').onclick=()=>showSettings(true)
 $('#settingsCay').onclick=()=>{cloud16=!!cfg16.url;showSettings()}
 $('#closePrefs').onclick=()=>popup()
 function clearCloudNote(){
- selected16=null
+ selected16=returnPlace16=null
  for(const s of ['#letterBody','#recipient','#signature','#context16','#draft16'])$(s).textContent=''
  $('#manageNote').hidden=true
 }
@@ -1581,13 +1625,37 @@ function renderNote(row){
  $('#share16').hidden=cloud16||!user16||!row.words
  $('#manageNote').hidden=!cloud16||!row.bottle||hiddenBottles===null
 }
-function read16(row,fromSea=false){
+function read16(row,fromSea=false,place=null){
+ returnPlace16=place
  $('#backSea').hidden=!fromSea
  selected16=row;opened18(row)
  renderNote(row)
  popup(note);note.scrollTop=0;soundFX('letter')
 }
+// The software keyboard can shrink only the visual viewport. Keep the focused
+// field in the visible portion of the sheet without moving the island.
+function fitDraft(){
+ if(!editor.open)return
+ const viewport=window.visualViewport
+ editor.style.setProperty('--draft-height',(viewport?.height||innerHeight)+'px')
+ editor.style.setProperty('--draft-top',(viewport?.offsetTop||0)+'px')
+ const field=document.activeElement
+ if(!editor.contains(field)||!field.matches('input,textarea'))return
+ const box=editor.getBoundingClientRect(),rect=field.getBoundingClientRect()
+ if(rect.top<box.top+10)editor.scrollTop+=rect.top-box.top-10
+ else if(rect.bottom>box.bottom-10)editor.scrollTop+=rect.bottom-box.bottom+10
+}
+let draftFrame
+function scheduleDraftFit(){
+ if(!editor.open||draftFrame)return
+ draftFrame=requestAnimationFrame(()=>{draftFrame=0;fitDraft()})
+}
+editor.addEventListener('focusin',scheduleDraftFit)
+window.visualViewport?.addEventListener('resize',scheduleDraftFit)
+window.visualViewport?.addEventListener('scroll',scheduleDraftFit)
+window.addEventListener('resize',scheduleDraftFit)
 function edit16(reply=false,copy=null,asBottle=false,scheduled=false){
+ if(!reply)returnPlace16=mailPlace16()
  const row=reply?selected16:null,rows=rows16(),base=copy||row||(cloud16?rows.find(r=>r.author===user16?.id):mem)||{}
  parent16=row?.id||null;pending16=id16()
  $('#fromName').value=(reply?base.toName:base.fromName)||''
@@ -1600,7 +1668,7 @@ function edit16(reply=false,copy=null,asBottle=false,scheduled=false){
  $('#timer18').hidden=!bottle18;clock18.checked=scheduled;date18.value=''
  date18.min=new Date(Date.parse(day18())+86400000).toISOString().slice(0,10);setTimer18()
  if(bottle18)$('#editor h2').textContent=scheduled?'寄一封時光膠囊':reply?'寄回一封瓶中信':'寫一封瓶中信'
- start19=draft19();popup(editor);editor.scrollTop=0
+ start19=draft19();popup(editor);editor.scrollTop=0;fitDraft()
 }
 $('#book16').onclick=()=>open16(!!user16)
 $('#local16').onclick=()=>open16()
@@ -1608,7 +1676,7 @@ $('#shared16').onclick=()=>open16(true)
 function island19(){
  if(busy16)return
  if(editor.open&&changed19()&&!confirm('這封信尚未儲存，要放棄修改並回到小島嗎？'))return
- after18=false;popup();idle=t
+ returnPlace16=null;after18=false;popup();idle=t
 }
 let start19=''
 function draft19(){return JSON.stringify(['fromName','toName','since','words','date18'].map(k=>$('#'+k).value).concat(clock18.checked))}
@@ -1621,8 +1689,8 @@ $('#edit').onclick=()=>{cloud16=false;edit16(false,mem)}
 $('#more16').onclick=()=>{limit16+=15;render16()}
 $('#reply').onclick=()=>edit16(true)
 $('#share16').onclick=()=>{if(user16){cloud16=true;edit16(false,selected16,true)}}
-$('#fold').onclick=()=>open16(cloud16)
-$('#cancel').onclick=()=>{if(!busy16&&(!changed19()||confirm('這封信尚未儲存，要放棄修改並回信匣嗎？')))open16(cloud16)}
+$('#fold').onclick=()=>open16(cloud16,true)
+$('#cancel').onclick=()=>{if(!busy16&&(!changed19()||confirm('這封信尚未儲存，要放棄修改並回信匣嗎？')))open16(cloud16,true)}
 $('#paper').onclick=()=>dock18()
 $('#close').onclick=()=>popup()
 function readLetter(){
@@ -2586,6 +2654,39 @@ function surf15(){
 const together=createTogether()
 const alertsCay=createNotices()
 const cayApp=createCayApp()
-let last=0;document.addEventListener('visibilitychange',()=>last=performance.now())
-function loop(now){requestAnimationFrame(loop);if(document.hidden||now-last<(W<600&&!film?37:30))return;if(stop&&transition===1&&abs(Z-z)+abs(A-a)+abs(E-e)+abs(F-f)<.001&&now-last<200)return;let dt=Math.min(.1,(now-last)/1000);last=now;if(!stop)t+=dt;if(film)direct15();easeScene(dt);let k=1-Math.exp(-dt*7);a+=(A-a)*k;e+=(E-e)*k;z+=(Z-z)*k;f+=(F-f)*k;draw()}requestAnimationFrame(loop)
+// Two damped steps ease into a new view and also work when the target changes mid-pan.
+let panAngle=a,panTilt=e,panZoom=z,panFocus=f
+function stepView(dt){
+ const k=reducedMotion.matches&&!film&&!orbit?1:1-Math.exp(-dt*(pts.size?23:13))
+ panAngle+=(A-panAngle)*k;panTilt+=(E-panTilt)*k
+ panZoom+=(Z-panZoom)*k;panFocus+=(F-panFocus)*k
+ a+=(panAngle-a)*k;e+=(panTilt-e)*k;z+=(panZoom-z)*k;f+=(panFocus-f)*k
+}
+function frameInterval(){
+ if(film||recording||orbit)return 30
+ const moving=pts.size||abs(Z-z)+abs(A-a)+abs(E-e)+abs(F-f)>.001
+ if(moving)return reducedMotion.matches?30:15
+ if(stop&&transition===1&&previous===mode)return 200
+ if(document.querySelector('dialog[open]')&&!panel.open)return 95
+ if(!reducedMotion.matches&&(t-act<1.2||blendPose||transition<1))return 15
+ if(reducedMotion.matches||document.body.classList.contains('resting')&&t-act>8&&t-finalTime>12)return 62
+ return 30
+}
+let last=0,islandFrame
+function loop(now){
+ islandFrame=requestAnimationFrame(loop)
+ if(last&&now-last<frameInterval())return
+ const dt=last?Math.min(.1,(now-last)/1000):0
+ last=now
+ if(!stop)t+=dt
+ if(film)direct15()
+ easeScene(dt);stepView(dt);draw()
+}
+function resumeIsland(){
+ cancelAnimationFrame(islandFrame)
+ last=0
+ if(!document.hidden)islandFrame=requestAnimationFrame(loop)
+}
+document.addEventListener('visibilitychange',resumeIsland)
+resumeIsland()
 </script></html>

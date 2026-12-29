@@ -131,17 +131,38 @@
 #treeFooter button{font-size:12px;color:var(--berry);padding-right:0}
 #treeLogin{margin:18px 0}
 #ticketPane p{font:13px/1.6 system-ui}
-#coupons article{display:flex;align-items:center;min-height:84px;margin:11px 0;border:1px solid #eec8bc;border-radius:15px;background:linear-gradient(105deg,#fbe2d6,#fff6e7);color:#763543;overflow:hidden}
-#coupons article:before{content:'♡';font:26px Georgia;padding:0 9px;color:#b65766}
-#coupons article div{padding:14px 6px 14px 12px;border-left:1px dashed #c78f86;flex:1}
-#coupons article b{font:600 16px 'Songti TC',serif;display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap}
-#coupons small{background:#963c55;color:#fffaf4;border-radius:9px;padding:1px 7px;font:550 12px/1.45 system-ui;letter-spacing:.04em}
-#coupons article:has(small){border-color:#d08686;background:linear-gradient(110deg,#ffdad4,#fff1d9)}
-#coupons article span,#coupons time{display:block;font-size:12px;margin-top:5px}
-#coupons article button{flex:none;margin-right:9px;font-size:13px;padding:8px 11px}
-#coupons article.spent{background:#f3eeeb;border-color:#e9dfdc;color:#71656b}
-#coupons .spent:before{color:#99858c}
-#coupons .spent div{border-color:#d1c5c3}
+#coupons article{
+ --tone:#923b54;--wash:#fce3dc;--edge:#ebc3bd;
+ display:grid;grid-template-columns:1fr 98px;min-height:91px;margin:11px 0;
+ border:1px solid var(--edge);border-radius:16px;color:var(--tone);
+ background:linear-gradient(106deg,var(--wash),#fffbf4);overflow:hidden
+}
+#coupons [data-state=received]{--tone:#24675e;--wash:#d7f0e9;--edge:#add6ca}
+#coupons [data-state=sent]{--tone:#77502b;--wash:#f9ebd5;--edge:#e7cfa8}
+#coupons .spent{--tone:#695e67;--wash:#f1ecea;--edge:#ded6d3}
+#coupons article>div:first-child{align-self:center;padding:13px 8px 13px 16px}
+#coupons article b{font:600 17px/1.45 'Songti TC',serif;display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap}
+#coupons small{background:var(--tone);color:#fffaf4;border-radius:9px;padding:1px 7px;font:550 12px/1.45 system-ui;letter-spacing:.04em}
+#coupons article:has(small){border-color:#d68d8e;box-shadow:0 3px 10px #963c5512}
+#coupons b+span{display:flex;gap:2px 8px;flex-wrap:wrap;color:#705c65;font:13px/1.55 system-ui;margin-top:5px}
+#coupons time{font-variant-numeric:tabular-nums;white-space:nowrap}
+#coupons .stub{
+ position:relative;display:grid;justify-items:center;align-content:center;gap:5px;
+ padding:9px 4px;border-left:1px dashed var(--edge);font:600 13px/1.4 system-ui;letter-spacing:.06em
+}
+#coupons .stub:before,#coupons .stub:after{
+ content:'';position:absolute;left:-7px;top:-8px;width:12px;height:12px;border:1px solid var(--edge);
+ border-radius:50%;background:var(--paper)
+}
+#coupons .stub:after{top:auto;bottom:-8px}
+#coupons .stub:not(:has(button)) span{padding:5px 8px;border:1px solid var(--edge);border-radius:9px}
+#coupons .stub button.plum{font-size:13px;padding:8px 6px;width:80px;background:var(--tone);color:white}
+#coupons .stub button.plum:hover{filter:brightness(1.1)}
+@media(max-width:370px){
+ #coupons article{grid-template-columns:1fr 90px}
+ #coupons article>div:first-child{padding-inline:10px 5px}
+ #coupons b+span{font-size:12px;column-gap:5px}
+}
 #beatPane{text-align:center;padding:4px 0}
 .heartPair{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
 .partnerBeat{color:#806076;font-size:13px}

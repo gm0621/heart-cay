@@ -89,6 +89,76 @@ body.near:has(#missFeedback:not([hidden])) #hint{visibility:hidden}
 body:has(#missFeedback:not([hidden])) #cayFlag{visibility:hidden}
 body.capturing #missFeedback,body.cinema #missFeedback{visibility:hidden}
 #tip{max-width:calc(43vw - 190px);font-size:12px;line-height:1.7;letter-spacing:.04em;color:#fff9e9;text-shadow:0 1px 6px #14122b;bottom:calc(var(--dock-bottom) + 20px)}
+/* Never dim a badge, a pending send or the undo countdown with its container. */
+body.resting:not(.cinema) header{opacity:.54}
+body.resting #settingsCay,body.resting #bellCay:has(span[hidden]){opacity:.58}
+body.resting footer:has(#mailCount[hidden]):has(#missYou[data-stage=idle]){opacity:.68}
+body.resting footer:has(#mailCount:not([hidden])) #open{opacity:.65}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.cinema) :is(header,footer){transition:opacity var(--control-time) ease-out}
+ body:not(.cinema) :is(#settingsCay,#bellCay,#open){transition:opacity var(--control-time),background-color var(--control-time)}
+ body.resting :is(header,footer,#settingsCay,#bellCay,#open){transition-duration:.75s}
+ /* Newly arrived badges and changes of send state should not wait for a fade. */
+ body:not(.cinema) #bellCay:has(span:not([hidden])),body:not(.cinema) footer:has(#mailCount:not([hidden]),#missYou:not([data-stage=idle])){transition-duration:0s}
+ dialog[open]:not(#note,#launchCay){animation:sheetArrival .16s ease-out}
+ @keyframes sheetArrival{from{opacity:.35}}
+ /* The sheet closes synchronously. Only the non-interactive shade lingers. */
+ body:after{
+  content:'';position:fixed;inset:0;pointer-events:none;background:#12152a40;opacity:0;
+  transition:opacity .18s ease-out
+ }
+ body:has(dialog[open]:not(#launchCay,#panel)):after{opacity:1}
+ dialog[open]:not(#launchCay,#panel)::backdrop{background:#12152a2a}
+}
+/* A sheet of writing paper. Keep the actions in the flow so they never cover the caret. */
+dialog#editor{
+ --draft-height:100dvh;--draft-top:0px;
+ top:var(--draft-top);bottom:auto;margin:0 auto;
+ translate:0 calc(var(--draft-height) / 2 - 50%);
+ width:min(448px,95vw);max-height:min(94dvh,calc(var(--draft-height) - 16px));
+ padding:17px var(--sheet-pad) max(16px,env(safe-area-inset-bottom));scroll-padding-block:10px
+}
+#editor h2{font:var(--sheet-title);margin:0 0 12px;letter-spacing:.065em;color:var(--berry)}
+#editor .x19{background:var(--tint);color:var(--berry);height:44px;width:44px}
+#memory{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+#memory .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#memory label{font:550 13px/1.6 system-ui;color:var(--soft);margin:0;min-width:0}
+#memory :is(input:not([type=checkbox]),textarea){
+ color-scheme:light;background:#fffefb;color:var(--ink);border:1px solid #dfced0;
+ font:16px/1.4 system-ui;min-height:44px;margin-top:3px;padding:9px 10px;max-width:100%;user-select:text
+}
+#memory :is(input,textarea):focus{outline:2px solid #a34d67;outline-offset:0}
+#memory .sinceLine{display:flex;align-items:center;gap:8px;justify-content:space-between}
+#memory #since{width:54%;margin:0}
+#memory textarea#words{
+ font:17px/28px 'Songti TC','PMingLiU',serif;letter-spacing:.025em;
+ height:clamp(186px,30dvh,270px);max-height:calc(var(--draft-height) - 38px);
+ min-height:76px;padding:9px 12px;border-color:#e1c9c3;
+ background:repeating-linear-gradient(#fffefb 0 27px,#efdfda 27px 28px) 0 8px local;
+ caret-color:#963c55
+}
+#memory :is(textarea,input)::placeholder{color:#86737b;opacity:1}
+#editor #timer18{padding:0 10px 6px;background:var(--tint);border:none}
+#timer18 label{min-height:44px;cursor:pointer}
+#timer18 #later18{accent-color:var(--berry);color-scheme:light;margin:0}
+#editor #timer18:has(#date18[hidden]){padding-bottom:0}
+#editor #date18[hidden]+p{display:none}
+#editor :is(#draft16,#timer18 p){color:var(--soft);margin:0;font:13px/1.55 system-ui;letter-spacing:.01em}
+#editor #date18:not([hidden]){margin:0 0 6px}
+#memory .draftActions{display:grid;grid-template-columns:minmax(0,1fr) 30%;gap:8px}
+#editor :is(#save,#cancel){margin:0;min-height:46px;padding:7px 5px;font-weight:600;border-radius:24px}
+#editor #save{color:var(--paper);background:var(--berry);font-size:15px}
+#editor #cancel{color:var(--berry);background:var(--tint)}
+#editor button:disabled{opacity:.58}
+@media(max-height:680px){
+ dialog#editor{padding-block:13px}
+ #editor h2{margin-bottom:8px}
+ #memory{gap:7px}
+}
+@media(max-height:600px){
+ #memory textarea#words{height:158px}
+ #memory{gap:6px}
+}
 /* Only the selected preset needs a filled tile. */
 #panel{
  --fx-line:#eee2ff2b;--fx-warm:#ffdab7;--fx-muted:#d9d6e4;

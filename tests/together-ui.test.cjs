@@ -173,6 +173,12 @@ for(const engine of [chromium,webkit])test('shared garden · '+engine.name(),asy
   await tab(a,'ticket')
   const gift='#coupons [data-ticket="5"] button'
   await a.waitForSelector(gift)
+  for(const [state,status,action] of [['ready','待贈送','贈送'],['received','可兌換','兌換'],['sent','已送出'],['used','已使用']]){
+   const row=a.locator('#coupons [data-state='+state+']').first()
+   assert.equal(await row.locator('.stub span').innerText(),status)
+   assert.match(await row.locator('time').innerText(),/^\d{4}\.\d{2}\.\d{2}$/)
+   assert.deepEqual(await row.locator('button').allTextContents(),action?[action]:[])
+  }
   await shot('tickets')
   await a.tap(gift);await a.tap(gift)
   await text(a,'[data-ticket="5"]','已送給對方')

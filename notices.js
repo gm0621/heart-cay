@@ -54,6 +54,7 @@ function createNotices(){
    const row=node('div'),btn=node('button'),art=node('span'),copy=node('span')
    const kind=kinds[item.kind]||kinds.test
    row.className='nRow';row.dataset.kind=item.kind
+   row.classList.toggle('unread',!item.seen)
    btn.className='nRead';btn.onclick=()=>visit(item.id,true)
    art.className='nArt'
    art.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[kind[2]]+'"/></svg>'

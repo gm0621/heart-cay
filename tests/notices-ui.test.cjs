@@ -35,6 +35,7 @@ for(const engine of [chromium,webkit])test('installation, settings, two-way affe
   await click('[data-sample=bottle]');await wait('[data-kind=bottle]')
   await click('[data-sample=gift]');await wait('[data-kind=gift]')
   await click('[data-sample=miss]');await wait('[data-kind=miss] .nHug')
+  assert.equal(await a.locator('#noticeRows .nRow.unread').count(),4) // test notification plus three samples
   await shot('feed')
   const marks=[]
   a.on('request',r=>{if(r.url()===s.url+'/data'&&r.postDataJSON()?.op==='heart_alert_seen_all')marks.push(r.postDataJSON())})
@@ -46,6 +47,7 @@ for(const engine of [chromium,webkit])test('installation, settings, two-way affe
   assert.equal(await a.isDisabled('#nReadAll'),true)
   assert.ok(await a.isHidden('#bellCay span'))
   assert.doesNotMatch(await a.innerText('#noticeRows'),/未讀/)
+  assert.equal(await a.locator('#noticeRows .nRow.unread').count(),0)
   assert.equal(await a.textContent('#mailCount'),bottleCount)
   assert.equal(await a.isVisible('#notices'),true)
   assert.equal(await a.isEnabled('[data-kind=miss] .nHug'),true)
@@ -65,6 +67,8 @@ for(const engine of [chromium,webkit])test('installation, settings, two-way affe
   const pos=await a.locator('#missYou').boundingBox()
   const tapCenter=()=>a.touchscreen.tap(pos.x+pos.width/2,pos.y+pos.height/2)
   await tapCenter();await wait(undo);await shot('undo')
+  await a.evaluate(()=>document.body.classList.add('resting'))
+  assert.ok(await a.evaluate(()=>['footer','#missYou'].every(id=>getComputedStyle(document.querySelector(id)).opacity==='1')))
   await txt(undo,'撤銷送出')
   assert.equal(await a.isHidden('#missFeedback'),true)
   assert.equal(await a.locator(undo).evaluate(el=>getComputedStyle(el,'::after').animationDuration),'3.5s')
@@ -143,6 +147,8 @@ test('read all is explicit, retryable, survives reload and leaves later notices 
  await page.locator('#noticeStatus').filter({hasText:'3 則'}).waitFor()
  await page.reload();await open()
  assert.equal(await page.locator('#noticeRows time').filter({hasText:'未讀'}).count(),1)
+ assert.equal(await page.locator('#noticeRows .nRow.unread').count(),1)
+ assert.equal(await page.locator('#noticeRows .nRow:not(.unread)').count(),3)
  await page.tap('#nReadAll')
  await page.locator('#noticeStatus').filter({hasText:'1 則'}).waitFor()
  await page.reload();await page.waitForSelector('#mailCount');await page.tap('#bellCay')

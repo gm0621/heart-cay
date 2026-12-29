@@ -22,7 +22,7 @@ for(const engine of [chromium,webkit])test('island and shared mail · '+engine.n
  const a=await ctx.newPage()
  ctx.setDefaultTimeout(4500)
  const shot=async name=>{
-  if(process.env.ISLAND_SHOTS&&engine===chromium)await a.screenshot({path:join(process.env.ISLAND_SHOTS,'new-'+name+'.jpg'),quality:88})
+  if(process.env.ISLAND_SHOTS&&engine===chromium)await a.screenshot({path:join(process.env.ISLAND_SHOTS,'new-'+name+'.jpg'),quality:88,animations:'disabled'})
  }
  const tap=sel=>a.locator(sel).tap()
  const visible=sel=>a.locator(sel).waitFor({state:'visible'})
@@ -83,6 +83,7 @@ for(const engine of [chromium,webkit])test('island and shared mail · '+engine.n
   await tap('#new16');await shot('choose')
   await tap('#capsuleMail')
   assert.equal(await a.isChecked('#later18'),true)
+  await shot('capsule')
   await tap('#cancel');await tap('#new16');await tap('#plainMail')
   await absent('#timer18');await tap('#cancel')
   await tap('#new16');await tap('#compose18')
@@ -169,11 +170,12 @@ for(const engine of [chromium,webkit])test('island and shared mail · '+engine.n
   await tap('#exit16')
   await a.mouse.move(100,100)
   await a.locator('body.resting').waitFor({state:'attached',timeout:8500})
-  for(const sel of ['footer','#settingsCay','#bellCay']){
-   assert.equal(await a.locator(sel).evaluate(el=>getComputedStyle(el).opacity),'1')
-  }
+  await a.waitForFunction(()=>getComputedStyle(document.querySelector('#settingsCay')).opacity<.7)
+  await shot('resting')
+  assert.equal(await a.locator('footer').evaluate(el=>getComputedStyle(el).pointerEvents!=='none'),true)
   await a.mouse.click(98,250)
   await a.locator('body.resting').waitFor({state:'detached'})
+  await a.waitForFunction(()=>['footer','#settingsCay','#bellCay'].every(sel=>getComputedStyle(document.querySelector(sel)).opacity==='1'))
   if(process.env.ISLAND_SHOTS&&engine===chromium){
    const clean=await ctx.newPage()
    await clean.setViewportSize({width:1120,height:700})
@@ -188,5 +190,110 @@ for(const engine of [chromium,webkit])test('island and shared mail · '+engine.n
   console.log({errors,dialogs:await a.locator('dialog[open]').allTextContents()})
   throw e
  }
+ assert.deepEqual(errors,[])
+})
+
+for(const engine of [chromium,webkit])test('return to a deep letter after sync, fit the keyboard and keep alerts bright · '+engine.name(),async t=>{
+ const fixture=await start(0,true,true)
+ t.after(fixture.close)
+ const insert=async body=>{
+  const response=await fetch(fixture.url+'/data',{method:'POST',headers:{origin:fixture.url,'content-type':'application/json'},
+   body:JSON.stringify({seat:'a',op:'insert',p:{id:crypto.randomUUID(),sender:'小嶼',recipient:'小滿',body}})})
+  assert.ok(response.ok)
+ }
+ for(let i=1;i<=30;i++)await insert('海邊散步第'+i+'天')
+ const browser=await engine.launch()
+ t.after(()=>browser.close())
+ const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true})
+ const errors=[]
+ page.on('pageerror',e=>errors.push(e.message))
+ page.setDefaultTimeout(6500)
+ const shot=async name=>{
+  if(process.env.ISLAND_SHOTS&&engine===chromium)await page.screenshot({path:join(process.env.ISLAND_SHOTS,name+'.jpg'),quality:92,animations:'disabled'})
+ }
+ await page.goto(fixture.url+'/a')
+ await page.waitForSelector('#mailCount:visible')
+ await page.waitForSelector('#bellCay span:visible')
+ await page.evaluate(()=>document.body.classList.add('resting'))
+ await page.waitForFunction(()=>getComputedStyle(document.querySelector('header')).opacity<.65)
+ assert.ok(await page.evaluate(()=>['aside','#bellCay','footer','#book16','#mailCount'].every(sel=>getComputedStyle(document.querySelector(sel)).opacity==='1')))
+ await shot('resting-badges')
+ await page.tap('#book16')
+ await page.tap('#more16')
+ const row=page.locator('#letters16 .letter').filter({hasText:'海邊散步第6天'})
+ await row.evaluate(el=>el.scrollIntoView({block:'center'}))
+ const y=()=>page.evaluate(()=>Math.round(Array.from(document.querySelectorAll('#letters16 .letter'))
+  .find(el=>el.textContent.includes('海邊散步第6天')).getBoundingClientRect().top))
+ const before=await y()
+ await row.tap()
+ await page.waitForSelector('#note[open]')
+ await insert('閱讀途中收到的信')
+ await page.tap('#fold')
+ await page.locator('#letters16 .letter').filter({hasText:'閱讀途中收到的信'}).waitFor()
+ const synced=await y()
+ assert.ok(Math.abs(synced-before)<=2,'sync should anchor the same letter at '+before+', got '+synced)
+ assert.equal(await page.locator('#letters16 .letter').count(),31)
+ await row.tap();await page.tap('#reply')
+ await page.waitForSelector('#editor[open]')
+ await shot('reply')
+ await page.fill('#words','一行海風，一行晚霞。\n我們下次再去走走吧。')
+ // Simulate iOS keeping the layout viewport tall while the visible area shrinks and pans.
+ await page.evaluate(()=>{
+  Object.defineProperties(visualViewport,{height:{configurable:true,value:338},offsetTop:{configurable:true,value:56}})
+  visualViewport.dispatchEvent(new Event('resize'))
+ })
+ await page.waitForFunction(()=>{
+  const box=document.querySelector('#editor').getBoundingClientRect(),r=document.querySelector('#words').getBoundingClientRect()
+  return box.top>=56&&box.bottom<=394&&r.height>=180&&r.top>=box.top&&r.bottom<=box.bottom
+ })
+ await shot('keyboard')
+ await page.evaluate(()=>{
+  delete visualViewport.height;delete visualViewport.offsetTop
+  visualViewport.dispatchEvent(new Event('resize'))
+ })
+ await page.fill('#words','')
+ await page.tap('#cancel')
+ await page.waitForSelector('#journal16[open]')
+ await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
+ const cancelled=await y()
+ assert.ok(Math.abs(cancelled-before)<=2,'cancel should anchor the same letter at '+before+', got '+cancelled)
+ await page.tap('#new16');await page.tap('#compose18')
+ for(const [width,height] of [[320,568],[844,390],[390,844]]){
+  await page.setViewportSize({width,height})
+  await page.tap('#words')
+  await page.waitForFunction(()=>document.querySelector('#editor').style.getPropertyValue('--draft-height')===visualViewport.height+'px')
+  assert.ok(await page.locator('#editor').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'no horizontal scroll at '+width)
+  await shot('writing-'+width)
+ }
+ await page.tap('#cancel');await page.tap('#exit16');await page.tap('#book16')
+ assert.equal(await page.locator('#journal16').evaluate(el=>el.scrollTop),0)
+ assert.equal(await page.locator('#letters16 .letter').count(),15)
+ await page.tap('#exit16')
+ // Compare the drawing budget and continuity in a single frame without awarding a touch.
+ const motion=await page.evaluate(()=>{
+  document.body.classList.add('resting')
+  const idle=frameInterval()
+  near()
+  const active=frameInterval(),start=z
+  stepView(.016)
+  const first=z
+  stepView(.016)
+  const second=z
+  moment15(2);feelings()
+  t+=1;feelings()
+  const held=hug
+  moment15(1);feelings()
+  const interrupted=hug
+  t+=.4;feelings()
+  return {idle,active,eased:start<first&&first<second&&second<Z,held,interrupted,released:hug}
+ })
+ assert.ok(motion.idle>motion.active&&motion.eased)
+ assert.equal(motion.held,1)
+ assert.equal(motion.interrupted,motion.held)
+ assert.equal(motion.released,0)
+ await page.emulateMedia({reducedMotion:'reduce'})
+ await page.tap('#book16')
+ assert.equal(await page.locator('#journal16').evaluate(el=>getComputedStyle(el).animationName),'none')
+ assert.ok(await page.evaluate(()=>{reset();stepView(.016);return z===Z&&f===F}))
  assert.deepEqual(errors,[])
 })
