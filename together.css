@@ -1,5 +1,71 @@
 /* The tree is an island landmark and a single entry to shared activities. */
-#momentTree{width:100%;background:#ffe1be;color:#653645}
+/* Warm filled buttons count towards sweetness. A play icon always means replay. */
+#moments{width:min(420px,94vw);max-height:92dvh;scrollbar-color:#ab647142 transparent}
+.momentSky{
+ position:relative;display:flex;flex-direction:column;justify-content:center;height:112px;isolation:isolate;
+ padding:0 0 0 var(--sheet-pad);color:#fff9e9;text-shadow:0 1px 5px #45223a80;
+ background:radial-gradient(ellipse at 75% 99%,#f9a58b,transparent 59%),linear-gradient(127deg,#302643,#784463 62%,#b16a7c)
+}
+.momentSky svg{position:absolute;inset:auto 0 0 auto;width:47%;height:auto;max-height:100%;fill:none;stroke:none;z-index:-1}
+.momentSky h2{font:var(--sheet-title);letter-spacing:.1em;margin:0 0 6px}
+#progress10{font:550 13px/1.5 system-ui;letter-spacing:.03em;color:#fff0dc}
+.momentBody{padding:18px var(--sheet-pad) 10px}
+.momentLabel{display:flex;align-items:baseline;justify-content:space-between;gap:3px;flex-wrap:wrap}
+.momentLabel h3{font:650 17px/1.5 'Songti TC',serif;letter-spacing:.055em;margin:0}
+.momentLabel span,#momentSave{font:13px/1.5 system-ui;color:var(--soft);letter-spacing:0}
+#gain10{font-weight:600;color:#9a3551}
+#moments #momentSave{margin:5px 0 0;display:block}
+#actions10{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:11px 0 18px}
+#actions10 button{
+ grid-column:span 2;flex-direction:column;gap:2px;padding:7px 0;min-height:56px;
+ font:600 15px/1.4 system-ui;color:#732e47;background:#f9e6e4;border:1px solid #f3d8d6
+}
+#actions10 button:nth-last-child(-n+2){grid-column:span 3}
+#actions10 em{font:12px/1.4 system-ui;color:#805566}
+#actions10 button:enabled:is(:hover,:active){background:#f6d7d7;border-color:#d6959e}
+#actions10+.momentLabel{border-top:1px solid var(--rule);padding-top:15px}
+#rewards{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:7px 0 12px}
+#rewards button{flex-direction:column;gap:4px;padding:5px 0;color:#624c67;min-height:52px;font-size:14px}
+#rewards svg{width:17px;height:17px;stroke-width:1.8;fill:#8a5b7514}
+#rewards small{font:12px/17px system-ui;letter-spacing:0}
+#rewards button:disabled{color:#867884;cursor:default}
+#rewards button:disabled svg,#rewards button:enabled small{display:none}
+#rewards button:enabled:is(:hover,:active){background:#f0e7ec}
+#moments #momentTree{width:100%;border-top:1px solid var(--rule);border-radius:0;color:var(--berry);font-weight:600;padding-top:11px}
+#momentTree span{font:21px/1 Georgia}
+#hint.newRound #percent:before{content:'新一輪 ';font:12px system-ui}
+#toast.roundReward{
+ top:max(18dvh,calc(env(safe-area-inset-top) + 92px));max-width:96vw;padding:11px 17px;
+ font:600 14px/1.45 system-ui;background:#4a273ff2;color:#fff3da;border:1px solid #ffdaab9c;
+ box-shadow:0 4px 20px #491d3630;animation:rewardIn .3s ease-out
+}
+@keyframes rewardIn{from{opacity:0;transform:translate(-50%,6px)}}
+@media(max-width:930px){
+ body.near #toast.roundReward{top:max(197px,calc(23dvh + 42px))}
+}
+@media(max-width:690px) and (max-height:760px){
+ body.near #toast.roundReward{top:max(130px,calc(17dvh + 42px))}
+}
+@media(max-width:600px){
+ #toast.roundReward{font-size:13px;padding:9px 12px}
+}
+@media(max-height:690px){
+ .momentSky{height:88px}
+ .momentBody{padding-block:12px 6px}
+ #actions10{margin-block:8px 12px;gap:6px}
+ #actions10 button{min-height:48px;padding:4px 0}
+ #actions10+.momentLabel{padding-top:10px}
+ #rewards{margin-block:4px 7px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ body.near #toast.roundReward{top:auto;bottom:calc(var(--dock-bottom) + 63px);font-size:13px}
+}
+@media(max-width:360px){
+ #replayNote,#progress10{font-size:12px}
+ .momentLabel h3{font-size:16px}
+ #actions10 em{font-size:11px}
+ #actions10{gap:5px}
+}
 #together{width:min(420px,94vw);max-height:90dvh;overflow:hidden;flex-direction:column}
 #together[open]{display:flex}
 #together p{color:var(--soft);margin:8px 0 16px;letter-spacing:.02em}
@@ -11,17 +77,17 @@
 .groveSky:after{background:radial-gradient(3px 3px at 48% 48%,#fff3c6,transparent),radial-gradient(2px 2px at 86% 74%,#fff9db,transparent)}
 #together #treeFruit{position:absolute;left:70%;bottom:0;transform:translateX(-50%);width:43%;height:100%;background:none;padding:0}
 #sapling{position:static;width:100%;height:100%;object-fit:contain;object-position:center bottom;pointer-events:none}
-.groveTitle{position:absolute;left:22px;top:26px;pointer-events:none;color:#fff2d9;text-shadow:0 1px 6px #4b2943}
+.groveTitle{position:absolute;left:var(--sheet-pad);top:26px;pointer-events:none;color:#fff2d9;text-shadow:0 1px 6px #4b2943}
 .groveTitle small{font:11px Georgia;color:#ffcdad;letter-spacing:.25em}
-.groveTitle h2{font:600 26px/1.45 'Songti TC',serif;letter-spacing:.12em;margin:6px 0}
+.groveTitle h2{font:var(--sheet-title);letter-spacing:.1em;margin:6px 0}
 .groveTitle span{font-size:13px;letter-spacing:.05em}
-#together #closeTree{background:#321f3f73;color:white;border-radius:50%;top:8px;right:8px;font-size:22px;z-index:1}
+#together #closeTree{z-index:1}
 #together button{-webkit-tap-highlight-color:transparent}
 #together button:focus:not(:focus-visible){outline:none}
 #treeTabs{display:flex;flex:none;background:#f9ede8;border-bottom:1px solid #eadddf;padding:5px 6px;gap:3px}
 #treeTabs button{flex:1;flex-direction:column;gap:3px;white-space:nowrap;padding:8px 1px;min-width:0;font-size:13px;color:#806377}
 #treeTabs button[aria-pressed=true]{background:#fffbf6;color:#913d59;font-weight:650;box-shadow:0 2px 7px #7138451c}
-#gardenBody{padding:20px 22px 0;overflow-y:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:thin}
+#gardenBody{padding:20px var(--sheet-pad) 0;overflow-y:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:thin}
 #gardenBody strong{font:600 17px 'Songti TC',serif;letter-spacing:.05em}
 #gardenBody .plum,#gardenBody .plum:hover{background:linear-gradient(115deg,#6c3b56,#99485a);border-radius:24px;color:#fff5e8;font-weight:600;padding:10px 18px;letter-spacing:.06em}
 #gardenBody .plum:active{transform:scale(.98)}
@@ -30,16 +96,25 @@
 .twigRow{display:flex;align-items:center;justify-content:space-between;gap:6px}
 #treeMeter{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 10px}
 #treeMeter strong{font-size:19px}
-#treeMeter small,#lastRound{font:13px/1.5 system-ui;color:var(--soft);letter-spacing:.02em}
+#treeMeter small{font:13px/1.5 system-ui;color:var(--soft);letter-spacing:.02em}
 #treePercent{font:600 38px/1.1 Georgia,serif;letter-spacing:-.03em;color:#a13953;font-variant-numeric:tabular-nums}
 .sugar{height:11px;margin:10px 0 14px;background:#f1dede;border-radius:12px;overflow:hidden}
 .sugar div{height:100%;background:linear-gradient(90deg,#f6bb86,#d35368);border-radius:12px;transition:width .4s}
-#nextTreat{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;justify-content:space-between;margin-bottom:16px;line-height:1.6}
+.nextReward{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;justify-content:space-between;margin-bottom:16px;line-height:1.6}
 #treats,#treats span{display:flex;align-items:center;gap:5px}
 #treats{gap:12px;font-weight:600;color:#903550}
 #treats svg{width:17px;height:17px;color:#c74060}
 #treats span+span svg{color:#a75c32;stroke-width:1.9}
-#lastRound{width:100%}
+#lastRound{
+ display:flex;align-items:center;gap:12px;padding:12px 15px;margin-bottom:16px;border-radius:15px;
+ background:linear-gradient(110deg,#fbe0df,#fff0d9);color:#81314c
+}
+#lastRound svg{flex:none;width:32px;height:32px;fill:#ba4763;stroke:none}
+#lastRound path+path{fill:none;stroke:#fff7e8;stroke-width:2}
+#lastRound b{display:block;font:650 17px/1.4 system-ui}
+#lastRound span{font-size:13px;line-height:1.6;color:#754254}
+#lastRound:not([hidden])+.twigRow #treePercent{font-size:26px;color:var(--soft)}
+#lastRound:not([hidden])+.twigRow small{font-weight:600;color:var(--berry)}
 #branching{margin:20px 0 0;padding-top:16px;border-top:1px solid var(--rule)}
 #branching strong{font:550 14px system-ui;color:var(--soft)}
 #toGo{font-size:12px;color:#955067}
@@ -55,13 +130,18 @@
 #treeFooter{border-top:1px solid var(--rule);margin-top:18px;padding:4px 0;color:var(--soft);font-size:12px}
 #treeFooter button{font-size:12px;color:var(--berry);padding-right:0}
 #treeLogin{margin:18px 0}
+#ticketPane p{font:13px/1.6 system-ui}
 #coupons article{display:flex;align-items:center;min-height:84px;margin:11px 0;border:1px solid #eec8bc;border-radius:15px;background:linear-gradient(105deg,#fbe2d6,#fff6e7);color:#763543;overflow:hidden}
 #coupons article:before{content:'♡';font:26px Georgia;padding:0 9px;color:#b65766}
 #coupons article div{padding:14px 6px 14px 12px;border-left:1px dashed #c78f86;flex:1}
-#coupons article b{font:600 16px 'Songti TC',serif}
+#coupons article b{font:600 16px 'Songti TC',serif;display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap}
+#coupons small{background:#963c55;color:#fffaf4;border-radius:9px;padding:1px 7px;font:550 12px/1.45 system-ui;letter-spacing:.04em}
+#coupons article:has(small){border-color:#d08686;background:linear-gradient(110deg,#ffdad4,#fff1d9)}
 #coupons article span,#coupons time{display:block;font-size:12px;margin-top:5px}
 #coupons article button{flex:none;margin-right:9px;font-size:13px;padding:8px 11px}
-#coupons article.spent{background:#f1e9e7;border-color:#ecdcdb;color:#705d65}
+#coupons article.spent{background:#f3eeeb;border-color:#e9dfdc;color:#71656b}
+#coupons .spent:before{color:#99858c}
+#coupons .spent div{border-color:#d1c5c3}
 #beatPane{text-align:center;padding:4px 0}
 .heartPair{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
 .partnerBeat{color:#806076;font-size:13px}
@@ -90,6 +170,8 @@
  #treePercent{font-size:32px}
  #nextTreat{font-size:13px}
  #treats{gap:8px}
+ #treats svg{display:none}
+ .nextReward{column-gap:4px}
  #toGo{max-width:52%}
  #boxChoices button{font-size:12px}
 }
@@ -99,9 +181,13 @@
  #treeTabs button{flex-direction:row;font-size:12px}#treeTabs svg{display:none}
  #gardenBody{padding-top:12px}#together p{display:block}
  .sugar{height:9px;margin:7px 0 10px}
- #nextTreat{margin-bottom:10px;row-gap:3px}
+ .nextReward{margin-bottom:10px;row-gap:3px}
+ #lastRound{padding:6px 10px;gap:8px;margin-bottom:9px}
+ #lastRound b{font-size:15px}
+ #lastRound svg{height:26px;width:26px}
+ #treeFooter{padding-block:0}
  #branching{margin-top:14px;padding-top:10px}
  #stages{margin-block:10px 4px}
  #growPane:not([hidden])~#treeFooter{margin-top:10px}
 }
-@media(prefers-reduced-motion:reduce){#pulse[aria-pressed=true] svg,.pulsing span{animation:none}.sugar div{transition:none}}
+@media(prefers-reduced-motion:reduce){#pulse[aria-pressed=true] svg,.pulsing span,#toast.roundReward{animation:none}.sugar div{transition:none}}

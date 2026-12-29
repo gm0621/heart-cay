@@ -2,12 +2,32 @@
 :root{
  --dock-bottom:max(4dvh,calc(env(safe-area-inset-bottom) + 12px));
  --island-inset:max(5vw,calc(env(safe-area-inset-left) + 12px));
+ --sheet-pad:22px;
+ --sheet-title:600 25px/1.45 'Songti TC','PMingLiU',serif;
+ --control-time:.18s;
+ --island-glass:#2d203888;
 }
+/* Keep close targets and feedback consistent without changing their destinations. */
+:is(header,aside,footer,dialog,nav) button{
+ transition:background-color var(--control-time),color var(--control-time),border-color var(--control-time),transform var(--control-time)
+}
+dialog :is(button.closeSheet,.x19,#exit16,#leave18,#close,#closePrefs){
+ width:44px;height:44px;min-width:44px;min-height:44px;padding:0;
+ font:22px/1 system-ui;border-radius:50%;-webkit-tap-highlight-color:transparent
+}
+dialog :is(.closeSheet,.x19,#exit16,#leave18,#close){right:10px;top:10px}
+:is(#moments,#together,#cayPanel,#notices,#journal16,#bottles18) :is(#closeMom,#closeTree,#closeCay,#closeNotices,#exit16,#leave18){
+ top:10px;right:10px;font:22px/1 system-ui;color:#fff8ee;background:#31223d70;border:1px solid #fff5
+}
+:is(#journal16,#bottles18,#notices,#cayPanel) h2{font:var(--sheet-title);letter-spacing:.1em}
+:is(#journal16,#bottles18) .seaHead{padding-left:var(--sheet-pad)}
+#notices .nSky>div{padding-left:var(--sheet-pad)}
+dialog button:focus-visible,header button:focus-visible,aside button:focus-visible{outline:2px solid #de895b;outline-offset:-3px}
 header,aside{top:max(5dvh,calc(env(safe-area-inset-top) + 16px))}
 header{left:var(--island-inset)}
 header h1{font:600 clamp(34px,4.4vw,57px)/1.25 'Songti TC','PMingLiU',serif;letter-spacing:.18em;margin:0}
 #days{font:550 14px/1.6 system-ui;letter-spacing:.09em;margin-top:5px}
-#treeLink{pointer-events:auto;position:relative;z-index:1;letter-spacing:.05em;box-shadow:0 3px 16px #622f4930;height:40px;margin-top:12px;padding:0 13px;gap:7px;background:#301f3bb3;color:#fff8e8;font:550 14px system-ui;text-shadow:none}
+#treeLink{pointer-events:auto;position:relative;z-index:1;letter-spacing:.05em;height:40px;margin-top:12px;padding:0 13px;gap:7px;background:var(--island-glass);border-color:#fff3dc42;color:#fff8e8;font:550 14px system-ui;text-shadow:0 1px 4px #301c38b0}
 #treeLink:before{content:"";position:absolute;inset:-3px 0}
 #treeLink b{font:inherit;color:#fff2d5;border-right:1px solid #ffebdd70;padding-right:9px;margin-right:2px}
 #treeLink b:empty{display:none}
@@ -26,21 +46,21 @@ header h1{font:600 clamp(34px,4.4vw,57px)/1.25 'Songti TC','PMingLiU',serif;lett
  body.near #say{top:max(88px,17dvh)}
 }
 aside{right:max(5vw,calc(env(safe-area-inset-right) + 12px));gap:8px}
-aside :is(#settingsCay,#bellCay){position:relative;min-width:44px;height:44px;width:44px;padding:0;background:#2b1c3999;color:#fff3dc;border-color:#fff0df45;box-shadow:0 3px 10px #29173419}
+aside :is(#settingsCay,#bellCay){position:relative;min-width:44px;height:44px;width:44px;padding:0;background:var(--island-glass);color:#fffaf1;border-color:#fff3dc42}
 aside svg{width:21px;height:21px}
 #bellCay span{position:absolute;background:#ff7686;border:1.5px solid #fff2d7;border-radius:50%;width:10px;height:10px;top:5px;right:5px}
 aside :is(#settingsCay,#bellCay):hover,#treeLink:hover{background:#3e293fdb}
 footer{
  bottom:var(--dock-bottom);display:grid;grid-template-columns:1fr 1.24fr 1fr;align-items:center;
- width:min(90vw,386px);padding:6px;border-radius:40px;background:#fffaf3;color:#402a40;
- box-shadow:0 6px 30px #14133147,0 1px 3px #1914281f
+ width:min(90vw,370px);padding:5px;border-radius:40px;background:#fff8eddb;color:#402a40;
+ backdrop-filter:blur(16px);box-shadow:0 4px 18px #14133126,inset 0 0 0 1px #fff9f377
 }
 footer button{position:relative;height:51px;gap:7px;font:600 15px/1.3 system-ui;letter-spacing:.03em;padding:0 5px;touch-action:manipulation}
 footer button:hover{background:#fae8e4}
 footer button:focus-visible{outline:3px solid #d79056;outline-offset:1px}
 footer svg{width:20px;height:20px;flex:none;stroke-width:1.8}
 #mailCount{top:-3px;right:7%}
-#missYou{color:#fff8e9;background:#a33958;box-shadow:0 3px 9px #9c314927;transition:transform .15s}
+#missYou{color:#fffaf2;background:#933b55;box-shadow:0 2px 5px #9c31491c}
 #missYou:enabled:hover:not([data-stage=undo]){background:#91304f}
 #missYou:active:enabled{transform:scale(.96)}
 #missYou .loveIcon{fill:currentColor;stroke-width:1}
@@ -76,8 +96,8 @@ body.capturing #missFeedback,body.cinema #missFeedback{visibility:hidden}
  border:none
 }
 #panel h2{margin:3px 0 10px}
-#panel button{background:none;backdrop-filter:none;border:0;border-radius:12px;min-height:44px;box-shadow:none;color:inherit;transition:none}
-#panel #close{padding:0;width:44px}
+#panel button{background:none;backdrop-filter:none;border:0;border-radius:12px;min-height:44px;box-shadow:none;color:inherit}
+#panel #close{padding:0;width:44px;border-radius:50%;background:#ffffff10}
 #fxTabs{display:flex;margin-bottom:14px;border-bottom:1px solid var(--fx-line)}
 #fxTabs button{position:relative;flex:1;padding:0;letter-spacing:.07em;color:var(--fx-muted)}
 #fxTabs [aria-selected=true]{color:var(--fx-warm);font-weight:650}
@@ -120,7 +140,7 @@ body.capturing #missFeedback,body.cinema #missFeedback{visibility:hidden}
 #prefsPane{padding:12px 20px 20px;max-height:90dvh}
 .prefsTop{display:flex;align-items:center;justify-content:space-between;margin:0 -7px 6px 0}
 .prefsTop h2{margin:0;font-weight:600;letter-spacing:.12em;font-size:22px}
-#prefsPane #closePrefs{font:23px system-ui;padding:0;min-width:44px;border-radius:50%;color:var(--soft)}
+#prefsPane #closePrefs{color:var(--soft);background:var(--tint)}
 #prefsPane :is(summary,#notificationPrefs,#openCay){
  display:flex;align-items:center;justify-content:flex-start;width:100%;min-height:71px;
  padding:11px 1px;gap:13px;text-align:left;color:var(--ink);border-radius:0;
@@ -150,11 +170,11 @@ body.capturing #missFeedback,body.cinema #missFeedback{visibility:hidden}
  #treeLink{font-size:13px;margin-top:10px}
  #panel,#prefsPane{margin:auto auto 0;width:100%;max-width:100%;border-radius:26px 26px 0 0;padding:16px 20px max(20px,calc(12px + env(safe-area-inset-bottom)))}
  #panel h2{font-size:21px;margin:5px 0 8px}
- #panel #close{right:12px;top:10px}
  #fxTabs{margin-bottom:10px}
  #panel .sceneTitle{margin:12px 0 6px}
 }
 @media(max-width:370px),(max-height:600px){
+ :root{--sheet-pad:15px;--sheet-title:600 22px/1.4 'Songti TC','PMingLiU',serif}
  header h1{font-size:29px}
  #treeLink{height:36px;font-size:12px;margin-top:6px;gap:5px}
  #days{margin-top:1px;font-size:12px}
@@ -177,6 +197,7 @@ body.capturing #missFeedback,body.cinema #missFeedback{visibility:hidden}
  #treeLink{margin-top:4px}
 }
 @media(prefers-reduced-motion:reduce){
+ :root{--control-time:0s}
  .missHeart{display:none}
  #missYou,#missYou[data-stage] svg{transition:none;animation:none}
  #missYou[data-stage=undo]:after{animation-timing-function:steps(7,end)}

@@ -4,6 +4,78 @@ const {chromium,webkit}=require('playwright')
 const {start}=require('./preview.cjs')
 const {join}=require('node:path')
 
+for(const engine of [chromium,webkit])test('replay is separate from earning a round · '+engine.name(),async t=>{
+ const fixture=await start()
+ t.after(fixture.close)
+ const browser=await engine.launch()
+ t.after(()=>browser.close())
+ const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
+ page.setDefaultTimeout(7500)
+ const actions=[],errors=[]
+ page.on('pageerror',e=>errors.push(e.message))
+ await page.route('**/*',r=>{
+  const req=r.request()
+  if(new URL(req.url()).origin!==fixture.url){errors.push('external request');return r.abort()}
+  if(req.url()===fixture.url+'/data'){
+   const {op,p}=req.postDataJSON()
+   if(op==='heart_island'&&['hug','touch','gift','use'].includes(p.op))actions.push(p.op)
+  }
+  return r.continue()
+ })
+ const shot=async name=>{
+  if(engine===chromium&&process.env.ISLAND_SHOTS)await page.screenshot({path:join(process.env.ISLAND_SHOTS,name+'.jpg'),quality:93})
+ }
+ const open=async()=>{
+  await page.tap('#treeLink')
+  await page.locator('#treePercent').filter({hasText:'90%'}).waitFor()
+  await page.tap('#treeActions')
+ }
+ await page.goto(fixture.url+'/a')
+ await page.locator('#treeLink').filter({hasText:'4 顆'}).waitFor()
+ await open()
+ await page.getByRole('group',{name:'甜蜜互動'}).waitFor()
+ await page.getByRole('group',{name:'回味浪漫時刻'}).waitFor()
+ assert.match(await page.innerText('#replayNote'),/重播不增加甜蜜度/)
+ assert.equal(await page.locator('#actions10 button').count(),11)
+ assert.equal(await page.locator('#rewards button:enabled').count(),5)
+ for(const [width,height] of [[320,568],[375,667],[844,390],[1280,800],[390,844]]){
+  await page.setViewportSize({width,height})
+  assert.ok(await page.locator('#moments').evaluate(node=>node.scrollWidth<=node.clientWidth+1))
+  assert.ok(await page.locator('#moments button').evaluateAll(buttons=>buttons.every(b=>{
+   const rect=b.getBoundingClientRect()
+   return rect.width>=44&&rect.height>=44&&b.scrollWidth<=b.clientWidth+1
+  })),width+'px button size')
+  await shot('moments-'+width)
+ }
+ await page.getByRole('button',{name:'重播告白'}).tap()
+ await page.locator('#say.show').waitFor()
+ await open()
+ assert.deepEqual(actions,[])
+ await page.getByRole('button',{name:/擁抱/}).tap()
+ await page.locator('#toast.roundReward').filter({hasText:'驚喜券 ＋1'}).waitFor()
+ await page.waitForTimeout(3000) // The award must outlast the standard 2.6s toast.
+ assert.ok(await page.isVisible('#toast.roundReward'))
+ const subtitle=await page.locator('#say').boundingBox(),reward=await page.locator('#toast').boundingBox()
+ assert.ok(reward.y>subtitle.y+subtitle.height&&reward.x>=0&&reward.x+reward.width<=390)
+ await shot('round-earned')
+ await page.reload()
+ await page.locator('#treeLink').filter({hasText:'5 顆'}).waitFor()
+ await page.tap('#treeLink')
+ const receipt=await page.locator('#lastRound').boundingBox(),meter=await page.locator('#treeMeter').boundingBox()
+ assert.ok(receipt.y+receipt.height<=meter.y)
+ assert.match(await page.innerText('#lastRound'),/已入帳/)
+ assert.equal(await page.textContent('#treePercent'),'0%')
+ await page.tap('[data-pane=ticket]')
+ await page.waitForSelector('#coupons article')
+ assert.equal(await page.locator('#coupons article').count(),5)
+ assert.equal(await page.getAttribute('#coupons article:first-child','data-ticket'),'5')
+ assert.match(await page.innerText('#coupons article:first-child'),/最新/)
+ assert.ok(await page.isVisible('#coupons article:last-child.spent'))
+ assert.equal(await page.locator('#coupons article.spent button').count(),0)
+ assert.deepEqual(actions,['hug'])
+ assert.deepEqual(errors,[])
+})
+
 test('device switch from 0% to 100%, repeat login and second partner share a single reward',async t=>{
  const fixture=await start(0,false)
  t.after(fixture.close)

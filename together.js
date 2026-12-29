@@ -22,8 +22,8 @@ function createTogether(){
   $('#treeLink b').textContent=state?total()+' 顆':''
   sharedRounds=state?.rounds||0
   points=state?.points??localPoints
-  update10()
-  if(user16)$('#momentSave').textContent=offline?'連線中斷，請重新同步。':!state?'正在同步共同進度…':'兩人共同累積。每滿 100% 得到一顆愛心和一張驚喜券，已解鎖的特效都能重播。'
+  if(!user16)return update10()
+  update10({notice:offline?'連線中斷，請重新同步。':!state?'正在同步共同進度…':'',unavailable:offline||!state})
  }
  function refresh(){
   const n=total(),level=stage(n),active=!!state
@@ -42,7 +42,7 @@ function createTogether(){
    user16?'等待同步共同進度':'登入後一起累積，滿 100% 可獲得愛心和驚喜券。'
   $('#treats').hidden=!active
   $('#lastRound').hidden=!(active&&state.rounds&&points===0)
-  $('#treeActions').textContent=active?'選擇互動　＋10%':'心動互動'
+  $('#treeActions').textContent=active?'選擇互動　＋10%':'心動時刻'
   $('#treeActions').disabled=!!user16&&(!state||offline)
   $('#toGo').textContent=stages[level]?'再 '+(stages[level][0]-n)+' 顆 · '+stages[level][2]:'已解鎖雙人鞦韆'
   if(drawn!==level){
@@ -83,14 +83,18 @@ function createTogether(){
   ticketKey=key
   const list=$('#coupons');list.replaceChildren()
   if(!state.tickets?.length)list.append(el('p','這裡等著你們的第一張券。'))
-  const order=v=>v.used?3:v.given?(v.mine?2:0):1
-  for(const v of [...(state.tickets||[])].sort((a,b)=>order(a)-order(b))){
+  // Acquisition time is shared. Gifting never makes an older ticket look new.
+  const sorted=[...(state.tickets||[])].sort((a,b)=>
+   Number(!!a.used)-Number(!!b.used)||Date.parse(b.earned)-Date.parse(a.earned)||b.id-a.id)
+  for(const v of sorted){
    const row=el('article'),copy=el('div')
    row.dataset.ticket=v.id
    const status=v.used?(v.mine?'對方已兌換':'你已兌換'):v.given?(v.mine?'已送給對方':'對方送給你'):'待贈送'
    const when=el('time',label(v.used||v.given||v.earned))
    when.dateTime=v.used||v.given||v.earned
-   copy.append(el('b',gifts[v.kind]),el('span',status),when);row.append(copy)
+   const title=el('b',gifts[v.kind])
+   if(v===sorted[0]&&!v.used&&!v.given)title.append(el('small','最新'))
+   copy.append(title,el('span',status),when);row.append(copy)
    if(v.used)row.className='spent'
    else if(!v.mine){
     const action=el('button',v.given?'兌換':'贈送')
@@ -207,7 +211,7 @@ function createTogether(){
      }
      else if(!document.querySelector('dialog[open]')&&!film&&!recording){
       queued=5
-      info('甜蜜度滿 100%　♥ ＋1　驚喜券 ＋1')
+      info('甜蜜度滿 100%　愛心 ＋1　驚喜券 ＋1',{round:true})
      }
     }else if(['touch','hug'].includes(op)&&data.points&&data.points%20===0&&!sharedRounds&&queued!==5)queued=data.points/20
     if(sheet.open)refresh()
@@ -309,7 +313,7 @@ function createTogether(){
  $('#treeLink').onclick=$('#momentTree').onclick=()=>open()
  $('#treeFruit').onclick=$('#storyLink').onclick=()=>open('story')
  $('#closeTree').onclick=()=>popup()
- $('#treeActions').onclick=()=>{popup($('#moments'));$('#moments').scrollTop=0}
+ $('#treeActions').onclick=openMoments
  $('#treeLogin button').onclick=()=>{comesFromTree=true;open16(true)}
  journal.addEventListener('close',()=>{comesFromTree=false})
  $('#refreshTree').onclick=async()=>{
