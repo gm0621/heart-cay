@@ -300,7 +300,7 @@ function createNotices(){
   if(['thought','invite','answer'].includes(item.kind)){
    await pairCay.sync()
    if(activeClient!==db||editor.open||recording||!$('#memoryForm').hidden)return
-   if(!pairCay.focus(item))together.open('story')
+   if(!pairCay.focus(item)){show();message('這份心意已收到。')}
    return
   }
   if(['letter','bottle','reply','capsule'].includes(item.kind)){

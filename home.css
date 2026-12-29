@@ -25,6 +25,33 @@ dialog :is(.closeSheet,.x19,#exit16,#leave18,#close){right:10px;top:10px}
 #journal16 .seaHead{height:clamp(80px,21vw,92px);padding-bottom:3px;overflow:hidden}
 #journal16 .seaHead>svg{height:auto;aspect-ratio:377/119;top:50%;transform:translateY(-50%)}
 #journal16 #status16{margin-top:0}
+/* Keep the shared inbox quiet once the last envelope has been opened. */
+#journal16 #mailList{padding-top:10px}
+#journal16 #past16{
+ width:100%;min-height:50px;gap:9px;justify-content:flex-start;padding:10px 12px;
+ color:#60485b;background:#f5ece9;font:600 15px/1.45 system-ui;letter-spacing:.02em;margin-bottom:10px
+}
+#journal16 #past16:is(:hover,:focus-visible){background:#efe1df}
+#newMail16:not(:empty)~#past16{margin-top:10px}
+#past16 svg{width:20px;height:20px;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7;fill:none;flex:none}
+#past16 svg:last-child{width:17px;height:17px}
+#past16[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+#past16 small{font:500 13px system-ui;margin-left:auto;color:#775e6c;white-space:nowrap}
+#journal16 #past16[aria-expanded=true]{margin-bottom:1px}
+#journal16 #moreFresh16{width:100%;margin-top:6px;color:var(--berry);font-weight:550}
+.caughtUp16{display:grid;justify-items:center;gap:7px;padding:7px 0;color:#6e5563;font:500 14px/1.5 system-ui;letter-spacing:.04em}
+.caughtUp16 svg{width:112px;height:48px;stroke:none}
+#letters16:has(#past16[aria-expanded=true]) .caughtUp16{display:none}
+#journal16 #newMail16 .mailRow:has(.fresh18){background:#fce8e6;border:1px solid #f4d1cb}
+#journal16 #newMail16 .mailRow+.mailRow{margin-top:7px}
+#journal16 #newMail16 .copy b{color:#662943}
+#journal16 #newMail16 .copy time{color:#8a4055}
+#journal16 #newMail16 .manage{color:#894056}
+#past16:not([hidden])+#older16 .letter>svg{filter:saturate(.5);opacity:.8}
+#past16:not([hidden])+#older16 .letter b{font-weight:500;color:#594d5b}
+#older16 small em{display:inline-block;vertical-align:1px;border-radius:5px;padding:1px 5px;margin-right:6px;font:550 11px/1.4 system-ui;letter-spacing:.01em;background:#e7efeb;color:#42675e}
+#older16 small em.outgoing16{background:#eee9f2;color:#6d5477}
+#older16 small em.legacy16{background:#f3e9dc;color:#815e40}
 #journal16 .mailRow{min-height:72px}
 #journal16 .mailRow :is(.letter,.sealed){min-height:70px;padding-block:9px}
 dialog button:focus-visible,header button:focus-visible,aside button:focus-visible{outline:2px solid #de895b;outline-offset:-3px}

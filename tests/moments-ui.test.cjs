@@ -4,7 +4,7 @@ const {join}=require('node:path')
 const {chromium,webkit}=require('playwright')
 const {start}=require('./preview.cjs')
 
-for(const engine of [chromium,webkit])test('two islands, real-time replies, return to watch and replay · '+engine.name(),async t=>{
+for(const engine of [chromium,webkit])test('two islands, real-time replies, return to watch without a memoir replay · '+engine.name(),async t=>{
  const server=await start(0,true,false,true)
  t.after(server.close)
  const browser=await engine.launch()
@@ -65,14 +65,20 @@ for(const engine of [chromium,webkit])test('two islands, real-time replies, retu
   await tap(a,'#reunion')
   await text(a,'#say.show','想抱抱')
   await page.waitForTimeout(5550)
+  await a.locator('#reunion').waitFor({state:'hidden'})
   await tap(a,'#treeLink');await tap(a,'[data-pane=story]')
-  await a.locator('[data-moment=hug]').waitFor()
-  assert.equal(await a.locator('.pairReplay').count(),3)
+  await text(a,'#timeline','第一次踏上共同小島')
+  assert.equal(await a.locator('#timeline .pairReplay,[data-moment]').count(),0)
+  assert.doesNotMatch(await a.locator('#timeline').innerText(),/重播|一起散步|我們想著彼此/)
   await shot('story')
-  await tap(a,'[data-moment=walk]');await text(a,'#say.show','想牽手')
-  await tap(a,'#treeLink');await text(a,'#growthName','7 顆')
+  await tap(a,'[data-pane=grow]');await text(a,'#growthName','7 顆')
   assert.equal(await a.locator('#treePercent').innerText(),'90%')
   await tap(a,'#closeTree')
+  await tap(a,'#bellCay')
+  await a.locator('.nRow[data-kind=answer] .nRead').first().tap()
+  await text(a,'#noticeStatus','這份心意已收到')
+  assert.equal(await a.locator('#together[open]').count(),0)
+  await tap(a,'#closeNotices')
   await page.tap('[data-mode=a]')
   await page.setViewportSize({width:320,height:620})
   await tap(a,'#inviteToggle')
@@ -86,7 +92,7 @@ for(const engine of [chromium,webkit])test('two islands, real-time replies, retu
  }catch(err){console.log(failures);await shot('failure');throw err}
 })
 
-test('three more gestures, real disconnect and reconnection, no automatic reward on replay',async t=>{
+test('three more gestures, real disconnect and reconnection, no invitation entries in the memoir',async t=>{
  const s=await start()
  t.after(s.close)
  const browser=await chromium.launch()
@@ -131,11 +137,10 @@ test('three more gestures, real disconnect and reconnection, no automatic reward
  }
  await a.tap('#treeLink')
  await a.tap('[data-pane=story]')
- await a.waitForSelector('[data-moment=lean]')
- assert.equal(await a.locator('.pairReplay').count(),3)
- await a.tap('[data-moment=kiss]')
- await a.locator('#say.show').filter({hasText:'想親親'}).waitFor()
- await a.tap('#treeLink')
+ await a.locator('#timeline').filter({hasText:'第一次踏上共同小島'}).waitFor()
+ assert.equal(await a.locator('#timeline .pairReplay,[data-moment]').count(),0)
+ assert.doesNotMatch(await a.innerText('#timeline'),/重播|藏著一個吻|摸摸頭|靠在一起/)
+ await a.tap('[data-pane=grow]')
  assert.equal(await a.innerText('#treePercent'),'90%')
  await home(a,7)
  assert.deepEqual(errors,[])

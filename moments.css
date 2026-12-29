@@ -42,13 +42,10 @@ footer{grid-template-columns:1fr 1.68fr 1fr;width:min(94vw,390px)}
 .pairCard{display:flex;align-items:center;gap:10px;padding:13px 10px;border-radius:17px;background:#f5eeeb;color:#4b3242}
 .pairCard.fresh{background:linear-gradient(120deg,#ffe4db,#fae8ed)}
 .pairCard strong{display:block;font:600 16px/1.55 'Songti TC',serif}
-#pairCards button,#timeline .pairReplay{flex:none;margin-left:auto;color:#fff5ec;background:#8e3956;min-height:44px;padding:0 13px;border-radius:24px;font-size:14px}
+#pairCards button{flex:none;margin-left:auto;color:#fff5ec;background:#8e3956;min-height:44px;padding:0 13px;border-radius:24px;font-size:14px}
 #pairCards button:hover{background:#712a48}
 #pairCards summary{margin:0;padding:10px 5px;font:14px system-ui;cursor:pointer}
 #pairCards details article{margin-top:8px}
-#timeline li:has(.pairReplay){padding-right:72px}
-#timeline .pairReplay{position:absolute;top:0;right:0;color:#883b54;background:#f8e8e5;gap:4px}
-#timeline .pairReplay:before{content:'▶';font-size:10px}
 #together #heartRule{font:550 13px/1.4 system-ui;letter-spacing:0}
 @media(max-width:370px){#together #heartRule{font-size:12px}#branching .twigRow{gap:2px}#toGo{font-size:11px}}
 #together #treats svg{color:#a75c32;stroke-width:1.9}

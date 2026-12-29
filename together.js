@@ -123,7 +123,8 @@ function createTogether(){
   }
  }
  function timeline(){
-  const rows=[...(state.memories||[])]
+  // Older servers may still include invitation entries alongside keepsakes.
+  const rows=(state.memories||[]).filter(row=>row.kind!=='paired')
   // These markers follow the same current-view rules as the mailbox and
   // day counter. Unread, hidden, sealed and recalled letters cannot appear.
   const visible=online16.filter(r=>!unread18.has(r.id))
@@ -144,14 +145,6 @@ function createTogether(){
   for(const row of rows.sort((a,b)=>Date.parse(b.at)-Date.parse(a.at))){
    const item=el('li'),when=el('time',label(row.at))
    when.dateTime=row.at
-   if(row.kind==='paired'){
-    const btn=el('button','重播')
-    btn.className='pairReplay';btn.dataset.moment=row.gesture
-    btn.setAttribute('aria-label','重播'+pairCay.label(row.gesture))
-    btn.onclick=()=>pairCay.replay(row)
-    item.append(when,el('span',pairCay.caption(row.gesture)),btn)
-    list.append(item);continue
-   }
    item.append(when,row.count?'相伴的第 '+row.count+' 天':row.note||firsts[row.kind])
    if(row.count||row.kind==='beat'||row.kind==='full'){
     const link=el('a','下載紀念卡 ↓')

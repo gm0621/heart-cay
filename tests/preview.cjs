@@ -45,6 +45,8 @@ async function fixture(seed=true,beforeMoments) {
   await db.exec(read('supabase/migrations/202612280005_notice_read_all.sql'))
   if(beforeMoments)await beforeMoments(db)
   await db.exec(read('supabase/migrations/202612290001_mutual_moments.sql'))
+  await db.exec(read('supabase/migrations/202612290002_mail_reading.sql'))
+  await db.exec(read('supabase/migrations/202612290003_moments_outside_memoir.sql'))
   await db.exec('set role authenticated')
   return db
 }
@@ -61,6 +63,8 @@ async function execute(db,{seat,op,p={}}) {
     if(op==='heart_island')return rpc('public.heart_island($1,$2,$3,$4)',[p.op,p.token,p.detail,p.full_view])
     if(op==='heart_alert')return rpc('public.heart_alert($1,$2)',[p.op,p.params])
     if(op==='heart_alert_seen_all')return rpc('public.heart_alert_seen_all($1,$2)',[p.through_at,p.device_endpoint??null])
+    if(op==='mail_state')return rpc('public.mail_state()')
+    if(op==='letter_open')return rpc('public.letter_open($1)',[p.mid])
     if(op==='bottle_state')return rpc('public.bottle_state()')
     if(op==='bottle_open')return rpc('public.bottle_open($1)',[p.mid])
     if(op==='bottle_manage')return rpc('public.bottle_manage($1,$2)',[p.mid,p.action])
@@ -179,8 +183,14 @@ function page(path){
   if(/supabase\.co|esm\.sh|sb_publishable_|type="password"/.test(html))throw Error('preview isolation failed')
   return html
 }
-async function start(port=0,seed=true,notices=false,paired=false) {
+async function start(port=0,seed=true,notices=false,paired=false,mail=false) {
   const db=await fixture(seed)
+  if(mail){
+    for(const [n,body,parent] of [[31,'今天散步時，海邊的風好溫柔。'],[32,'回家一起看夕陽吧。',id(4)]]){
+      await execute(db,{seat:'b',op:'insert',p:{id:id(n),sender:'小滿',recipient:'小嶼',body,parent}})
+    }
+    await execute(db,{seat:'a',op:'letter_open',p:{mid:id(31)}})
+  }
   if(paired){
     for(let i=0;i<8;i++)await execute(db,{seat:'b',op:'heart_moment',p:{op:'send',gesture_key:'miss',token:id(100+i)}})
   }
@@ -251,5 +261,6 @@ async function start(port=0,seed=true,notices=false,paired=false) {
 module.exports={start,fixture,execute}
 if(require.main===module){
  const notices=process.argv.includes('--notices'),paired=process.argv.includes('--pair')
- start(Number(process.argv[2]||8082),true,notices,paired).then(({url})=>console.log(url+(paired?'/pair':'/heart-cay/'+(notices?'#preview':'#app'))))
+ const mail=process.argv.includes('--mail')
+ start(Number(process.argv[2]||8082),true,notices,paired,mail).then(({url})=>console.log(url+(mail?'/a':paired?'/pair':'/heart-cay/'+(notices?'#preview':'#app'))))
 }

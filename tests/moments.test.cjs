@@ -65,8 +65,8 @@ test('quiet day cards, independent directions, late replies, preserved hearts an
  assert.equal(after.hearts,5)
  assert.equal(after.points,90)
  assert.deepEqual(after.tickets,before.tickets)
- assert.equal(after.memories.filter(x=>x.kind==='paired').length,1)
- assert.deepEqual(after.memories.filter(x=>x.kind!=='paired'),before.memories)
+ assert.deepEqual(after.memories,before.memories)
+ assert.deepEqual((await b.island()).memories,before.memories)
  const full=await b.island('touch')
  assert.deepEqual([full.hearts,full.points,full.rounds,full.tickets.length],[5,0,5,5])
  await admin("update heart_private.moments set day_key=day_key-1")
@@ -93,6 +93,7 @@ test('persistent pending cards, one action per reply, member checks and unchange
  await db.exec("set test.viewer='00000000-0000-4000-8000-000000000099'")
  await assert.rejects(db.query('select public.heart_moment()'),{code:'42501'})
  assert.equal((await db.query('select * from public.heart_moment_tick')).rows.length,0)
+ const originalMemories=(await a.island()).memories
  const keys=['hug','kiss','pat','lean','walk']
  const retry=randomUUID()
  const ids=[]
@@ -119,9 +120,8 @@ test('persistent pending cards, one action per reply, member checks and unchange
  assert.equal((await a.list()).items.length,0)
  const final=await b.island()
  assert.equal(final.hearts,9)
- const memories=final.memories.filter(x=>x.kind==='paired')
- assert.deepEqual(memories.map(x=>x.gesture).sort(),keys.sort())
- assert.ok(memories.every(x=>x.at&&x.event))
+ assert.deepEqual(final.memories,originalMemories)
+ assert.deepEqual((await a.island()).memories,originalMemories)
  assert.deepEqual(await protectedState(),before)
 })
 

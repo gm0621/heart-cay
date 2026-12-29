@@ -237,6 +237,7 @@ dialog.station{--ink:#3d3047;--soft:#705e73;--rule:#e6d9de;--paper:#fffaf4;--tin
 </style><svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
 <defs>
 <symbol id="bottleArt" viewBox="0 0 40 40"><g transform="rotate(23 20 20)" stroke-linejoin="round"><rect x="16" y="2" width="8" height="7" rx="2" fill="#cd8955" stroke="#94583d"/><path d="M15 7h10v3h-1v4q7 3 7 8v11q0 4-4 4H13q-4 0-4-4V22q0-5 7-8v-4h-1z" fill="#82d3cf" stroke="#4e9f9d" stroke-width="1.4"/><path d="M16 10h8m-8 7q-4 2-4 5v7" fill="none" stroke="#e6fff1" stroke-width="2" stroke-linecap="round"/><path d="M13 21l14-2 1 12-13 2z" fill="#fff0cc"/><path d="M20 24c-4-4-7 2 1 6 7-6 1-10-1-6" fill="#e76b69"/></g></symbol>
+<symbol id="openedArt" viewBox="0 0 40 40"><g stroke="#956b74" stroke-linejoin="round" stroke-width="1.35"><path d="M4 16L18 5q2-1.5 4 0l14 11v17H4z" fill="#e7c2bd"/><rect x="8" y="9" width="24" height="22" rx="2" fill="#fffcf6"/><path d="M4 16l16 10 16-10v16q0 2-2 2H6q-2 0-2-2z" fill="#f0d8cf"/><path d="M5 33l12-9m18 9-12-9" fill="none"/><path d="M14 15h12m-12 4h8" stroke-linecap="round" stroke="#c89181"/></g></symbol>
 <symbol id="plainArt" viewBox="0 0 40 40"><g transform="rotate(-8 20 20)" stroke="#c28463" stroke-linejoin="round"><rect x="3" y="9" width="34" height="24" rx="3" fill="#ffdfac"/><path d="M4 31l16-12 16 12" fill="#ffeace"/><path d="M4 11l16 13 16-13" fill="#fff0d5"/><circle cx="20" cy="23" r="4" fill="#ca615e"/></g></symbol>
 <symbol id="capsuleArt" viewBox="0 0 40 40"><g fill="none" stroke-linejoin="round" stroke-width="1.5"><circle cx="20" cy="21" r="15" fill="#8377a7" stroke="#a697c3"/><circle cx="20" cy="21" r="12" stroke="#ffe0ae"/><path d="M20 12v9l6 3" stroke-linecap="round" stroke="#fff0d9" stroke-width="2"/><path d="M32 2v9m-4.5-4.5h9" stroke="#e4ac71"/></g></symbol>
 <symbol id="sunsetArt" viewBox="0 0 377 119" preserveAspectRatio="none" stroke="none">
@@ -274,8 +275,15 @@ dialog.station{--ink:#3d3047;--soft:#705e73;--rule:#e6d9de;--paper:#fffaf4;--tin
 <div id="boxChoices" hidden><button id="local16">本機信匣</button><button id="shared16">共同信匣</button><button id="paper" aria-haspopup="dialog">漂流瓶</button><button id="storyLink" aria-haspopup="dialog">回憶錄</button></div>
 <p id="mailIssue" role="status" hidden></p>
 <form id="login16" hidden><label>登入信箱<input required type="email" autocomplete="username" maxlength="254"></label><label>密碼<input required type="password" autocomplete="current-password"></label><label class="rememberCay"><input type="checkbox" id="keepCay">在這台裝置保持登入</label><p class="rememberTip">只在私人裝置勾選。登出後將清除這台裝置的登入狀態。</p><button class="accent">登入共同信匣</button></form>
-<div id="mailList"><div id="letters16"></div><div id="sealed18" hidden></div>
-<button id="more16" hidden>載入更多</button></div>
+<div id="mailList"><div id="letters16">
+<div id="newMail16"></div>
+<button id="moreFresh16" hidden>更多未讀信件</button>
+<button id="past16" type="button" aria-controls="older16" aria-expanded="false" hidden>
+<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9l9-6 9 6v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 9l9 6 9-6M4 20l6-6m10 6-6-6"/></svg>
+<span>已讀與寄出</span><small></small><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+<div id="older16" hidden></div></div>
+<button id="more16" hidden>載入更多</button>
+<div id="sealed18" hidden></div></div>
 <div id="tools16" class="mailBar" hidden>
 <button id="hiddenLink" aria-haspopup="dialog" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 2l20 20M9 5q8-2 13 7l-3 4M5 7l-3 5q6 11 16 6M9 10a3.5 3.5 0 0 0 5 5"/></svg><span>已隱藏</span></button>
 <button id="mailPrefs">備份與管理</button>
@@ -1323,6 +1331,7 @@ function write16(list){
 }
 
 const seaPost=$('#bottles18'), date18=$('#date18'), clock18=$('#later18')
+let freshLimit16=15,unreadBottles18=0,legacyMail16=new Set(),canOpenPlain16=false
 let unread18=new Set(),locked18=[],stamp18='',bottle18=false,after18=false
 const day18=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei'}).format(new Date())
 const fmt18=d=>new Date(d).toLocaleDateString('zh-TW',{timeZone:'Asia/Taipei',year:'numeric',month:'long',day:'numeric'})
@@ -1349,9 +1358,10 @@ let seaID=null,unfolding=null
 const seaRows=()=>user16?online16.filter(r=>r.bottle):[]
 function refresh18(){
  const count=unread18.size
+ unreadBottles18=online16.filter(r=>r.bottle&&unread18.has(r.id)).length
  $('#mailCount').hidden=!count
  $('#mailCount').textContent=count>9?'9+':String(count)
- $('#book16').setAttribute('aria-label',count?'信匣，'+count+' 封未讀瓶中信':'信匣')
+ $('#book16').setAttribute('aria-label',count?'信匣，'+count+' 封未讀信件':'信匣')
  days()
  if(seaPost.open)renderSea()
  if(prefs.open)renderPrefs()
@@ -1361,7 +1371,7 @@ function renderSea(){
  const r=rows.find(l=>l.id===seaID)||rows.find(l=>unread18.has(l.id))||rows[0]
  if(unfolding&&unfolding!==r?.id)stopUnfold()
  seaID=r?.id||null
- const count=unread18.size
+ const count=unreadBottles18
  $('#message18').textContent=!user16?'登入後就能收信':error16?'暫時無法同步':count?count+' 封未讀':rows.length?'共 '+rows.length+' 封':'海面好安靜'
  const label=$('#seaLabel')
  label.textContent=r?titleOfMail(r):!user16?'登入共同信匣，接收彼此的瓶中信。':locked18.length?'下一封時光膠囊將在 '+fmt18(locked18[0].opens)+' 開啟。':'寫封信，讓海浪替你送到對方身邊。'
@@ -1548,16 +1558,28 @@ function sealList18(){
   list.append(item)
  }
 }
+const opening16=new Map()
 async function opened18(row){
- const db=db16
- if(!cloud16||!db||!unread18.has(row.id))return
+ const db=db16,id=row.id
+ if(!cloud16||!db||row.author===user16?.id||(!row.bottle&&!canOpenPlain16))return
+ if(!unread18.has(id)&&!legacyMail16.has(id))return
+ // Update the badge and list before the reader can tap Back. Sync waits for
+ // this write, so an older snapshot cannot put the letter back in Unread.
  ++job16
+ const old=legacyMail16.delete(id)
+ unread18.delete(id);refresh18()
+ const request=Promise.resolve().then(()=>db.rpc(row.bottle?'bottle_open':'letter_open',{mid:id}))
+ opening16.set(id,request)
  try{
- const result=await db.rpc('bottle_open',{mid:row.id})
- if(db!==db16)return
- if(result.error||!result.data)throw Error()
- unread18.delete(row.id);refresh18()
- }catch{if(db===db16)info('已開信，已讀狀態尚未同步')}
+  const result=await request
+  if(result.error||!result.data)throw Error()
+ }catch{
+  if(db!==db16)return
+  if(online16.some(r=>r.id===id))(old?legacyMail16:unread18).add(id)
+  refresh18()
+  if(cloud16&&journal.open){render16();feedback('已讀狀態尚未同步，請連線後再開信。')}
+  else info('已開信，已讀狀態尚未同步')
+ }finally{if(opening16.get(id)===request)opening16.delete(id)}
 }
 function poll18(){
  if(!document.hidden&&user16&&!busy16&&!editor.open)sync16()
@@ -1580,14 +1602,25 @@ function mailPlace16(button){
   button=Array.from(journal.querySelectorAll('#letters16 .letter')).find(b=>b.getBoundingClientRect().bottom>top)
  }
  return {id:button?.dataset.mail,offset:button&&button.getBoundingClientRect().top-top,
-  focus:focus?.dataset.mail,scroll:journal.scrollTop,end:journal.querySelector('#letters16 .mailRow:last-child .letter')?.dataset.mail,
-  limit:limit16,shared:cloud16,account:user16?.id,expanded:!$('#boxChoices').hidden}
+  focus:focus?.dataset.mail,scroll:journal.scrollTop,end:journal.querySelector('#older16 .mailRow:last-child .letter')?.dataset.mail,
+  limit:limit16,freshLimit:freshLimit16,history:history16(),shared:cloud16,account:user16?.id,expanded:!$('#boxChoices').hidden}
 }
+const history16=()=>$('#past16').getAttribute('aria-expanded')==='true'
+function setHistory16(open){
+ $('#past16').setAttribute('aria-expanded',String(open))
+}
+$('#past16').onclick=()=>{
+ setHistory16(!history16())
+ render16()
+ $('#past16').scrollIntoView({block:'nearest'})
+}
+$('#moreFresh16').onclick=()=>{freshLimit16+=15;render16()}
 function open16(shared=false,resume=false){
  after18=false;clearFeedback()
  const place=resume&&returnPlace16?.shared===shared&&returnPlace16.account===user16?.id?returnPlace16:null
  returnPlace16=null
- cloud16=shared;limit16=place?.limit||15;selected16=parent16=null
+ cloud16=shared;limit16=place?.limit||15;freshLimit16=place?.freshLimit||15;selected16=parent16=null
+ setHistory16(!!place?.history)
  boxChooser(place?place.expanded:!user16)
  // WebKit may scroll the first focusable control into view after showModal.
  journal.toggleAttribute('autofocus',!!place)
@@ -1596,12 +1629,21 @@ function open16(shared=false,resume=false){
  if(cloud16&&user16)sync16()
 }
 function render16(place=mailPlace16()){
- const ready=!cloud16||!!user16,rows=rows16(),list=$('#letters16')
- // New arrivals can push the original row past a page boundary during sync.
+ const ready=!cloud16||!!user16,rows=rows16()
+ const freshRows=cloud16?rows.filter(r=>unread18.has(r.id)):[]
+ const older=cloud16?rows.filter(r=>!unread18.has(r.id)):rows
+ const past=$('#past16'),expanded=!cloud16||history16()
+ // Anchor reading position within each group when a new letter arrives.
  if(place?.id){
-  const end=rows.findIndex(row=>row.id===place.end)
-  limit16=Math.max(limit16,(end<0?rows.findIndex(row=>row.id===place.id):end)+1)
+  const end=older.findIndex(row=>row.id===place.end)
+  limit16=Math.max(limit16,(end<0?older.findIndex(row=>row.id===place.id):end)+1)
+  freshLimit16=Math.max(freshLimit16,freshRows.findIndex(row=>row.id===place.id)+1)
  }
+ past.hidden=!ready||!cloud16||!older.length
+ $('#past16 span').textContent=legacyMail16.size?'已讀、寄出與舊信':'已讀與寄出'
+ $('#past16 small').textContent=older.length+' 封'
+ $('#older16').hidden=!expanded
+ $('#moreFresh16').hidden=freshRows.length<=freshLimit16
  $('#inboxTitle').textContent=cloud16?'共同信匣':'本機信匣'
  $('#local16').setAttribute('aria-pressed',!cloud16);$('#shared16').setAttribute('aria-pressed',cloud16)
  $('#login16').hidden=!cloud16||ready||!cfg16.url
@@ -1609,10 +1651,10 @@ function render16(place=mailPlace16()){
  $('#tools16').hidden=!ready
  $('#mailPrefs').hidden=cloud16&&hiddenBottles!==null
  $('#mailList').hidden=!ready
- $('#more16').hidden=rows.length<=limit16
+ $('#more16').hidden=!expanded||older.length<=limit16
  sealList18();hiddenList();refresh18()
- const count=unread18.size,today=new Date()
- const summary=count?count+' 封未讀':rows.length+locked18.length+' 封信'
+ const count=freshRows.length,today=new Date()
+ const summary=count?count+' 封未讀':'共 '+(rows.length+locked18.length)+' 封信'
  state16.textContent=cloud16?(!ready?'兩人共享':error16?'同步異常':!stamp18?'同步中…':summary):'僅此裝置 · '+rows.length+' 封信'
  const issue=$('#mailIssue')
  issue.textContent=!ready?(cfg16.url?'使用心嶼專用的信箱與密碼登入。':'共同信匣尚未連接雲端。'):cloud16?error16:issue16
@@ -1626,12 +1668,19 @@ function render16(place=mailPlace16()){
   empty.append(cloud16&&!stamp18?'正在同步信匣…':cloud16&&hiddenBottles?.length?'目前沒有顯示中的信。可從下方「已隱藏」查看。':cloud16?'寫封信，留給下一個來島上的人。':'在這裡寫信，或記下你們的紀念日。')
   fragment.append(empty)
  }
- for(const row of rows.slice(0,limit16)){
+ if(ready&&cloud16&&stamp18&&!count&&older.length){
+  const clear=document.createElement('div')
+  clear.className='caughtUp16'
+  clear.innerHTML='<svg aria-hidden="true" viewBox="0 0 112 48"><path d="M4 33q10-4 20 0t20 0m24 0q10-4 20 0t20 0M18 40h16m43 0h18" fill="none" stroke="#e7c7b1" stroke-width="1.5" stroke-linecap="round"/><path d="M25 11l1.3 4 4 1.3-4 1.4L25 22l-1.4-4.3-4-1.4 4-1.3zm61-5 1 3 3 1-3 1-1 3-1-3-3-1 3-1z" fill="#dcab6e"/><use href="#openedArt" x="31" y="1" width="50" height="46"/><circle cx="72" cy="33" r="9" fill="#55877e" stroke="#fffaf4" stroke-width="2"/><path d="m68.5 33 2.4 2.4 4.6-5" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>沒有未讀信件</span>'
+  fragment.append(clear)
+ }
+ function mailRow(row,fresh){
   const item=document.createElement('div'),b=document.createElement('button')
   item.className='mailRow';b.className='letter';b.dataset.mail=row.id
-  const fresh=cloud16&&unread18.has(row.id)
   if(fresh)b.classList.add('fresh18')
-  const art=row.opens?'capsule':row.bottle?'bottle':'plain'
+  const mine=cloud16&&row.author===user16?.id
+  const old=cloud16&&legacyMail16.has(row.id)
+  const art=row.opens?'capsule':row.bottle?'bottle':cloud16&&!fresh&&!mine?'opened':'plain'
   b.innerHTML='<svg aria-hidden="true"><use href="#'+art+'Art"/></svg><span class="copy"><span><b></b><time></time></span><small></small></span>'
   const title=titleOfMail(row,true)
   b.querySelector('b').textContent=title
@@ -1641,11 +1690,20 @@ function render16(place=mailPlace16()){
   if(fresh)b.setAttribute('aria-label',title+'，未讀，'+time.title+'，拆信')
   b.querySelector('small').textContent=fresh?'輕觸拆信':
    (row.parent&&(!cloud16||row.bottle||row.opens)?'回信 · ':'')+(row.words||'紀念日 · '+row.since)
-  b.onclick=()=>read16(row,false,mailPlace16(b));item.append(b)
+  if(cloud16&&!fresh){
+   const tag=document.createElement('em')
+   tag.textContent=mine?'已寄出':old?'舊信':'已讀'
+   if(mine)tag.className='outgoing16'
+   if(old)tag.className='legacy16'
+   b.querySelector('small').prepend(tag)
+  }
+  b.onclick=()=>read16(row,false,fresh?null:mailPlace16(b));item.append(b)
   if(cloud16&&row.bottle&&hiddenBottles!==null)item.append(manageButton(row))
-  fragment.append(item)
+  return item
  }
- list.replaceChildren(fragment)
+ for(const row of freshRows.slice(0,freshLimit16))fragment.append(mailRow(row,true))
+ $('#newMail16').replaceChildren(fragment)
+ $('#older16').replaceChildren(...(expanded?older.slice(0,limit16).map(r=>mailRow(r,false)):[]))
  if(!place){journal.scrollTop=0;return}
  restorePlace16(place,true)
 }
@@ -1850,7 +1908,16 @@ async function sync16(){
  if(data.length<200)break
  }
  if(job!==job16)return
- const delivery=await db.rpc('bottle_state')
+ if(opening16.size)await Promise.allSettled([...opening16.values()])
+ if(job!==job16)return
+ // A cached client can meet the previous schema during an update. It has
+ // bottle receipts only. Treat earlier plain mail as unknown in that case.
+ let delivery
+ try{delivery=await db.rpc('mail_state')}catch(err){
+  if(!cfg16.demoSeat)throw err
+ }
+ const bottleOnly=!delivery||delivery.error?.code==='PGRST202'
+ if(bottleOnly)delivery=await db.rpc('bottle_state')
  if(job!==job16)return
  if(!delivery.data||delivery.error)throw Error()
  hiddenBottles=Array.isArray(delivery.data.hidden)?delivery.data.hidden:null
@@ -1859,7 +1926,11 @@ async function sync16(){
   all=all.filter(r=>!hiddenIDs.has(r.id))
  }
  locked18=delivery.data.sealed.filter(l=>!all.some(r=>r.id===l.id))
- unread18=new Set(delivery.data.unread.filter(id=>all.some(r=>r.id===id)))
+ const incoming=new Set(all.filter(r=>r.author!==user16.id).map(r=>r.id))
+ const olderMail=bottleOnly?all.filter(r=>!r.bottle).map(r=>r.id):delivery.data.legacy_mail
+ unread18=new Set([...delivery.data.unread,...(bottleOnly?[]:delivery.data.unread_mail)].filter(id=>incoming.has(id)))
+ legacyMail16=new Set(olderMail.filter(id=>incoming.has(id)))
+ canOpenPlain16=!bottleOnly
  stamp18=new Date().toLocaleTimeString('zh-TW',{hour12:false})
  online16=Array.from(new Map(all.map(r=>[r.id,r])).values());error16=''
  }catch{if(job!==job16)return;error16='同步失敗，目前內容可能不是最新。請確認網路及帳號權限。'}
@@ -1924,11 +1995,14 @@ function clearCaySession(){
  pairCay.clear();alertsCay.clear()
  authObserver?.unsubscribe();authObserver=null;remembered=false
  ++job16;clearFeedback();user16=db16=null;together.disconnect()
- online16=[];hiddenBottles=null;unread18.clear();locked18=[];stamp18='';error16=''
+ online16=[];hiddenBottles=null;unread18.clear();legacyMail16.clear();canOpenPlain16=false;opening16.clear();locked18=[];stamp18='';error16=''
  if(cloud16||!note.open)clearCloudNote()
  if(cloud16||!editor.open)$('#memory').reset()
  $('#login16').reset()
- if(cloud16||!journal.open)$('#letters16').replaceChildren()
+ if(cloud16||!journal.open){
+  $('#newMail16').replaceChildren();$('#older16').replaceChildren()
+  $('#past16').hidden=true;$('#past16 small').textContent='';setHistory16(false)
+ }
  $('#hiddenMail div').replaceChildren();$('#sealed18').replaceChildren()
  $('#seaLabel').textContent='';$('#last18').textContent=''
  refresh18()
@@ -2195,7 +2269,7 @@ function floatingBottle(){
  const size=away?1.2-.91*progress:.98
  g.scale(size,size)
  if(away)g.globalAlpha=Math.min(1,(1-progress)*4)
- if(!away&&unread18.size){
+ if(!away&&unreadBottles18){
  const v=reducedMotion.matches?1:1+.1*sin(t*2.1)
  glow(0,-13,49*v,54*v,'#ffab7899');glow(0,-17,31,31,'#fff3a8bb')
  for(let i=0;i<7;i++){

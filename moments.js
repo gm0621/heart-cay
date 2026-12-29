@@ -1,14 +1,14 @@
 // Invitation state and playback are separate from ordinary notice read state.
 function createMoments(){
  const types={
-  hug:['想抱抱','給你抱抱',2,'今天，收到了一個溫暖的擁抱。','有一個擁抱，等你回來。'],
-  kiss:['想親親','親你一下',5,'海風裡，藏著一個吻。','有一個吻，留給你。'],
-  walk:['想牽手','牽緊你',3,'我們牽著手，在海邊散步。','一起去海邊走走吧。'],
-  pat:['想撒嬌','摸摸你的頭',9,'摸摸頭，今天也辛苦了。','想摸摸你的頭。'],
-  lean:['需要安慰','我陪著你',1,'靠在一起，安靜地看海。','肩膀借你，我在這裡。'],
-  miss:['想你了','我也想你',0,'這一天，我們想著彼此。','你的想念，有了回音。']
+  hug:['想抱抱','給你抱抱',2,'有一個擁抱，等你回來。'],
+  kiss:['想親親','親你一下',5,'有一個吻，留給你。'],
+  walk:['想牽手','牽緊你',3,'一起去海邊走走吧。'],
+  pat:['想撒嬌','摸摸你的頭',9,'想摸摸你的頭。'],
+  lean:['需要安慰','我陪著你',1,'肩膀借你，我在這裡。'],
+  miss:['想你了','我也想你',0,'你的想念，有了回音。']
  }
- const label=key=>types[key][0],caption=key=>types[key][3]
+ const label=key=>types[key][0]
  const dialog=$('#inviteSheet'),cards=$('#pairCards'),dock=$('#reunion')
  const node=(tag,text)=>{const n=document.createElement(tag);n.textContent=text||'';return n}
  const icon=key=>{
@@ -54,7 +54,7 @@ function createMoments(){
   $('#nFeed .nHeading strong').textContent=list.length?'島上的心意':'最近 30 天'
   dock.hidden=!next||!!playing
   if(!dock.hidden){
-   dock.textContent=types[next.gesture][4]+'　觀看 ›'
+   dock.textContent=types[next.gesture][3]+'　觀看 ›'
    dock.onclick=()=>play(next)
   }else{dock.textContent='';dock.onclick=null}
   const signature=JSON.stringify([list,today,list.map(x=>marker(x)?.seen),pendingAnswer,!!session,cayOnline()])
@@ -68,7 +68,7 @@ function createMoments(){
    card.dataset.gesture=x.gesture;card.dataset.event=x.id
    const when=x.day===today?'今天':x.day.replaceAll('-',' / ')
    const text=x.gesture==='miss'&&!x.mine?when+'，有人偷偷想了你 '+x.times+' 次':x.answered?reply:title
-   const hint=x.answered?(isDue(x)?'已收入回憶錄':'心意已收到'):x.gesture==='miss'?'一份悄悄的想念':'來自另一半的邀請'
+   const hint=x.answered?(isDue(x)?'有一份回應等你看':'心意已收到'):x.gesture==='miss'?'一份悄悄的想念':'來自另一半的邀請'
    copy.append(node('small',hint),node('strong',text))
    action.textContent=x.answered?isDue(x)?'觀看':'已回應':reply
    action.disabled=!!pendingAnswer||!!(x.answered&&!isDue(x))||(!x.answered&&!cayOnline())
@@ -101,43 +101,34 @@ function createMoments(){
  function finish(){
   clearTimeout(delay);clearTimeout(ackTimer);playing=null
  }
- function begin(x,replay=false){
+ function begin(x,catchUp=false){
   if(!session||!types[x.gesture])return
   const [first,reply,pose]=types[x.gesture]
   popup();awake();reset();near()
-  // Deliberately bypass interact() and add10(). Replays are presentation only.
+  // The server already awarded this response. Viewing it never earns another heart.
   finalTime=-100;kind=pose;act=idle=petals=t
   words10=[first,reply]
   mutualScene={start:act,key:x.gesture}
-  if(!replay)alertsCay.pairFeedback('已收入回憶錄　♥ ＋1')
-  else alertsCay.pairFeedback('回味這一刻')
+  alertsCay.pairFeedback(catchUp?'收到你的心意了':'心意相通　♥ ＋1')
   const view=act
   const current=session
   clearTimeout(ackTimer)
-  if(!x.played){
-   const confirm=()=>{
-    if(session!==current)return
-    if(document.hidden||act!==view||document.querySelector('dialog[open]')){
-     finish();render();return
-    }
-    if(t-view<4.75){ackTimer=setTimeout(confirm,300);return}
-    request('played',null,x.id).catch(()=>{}).finally(()=>{
-     if(session===current){finish();render();alertsCay.sync()}
-    })
+  const confirm=()=>{
+   if(session!==current)return
+   if(document.hidden||act!==view||document.querySelector('dialog[open]')){
+    finish();render();return
    }
-   ackTimer=setTimeout(confirm,4900)
-  }else{
-   ackTimer=setTimeout(()=>{finish();render()},5600)
+   if(t-view<4.75){ackTimer=setTimeout(confirm,300);return}
+   request('played',null,x.id).catch(()=>{}).finally(()=>{
+    if(session===current){finish();render();alertsCay.sync()}
+   })
   }
+  ackTimer=setTimeout(confirm,4900)
  }
  function play(x){
-  if(!session||!x.answered)return
+  if(!session||!isDue(x))return
   finish();playing=x
   render();begin(x,true)
- }
- function replay(row){
-  const x=items.find(x=>x.id===row.event)
-  play(x||{gesture:row.gesture,id:row.event,answered:row.at,played:true})
  }
  function schedule(x,age,ownReply){
   if(playing||document.hidden||!cayOnline())return
@@ -259,13 +250,13 @@ function createMoments(){
  document.addEventListener('visibilitychange',()=>document.hidden?pause():sync())
  // Wait for the PWA's reachability probe before fetching missed replies.
  function reconnect(){render();sync()}
- return {label,caption,connect,clear,sync,replay,focus,handles,pause,reconnect,
+ return {label,connect,clear,sync,focus,handles,pause,reconnect,
   hasCards:()=>items.some(isCard),
   setNotices:list=>{notices=list.filter(belongs);render()},
   send:gesture=>request('send',gesture,id16())}
 }
 
-// The same island and character rig are used for a live response and a replay.
+// The same island and character rig are used for live responses and missed responses.
 // The camera follows the couple along a shallow arc from the pier onto the sand.
 let mutualScene=null,walkCamera=null
 function pairedPose(key){
