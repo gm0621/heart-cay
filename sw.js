@@ -1,5 +1,5 @@
 // Run node tests/version-shell.cjs after editing files in SHELL.
-const VERSION='9713f84067191774'
+const VERSION='143238020d44a858'
 const SHELL=['./','home.css','moments.js','moments.css','together.js','together.css','pwa.js','pwa.css','notices.js','notices.css','manifest.webmanifest',
  'icons/heart-180.png','icons/heart-192.png','icons/heart-512.png']
 const root=new URL('./',self.location.href)

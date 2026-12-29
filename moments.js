@@ -258,21 +258,32 @@ function createMoments(){
 
 // The same island and character rig are used for live responses and missed responses.
 // The camera follows the couple along a shallow arc from the pier onto the sand.
-let mutualScene=null,walkCamera=null
+let mutualScene=null,walkCamera=null,walkExit=null
 function pairedPose(key){
  return !!mutualScene&&mutualScene.start===act&&mutualScene.key===key&&t-act<5.75
 }
 function walkingPath(dt){
  const path=smooth10((dt-.25)/5.2),angle=2*pi*path
  const x=-92*(1-cos(angle))*.5,d=191+x*.82+sin(angle)*14
- return {x,d,angle,weight:smooth10(dt/.6)*smooth10((5.75-dt)/.67)}
+ // Project the tangent onto the beach. Steps shorten as the couple turns.
+ const dx=-46*sin(angle),depth=dx*.82+14*cos(angle)
+ const direction=dx/Math.hypot(dx,depth*.6,6)
+ const phase=6*(angle*.65+2*pi*.35*dt/5.75)
+ return {x,d,direction,phase,weight:smooth10(dt/.76)*smooth10((5.75-dt)/.76)}
 }
 function pairCamera(){
- if(!pairedPose('walk')||reducedMotion.matches){walkCamera=null;return}
- walkCamera=walkingPath(t-act)
+ if(reducedMotion.matches||film){walkCamera=walkExit=null;return}
+ const walking=pairedPose('walk')
+ if(walking){walkExit=null;walkCamera=walkingPath(t-act);return}
+ if(!walkCamera)return
+ // If a tap interrupts the walk, settle the camera and feet together.
+ if(!walkExit)walkExit={...walkCamera,start:t}
+ const p=1-smooth10((t-walkExit.start)/.55)
+ if(!p||!walkExit.weight){walkCamera=walkExit=null;return}
+ walkCamera={...walkExit,x:walkExit.x*p,d:191+(walkExit.d-191)*p,weight:walkExit.weight*p}
 }
 function pairedTracks(){
- if(!walkCamera)return
+ if(!walkCamera||walkExit)return
  g.save()
  const dt=t-act
  for(let i=0;i<14;i++){
