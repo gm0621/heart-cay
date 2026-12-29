@@ -17,9 +17,11 @@
 #moments #momentSave{margin:5px 0 0;display:block}
 #actions10{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:11px 0 18px}
 #actions10 button{
- grid-column:span 2;flex-direction:column;gap:2px;padding:7px 0;min-height:56px;
+ grid-column:span 2;flex-direction:column;gap:3px;padding:8px 0;min-height:50px;
  font:600 15px/1.4 system-ui;color:#732e47;background:#f9e6e4;border:1px solid #f3d8d6
 }
+#actions10 button span{display:flex;align-items:center;gap:7px;white-space:nowrap}
+#actions10 svg{width:22px;height:22px;color:#a6455d;stroke-width:1.55}
 #actions10 button:nth-last-child(-n+2){grid-column:span 3}
 #actions10 em{font:12px/1.4 system-ui;color:#805566}
 #actions10 button:enabled:is(:hover,:active){background:#f6d7d7;border-color:#d6959e}
@@ -63,6 +65,9 @@
 @media(max-width:360px){
  #replayNote,#progress10{font-size:12px}
  .momentLabel h3{font-size:16px}
+ #actions10 button{font-size:14px}
+ #actions10 button span{gap:5px}
+ #actions10 svg{width:20px;height:20px}
  #actions10 em{font-size:11px}
  #actions10{gap:5px}
 }
@@ -88,6 +93,13 @@
 #treeTabs button{flex:1;flex-direction:column;gap:3px;white-space:nowrap;padding:8px 1px;min-width:0;font-size:13px;color:#806377}
 #treeTabs button[aria-pressed=true]{background:#fffbf6;color:#913d59;font-weight:650;box-shadow:0 2px 7px #7138451c}
 #gardenBody{padding:20px var(--sheet-pad) 0;overflow-y:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:thin}
+/* Keep the flowering tree large on the growth page, leaving room for the other panes. */
+#together:has(#growPane[hidden]) .grove{height:clamp(62px,10dvh,88px)}
+#together:has(#growPane[hidden]) .groveTitle{top:50%;transform:translateY(-50%)}
+#together:has(#growPane[hidden]) .groveTitle small{display:none}
+#together:has(#growPane[hidden]) .groveTitle h2{font-size:21px;margin:0 0 2px}
+#together:has(#growPane[hidden]) #treeFruit{width:30%;left:67%}
+#gardenBody:has(#growPane[hidden]){padding-top:14px}
 #gardenBody strong{font:600 17px 'Songti TC',serif;letter-spacing:.05em}
 #gardenBody .plum,#gardenBody .plum:hover{background:linear-gradient(115deg,#6c3b56,#99485a);border-radius:24px;color:#fff5e8;font-weight:600;padding:10px 18px;letter-spacing:.06em}
 #gardenBody .plum:active{transform:scale(.98)}
@@ -130,7 +142,7 @@
 #treeFooter{border-top:1px solid var(--rule);margin-top:18px;padding:4px 0;color:var(--soft);font-size:12px}
 #treeFooter button{font-size:12px;color:var(--berry);padding-right:0}
 #treeLogin{margin:18px 0}
-#ticketPane p{font:13px/1.6 system-ui}
+#together #ticketPane p{font:13px/1.6 system-ui;margin:0 0 6px}
 #coupons article{
  --tone:#923b54;--wash:#fce3dc;--edge:#ebc3bd;
  display:grid;grid-template-columns:1fr 98px;min-height:91px;margin:11px 0;
@@ -175,11 +187,14 @@
 #pulse[aria-pressed=true] svg{animation:throb .82s ease infinite}
 #pulseStatus{font-size:14px;color:#963652;min-height:22px}
 #beatPane #demoPartner,#addMemory,#noMemory{color:#843c55;background:var(--tint);border-radius:22px;padding:7px 16px}
+#storyPane #addMemory{width:100%;gap:7px;font-weight:600}
+#storyPane #addMemory:hover{background:#f5dfde}
+#storyPane:has(#memoryForm:not([hidden])) #addMemory{display:none}
 #beatPane #demoPartner{margin:15px auto 0;font-size:13px}
 @keyframes throb{45%{transform:scale(1.13)}}
 #memoryForm{padding:8px 0 10px}
 #memoryText{background:white;color:var(--ink);border-color:var(--rule);margin-bottom:9px}
-#timeline{list-style:none;padding:0 0 0 14px;margin:22px 0 0 7px;border-left:1px solid #eac6c0}
+#timeline{list-style:none;padding:0 0 0 14px;margin:16px 0 0 7px;border-left:1px solid #eac6c0}
 #timeline li{position:relative;padding:0 0 22px 6px;overflow-wrap:anywhere;line-height:1.6}
 #timeline li:before{content:'♥';position:absolute;top:-2px;left:-21px;font:17px Georgia;color:#c44d60;background:var(--paper)}
 #timeline time{display:block;font:12px Georgia;color:#956374;letter-spacing:.08em;margin-bottom:4px}
@@ -198,6 +213,10 @@
 }
 @media(max-height:600px){
  #together .grove{height:68px}
+ #together:has(#growPane[hidden]) .groveTitle h2{font-size:18px;margin:0}
+ #gardenBody:has(#growPane[hidden]){padding-top:10px}
+ #together #pulse{width:132px;height:132px;margin:10px auto}
+ #pulse svg{width:68px;height:62px}
  .groveTitle{top:10px}.groveTitle small{display:none}.groveTitle h2{font-size:18px;margin:0}
  #treeTabs button{flex-direction:row;font-size:12px}#treeTabs svg{display:none}
  #gardenBody{padding-top:12px}#together p{display:block}

@@ -97,7 +97,7 @@ dialog h2{font:24px Georgia,'Songti TC',serif;letter-spacing:3px;margin:7px 0 20
 .grid button{border-radius:14px;min-height:48px}
 dialog label,dialog summary{display:block;margin:14px 0 6px;line-height:1.6}dialog summary{cursor:pointer;padding:9px 0;border-top:1px solid #fff2}dialog summary:after{content:'＋';float:right}dialog details[open] summary:after{content:'−'}
 dialog input,dialog textarea{font:16px system-ui;display:block;background:#11142b;color:white;border:1px solid #ffffff40;border-radius:10px;padding:9px;width:100%;color-scheme:dark;min-width:0}dialog textarea{resize:vertical}dialog input[type=range]{accent-color:#ffbc98;padding:0}dialog audio{width:100%;height:40px;margin-top:6px}dialog p{font:13px/1.65 system-ui;letter-spacing:.04em;color:#e1cfcc;margin:10px 0}#save{background:#ffe3be;color:#562536;width:100%}
-#note{background:#fff1d6;color:#602b36}#note button{background:#713340;color:white}#letterBody{white-space:pre-wrap;overflow-wrap:anywhere;font:18px/1.9 'Songti TC',serif;color:#653b35;user-select:text}#signature{text-align:right;margin:16px 0;color:#9d5446}#toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);border-radius:30px;background:#221e39de;padding:10px 16px;white-space:nowrap;pointer-events:none}#leave{display:none;position:fixed;top:5%;right:5%;padding:0 18px;background:#101633a8}
+#toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);border-radius:30px;background:#221e39de;padding:10px 16px;white-space:nowrap;pointer-events:none}#leave{display:none;position:fixed;top:5%;right:5%;padding:0 18px;background:#101633a8}
 body.cinema :is(aside,header,nav,footer,#hint,#tip,#say){display:none}body.cinema #leave{display:flex;opacity:.15}body.cinema #leave:is(:hover,:focus){opacity:1}
 @media(max-width:600px){#days{font-size:12px}#toast{top:28%;font-size:12px}}
 </style>
@@ -158,7 +158,8 @@ dialog.station{--ink:#3d3047;--soft:#705e73;--rule:#e6d9de;--paper:#fffaf4;--tin
 #journal16 .mailRow:has(.fresh18){background:#fbe8e4;border-radius:14px;border-top-color:transparent}
 #journal16 .mailRow:has(.fresh18)+.mailRow:has(.fresh18){margin-top:5px}
 #journal16 .mailRow:has(.fresh18)+.mailRow{border-top-color:transparent}
-#journal16 .mailRow .manage,#bottles18 .manage{font-size:17px;letter-spacing:1px;flex:none;width:44px;padding:0;color:var(--soft)}
+#journal16 .mailRow .manage,#bottles18 .manage{font-size:14px;letter-spacing:1px;flex:none;width:44px;padding:0;color:#947c85}
+#journal16 .mailRow .manage:is(:hover,:focus-visible,:active),#bottles18 .manage:is(:hover,:focus-visible,:active){color:var(--berry)}
 #journal16 .mailRow .letter,#journal16 .mailRow .sealed{flex:1;min-width:0;display:flex;align-items:center;text-align:left;gap:10px;padding:12px 4px 12px 10px;min-height:78px}
 #journal16 .mailRow svg,#writeChoices svg{stroke:none;width:38px;height:42px;flex-shrink:0}
 #journal16 .copy{flex:1;min-width:0}
@@ -176,6 +177,7 @@ dialog.station{--ink:#3d3047;--soft:#705e73;--rule:#e6d9de;--paper:#fffaf4;--tin
 #journal16 .mailBar button,#bottles18 .mailBar button{padding:8px;gap:5px;border-radius:26px}
 #journal16 .accent,#bottles18 .accent,#journal16 #undoHide{color:#fff8eb;background:var(--berry);font-weight:600;min-height:46px;width:49%;letter-spacing:1px}
 #journal16 #login16 button{width:100%;margin-top:16px}
+#tools16 #hiddenLink[hidden]+#mailPrefs[hidden]+#new16{width:100%}
 #journal16 #more16{width:100%;color:var(--berry);background:var(--tint);margin-bottom:10px}
 #journal16 #undoHide{width:auto;min-width:58px}
 #mailFeedback{padding-inline:12px;gap:4px}
@@ -184,17 +186,14 @@ dialog.station{--ink:#3d3047;--soft:#705e73;--rule:#e6d9de;--paper:#fffaf4;--tin
 #journal16 #mailFeedback button{padding-inline:8px}
 #tools16:has(+#mailFeedback:not([hidden])){display:none}
 #doneMessage{font-size:22px}
-#bottleMenu,#hiddenMail,#writeChoices{width:min(380px,93vw)}
-#bottleMenu button,#editor #cancel,#note :is(#backSea,#share16,#manageNote){border-radius:14px;width:100%;margin-top:9px}
+#bottleMenu,#hiddenMail{width:min(380px,93vw)}
+#bottleMenu button{border-radius:14px;width:100%;margin-top:9px}
 #bottleMenu #recallBottle{color:#ffb7b2;border-color:#e8918b66}
 #bottleMenu #confirmRecall{background:#ffb7b2;color:#542028}
 #bottleMenu #cancelManage{border:none;background:none}
 #bottleMenu #manageStatus,#editor #draft16{color:#ffd392;overflow-wrap:anywhere}
 #bottleMenu #manageStatus:empty,#note #context16:empty{display:none}
-#writeChoices button:not(.closeSheet){display:flex;justify-content:flex-start;text-align:left;gap:14px;width:100%;border-radius:16px;padding:12px;margin:10px 0 0;height:auto;font-size:16px}
-#writeChoices small{display:block;font:13px/1.5 system-ui;letter-spacing:0;color:#dacbd6;margin-top:4px}
 #save{background:#ffe0b9;color:#492131}
-#note :is(#manageNote,#backSea){color:#814840;border-color:#ab715b88;background:transparent}
 #context16{white-space:pre-line;overflow-wrap:anywhere;border-left:2px solid #ba856a;padding-left:10px;color:#885541}
 #hiddenMail .mailRow{white-space:pre-line;justify-content:space-between;line-height:1.6;font-size:13px;border-top:1px solid #ffffff22;gap:8px}
 #hiddenMail .mailRow button{flex-shrink:0}
@@ -231,11 +230,8 @@ dialog.station{--ink:#3d3047;--soft:#705e73;--rule:#e6d9de;--paper:#fffaf4;--tin
 #timer18 input[type=date]{margin-top:10px}
 </style>
 <style>
-dialog .home19{margin:12px 0 0;width:100%;min-height:44px;border-radius:14px;justify-content:center}
-#note button.home19{background:#f8e4ca;color:#693e35;border:1px solid #a9715559}
-#editor .x19,#note .x19{position:absolute;right:12px;top:12px;width:42px;height:42px;padding:0;justify-content:center;font:22px system-ui;border-radius:50%}
-#note .x19{color:#66372a;background:#f8e4ca}
-#editor h2,#note h2,#bottles18 h2{padding-right:34px;overflow-wrap:anywhere}
+#editor .x19{position:absolute;right:12px;top:12px;padding:0;justify-content:center;font:22px system-ui;border-radius:50%}
+#editor h2,#bottles18 h2{padding-right:34px;overflow-wrap:anywhere}
 </style><svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
 <defs>
 <symbol id="bottleArt" viewBox="0 0 40 40"><g transform="rotate(23 20 20)" stroke-linejoin="round"><rect x="16" y="2" width="8" height="7" rx="2" fill="#cd8955" stroke="#94583d"/><path d="M15 7h10v3h-1v4q7 3 7 8v11q0 4-4 4H13q-4 0-4-4V22q0-5 7-8v-4h-1z" fill="#82d3cf" stroke="#4e9f9d" stroke-width="1.4"/><path d="M16 10h8m-8 7q-4 2-4 5v7" fill="none" stroke="#e6fff1" stroke-width="2" stroke-linecap="round"/><path d="M13 21l14-2 1 12-13 2z" fill="#fff0cc"/><path d="M20 24c-4-4-7 2 1 6 7-6 1-10-1-6" fill="#e76b69"/></g></symbol>
@@ -279,13 +275,13 @@ dialog .home19{margin:12px 0 0;width:100%;min-height:44px;border-radius:14px;jus
 <div id="mailList"><div id="letters16"></div><div id="sealed18" hidden></div>
 <button id="more16" hidden>載入更多</button></div>
 <div id="tools16" class="mailBar" hidden>
-<button id="hiddenLink" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 2l20 20M9 5q8-2 13 7l-3 4M5 7l-3 5q6 11 16 6M9 10a3.5 3.5 0 0 0 5 5"/></svg><span>已隱藏</span></button>
+<button id="hiddenLink" aria-haspopup="dialog" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 2l20 20M9 5q8-2 13 7l-3 4M5 7l-3 5q6 11 16 6M9 10a3.5 3.5 0 0 0 5 5"/></svg><span>已隱藏</span></button>
 <button id="mailPrefs">備份與管理</button>
 <button class="accent" id="new16"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5H6q-3 0-3 3v10q0 3 3 3h10q3 0 3-3v-6M17 3l4 4-10 10-5 1 1-5zM15 5l4 4"/></svg>寫信</button>
 </div>
 <div id="mailFeedback" role="status" hidden><span></span><button id="undoHide">復原</button><button id="doneMessage" aria-label="關閉提示">×</button></div>
 </dialog>
-<dialog id="writeChoices" aria-labelledby="writeTitle">
+<dialog id="writeChoices" class="station" aria-labelledby="writeTitle">
 <button id="backWrite" class="closeSheet" aria-label="回信匣">×</button>
 <h2 id="writeTitle">想怎麼寄？</h2>
 <button id="plainMail"><svg aria-hidden="true"><use href="#plainArt"/></svg><span>一般信<small>直接送到共同信匣</small></span></button>
@@ -383,8 +379,16 @@ dialog .home19{margin:12px 0 0;width:100%;min-height:44px;border-radius:14px;jus
 <label class="sinceLine">在一起的第一天<input type="date" id="since"></label><label>給你的信<textarea id="words" rows="7" maxlength="1000"></textarea></label>
 <div id="timer18" hidden><label><input type="checkbox" id="later18">指定開信日期</label><input id="date18" aria-label="開信日期" type="date" hidden disabled><p>以台灣時間當天凌晨 0 點開啟。到期前，雙方都看不到信件內容。</p></div><p id="draft16"></p>
 <div class="draftActions"><button id="save" type="submit">儲存並讀信</button><button type="button" id="cancel">回信匣</button></div></form></dialog>
-<dialog id="note"><button class="x19" type="button" aria-label="收起信件，回到小島">×</button><small>ÎLE D’AMOUR</small><h2 id="recipient"></h2><p id="context16"></p><p id="letterBody"></p><div id="signature"></div><div class="grid"><button id="reply">回信</button><button id="fold">回信匣</button></div>
-<button id="backSea" hidden>回漂流瓶</button><button hidden id="share16">轉寄為瓶中信</button><button hidden id="manageNote">管理瓶中信</button><button class="home19" type="button">回到小島</button></dialog>
+<dialog id="note" class="station" aria-labelledby="recipient">
+ <div class="noteHead">
+  <svg aria-hidden="true" viewBox="0 0 36 24"><path d="M3 15h30M10 15a8 8 0 0 1 16 0M18 1v2M5 5l2 2M31 5l-2 2M7 19h9m4 0h9M14 23h8"/></svg>
+  <small>ÎLE D’AMOUR</small>
+  <button class="x19" type="button" aria-label="收起信件，回到小島">×</button>
+ </div>
+ <h2 id="recipient"></h2><p id="context16"></p><p id="letterBody"></p><div id="signature"></div>
+ <div class="grid"><button id="reply">回信</button><button id="fold">回信匣</button></div>
+ <div class="noteLinks"><button id="backSea" hidden>回漂流瓶</button><button hidden id="share16">轉寄為瓶中信</button><button hidden id="manageNote">管理瓶中信</button></div>
+</dialog>
 <button id="stopClip" hidden aria-label="停止錄影">停止錄影 <span>0:00</span></button>
 <dialog id="clipPreview" aria-label="島景影片">
 <h2>島上的這一刻</h2><video controls playsinline muted></video>
@@ -426,13 +430,12 @@ dialog .home19{margin:12px 0 0;width:100%;min-height:44px;border-radius:14px;jus
    <ol id="stages"></ol></div>
   </div>
   <div id="ticketPane" hidden>
-   <strong>驚喜券</strong>
-   <p>滿 100% 自動獲得一張，只有收券的人能兌換一次。</p>
+   <p>甜蜜度每滿 100% 得 1 張，限收券人兌換一次。</p>
    <div id="coupons"></div>
   </div>
   <div id="beatPane" hidden>
    <strong id="presence"></strong>
-   <p>兩人同時按住愛心 3 秒，為樹添一顆心。</p>
+   <p>兩人同時按住 3 秒，愛心 ＋1</p>
    <div class="heartPair"><div id="myBeat" class="partnerBeat"><span aria-hidden="true">♥</span>我</div>
    <button id="pulse" aria-label="按住同步心跳" aria-pressed="false"><svg viewBox="0 0 100 92" aria-hidden="true"><path d="M50 88C35 75 4 54 4 28C4 3 35-4 50 17C65-4 96 3 96 28C96 54 65 75 50 88Z"/><path d="M16 42h18l7-12 9 26 9-19 5 5h20"/></svg><span>按住</span></button>
    <div id="otherBeat" class="partnerBeat"><span aria-hidden="true">♥</span>對方</div></div>
@@ -442,9 +445,9 @@ dialog .home19{margin:12px 0 0;width:100%;min-height:44px;border-radius:14px;jus
    <!-- local-partner -->
   </div>
   <div id="storyPane" hidden>
-   <div class="twigRow"><strong>我們的回憶錄</strong><button id="addMemory">＋ 記一筆</button></div>
+   <button id="addMemory"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 12-12a2.8 2.8 0 0 1 4 4L8 20l-5 1zM14 6l4 4M13 20h8"/></svg>記一筆</button>
    <form id="memoryForm" hidden>
-    <label for="memoryText">把今天留在樹上，兩個人都看得到。</label>
+    <label for="memoryText">這段回憶兩人都看得到。</label>
     <textarea id="memoryText" required rows="3" maxlength="120" placeholder="今天想記住的那一刻…" ></textarea>
     <div class="twigRow"><button type="button" id="noMemory">取消</button><button class="plum">存入回憶錄</button></div>
    </form>
@@ -580,7 +583,20 @@ function deviceProgress(){
  return Math.max(localPoints,Number.isFinite(saved)?Math.min(100,Math.floor(saved)):0)
 }
 localPoints=points=deviceProgress()
-const acts10=[['對望','點男生'],['依偎','點女生衣服'],['擁抱','點愛心'],['牽緊手','點兩人的手'],['親臉頰','點女生臉頰'],['親吻','長按愛心'],['送玫瑰','連點愛心三下'],['送禮物','長按男生'],['撥髮','點女生頭髮'],['摸摸頭','點我或等待片刻'],['吻額頭','點我，靠近一點']]
+// Keep the gesture IDs in sync with interact() and group the three special gestures.
+const acts10=[
+ [0,'對望','點男生','M2 12Q12-2 22 12Q12 26 2 12ZM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0M12 2v2M4 5l1 1M20 5l-1 1'],
+ [1,'依偎','點女生衣服','M12 9a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 10a3.8 3.8 0 1 1 1.6 3M2 20q0-6 6-6t6 6M14 16q7-3 8 4'],
+ [2,'擁抱','點愛心','M5 12C-3 5 7 0 12 7c5-7 15-2 7 5M2 12l4 4q2 2 5 0l4-2q2-1 3 1M22 12l-8 8q-2 2-4 0l-4-4M6 15q0-2 2-1l3 2'],
+ [3,'牽緊手','點兩人的手','M1 10l5-5 5 2M3 14l6 6 2-1M21 14l-6 6-6-6M19 16l-5-5M16 18l-5-5M23 10l-5-5-6 2-4 4q1 3 4 1l2-1M1 10l3 3m19-3-3 3'],
+ [4,'親臉頰','點女生臉頰','M20 13a8.5 8.5 0 1 1-10-9M6 11q1.5 2 3 0m2 5q2 0 2-2M16 10c-8-5-2-10 1-6 3-4 9 1-1 6ZM6 15l.7-1m1.8 1 .7-1'],
+ [8,'撥髮','點女生頭髮','M3 19C10 16 2 4 15 3M6 21C15 17 7 6 18 5M11 21q4-2 5-7M19 9l.9 2.7L23 13l-3.1 1.2L19 17l-1-2.8-3-1.2 3-1.3Z'],
+ [5,'親吻','長按愛心','M2 12q3-1 6-5 2-2 4 1 2-3 4-1 3 4 6 5-4 7-10 7T2 12ZM2 12q5-2 10 0 5-2 10 0M10 15h4'],
+ [6,'送玫瑰','連點愛心三下','M5 6q10 1 11 7Q5 17 5 6ZM10 7q4-4 9-2 0 6-3 8M7 6Q8 0 16 4M12 14v8M12 20q-6 0-8-4 5-1 8 4ZM12 18q4-5 8-3-2 4-8 3Z'],
+ [7,'送禮物','長按男生','M3 8h18v4H3ZM5 12v9h14v-9M12 8v13M12 8C1 8 6-4 12 8Zm0 0c11 0 6-12 0 0Z'],
+ [9,'摸摸頭','','M4 18a8 8 0 0 1 16 0M8 17q1 2 2 0m4 0q1 2 2 0M4 6l5-3h5q2 1 0 3h-3l7-2q3-.5 3 2l-6 3H7'],
+ [10,'吻額頭','','M3 20a9 9 0 0 1 18 0M7 17q2 2 3 0m4 0q2 2 3 0M12 8C3 3 10 0 12 4c2-4 9-1 0 4Z']
+]
 const rewards10=['相視','花雨','海豚','心雲','告白']
 const talk10=[
  ['你在看什麼呀？','看我最喜歡的風景。'],['我可以靠一下嗎？','當然，肩膀今天不打烊。'],['再抱五秒好嗎？','好啊，從明天開始算。'],['我走得有點慢。','沒關係，我也想多牽一會兒。'],['你偷親我！','那……再光明正大一次？'],['想許什麼願？','希望時間停在這一秒。'],['今天是什麼節日？','是我想送妳花的日子。'],['禮物裡面是什麼？','下一次約會的邀請。'],['風把頭髮吹亂了。','這樣也很好看。'],['我瞇一下就好……','睡吧，到了日落我叫妳。'],['今天辛苦了。','有你在，就好多了。']]
@@ -610,7 +626,11 @@ function update10({notice='登入共同信匣，兩人就能一起累積。',una
   button.setAttribute('aria-label',button.disabled?rewards10[k]+'，甜蜜度 '+goal+'% 解鎖':'重播'+rewards10[k])
  })
 }
-$('#actions10').innerHTML=acts10.map(([name,hint],i)=>'<button data-action="'+i+'">'+name+'<em>'+hint+'</em></button>').join('')
+$('#actions10').innerHTML=acts10.map(([id,name,hint,path])=>{
+ const gesture=hint?' title="特寫時'+hint+'"':''
+ const shortcut=hint.startsWith('長按')||hint.startsWith('連點')?'<em>'+hint+'</em>':''
+ return '<button data-action="'+id+'"'+gesture+'><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>'+name+'</span>'+shortcut+'</button>'
+}).join('')
 update10()
 function openMoments(){popup($('#moments'));$('#moments').scrollTop=0}
 $('#hint').onclick=$('#moment').onclick=openMoments
@@ -1450,7 +1470,7 @@ $('#closeHidden').onclick=()=>$('#hiddenMail').close()
 function hiddenList(){
  const list=$('#hiddenMail div'),count=hiddenBottles?.length||0
  list.replaceChildren()
- $('#hiddenLink').hidden=!cloud16||hiddenBottles===null
+ $('#hiddenLink').hidden=!cloud16||!count
  $('#hiddenLink span').textContent=count?'已隱藏（'+count+'）':'已隱藏'
  if(!count){
   const empty=document.createElement('p');empty.className='emptyMail';empty.textContent='還沒有隱藏的信。'
@@ -1681,7 +1701,7 @@ function island19(){
 let start19=''
 function draft19(){return JSON.stringify(['fromName','toName','since','words','date18'].map(k=>$('#'+k).value).concat(clock18.checked))}
 function changed19(){return start19!==draft19()}
-for(const b of document.querySelectorAll('.home19,.x19,#exit16,#leave18'))b.onclick=island19
+for(const b of document.querySelectorAll('.x19,#exit16,#leave18'))b.onclick=island19
 for(const d of [seaPost,note,journal,editor])d.addEventListener('cancel',ev=>{ev.preventDefault();island19()})
 $('#new16').onclick=()=>cloud16?$('#writeChoices').showModal():edit16()
 $('#backSea').onclick=()=>dock18(selected16?.id)
@@ -2127,14 +2147,13 @@ function floatingBottle(){
  g.scale(size,size)
  if(away)g.globalAlpha=Math.min(1,(1-progress)*4)
  if(!away&&unread18.size){
- const v=reducedMotion.matches?1:1+.15*sin(t*3)
- glow(0,-13,53*v,58*v,'#ff9959dd');glow(0,-17,33,33,'#fff3a8cc')
+ const v=reducedMotion.matches?1:1+.1*sin(t*2.1)
+ glow(0,-13,49*v,54*v,'#ffab7899');glow(0,-17,31,31,'#fff3a8bb')
  for(let i=0;i<7;i++){
  let p=((reducedMotion.matches?0:t*.39)+i/7)%1
  g.save();g.globalAlpha=sin(pi*p);g.translate(23*sin(i*4+p),-20-p*45)
  art('M0 3Q-1 0 -3 0Q0 -1 0 -5Q0 -1 3 0Q1 0 0 3','#fff6cd');g.restore()
  }
- oval(13,-39,11,11,'#ad354b');g.fillStyle='white';g.font='bold 12px system-ui';g.textAlign='center';g.fillText(unread18.size>9?'9+':unread18.size,13,-35)
  }
  glow(0,-10,38,38,'#ffdf9977')
  oval(0,4,24,3,'#ffffff55');oval(0,5,17,1.8,'#39254866')

@@ -23,7 +23,7 @@ for(const engine of [chromium,webkit])test('replay is separate from earning a ro
   return r.continue()
  })
  const shot=async name=>{
-  if(engine===chromium&&process.env.ISLAND_SHOTS)await page.screenshot({path:join(process.env.ISLAND_SHOTS,name+'.jpg'),quality:93})
+  if(engine===chromium&&process.env.ISLAND_SHOTS)await page.screenshot({path:join(process.env.ISLAND_SHOTS,name+'.jpg'),quality:93,animations:'disabled'})
  }
  const open=async()=>{
   await page.tap('#treeLink')
@@ -37,6 +37,10 @@ for(const engine of [chromium,webkit])test('replay is separate from earning a ro
  await page.getByRole('group',{name:'回味浪漫時刻'}).waitFor()
  assert.match(await page.innerText('#replayNote'),/重播不增加甜蜜度/)
  assert.equal(await page.locator('#actions10 button').count(),11)
+ assert.equal(await page.locator('#actions10 button svg[aria-hidden=true]').count(),11)
+ assert.deepEqual(await page.locator('#actions10 button em').allTextContents(),['長按愛心','連點愛心三下','長按男生'])
+ assert.deepEqual(await page.locator('#actions10 button').evaluateAll(nodes=>nodes.sort((a,b)=>a.dataset.action-b.dataset.action)
+  .map(b=>b.querySelector('span').textContent)),['對望','依偎','擁抱','牽緊手','親臉頰','親吻','送玫瑰','送禮物','撥髮','摸摸頭','吻額頭'])
  assert.equal(await page.locator('#rewards button:enabled').count(),5)
  for(const [width,height] of [[320,568],[375,667],[844,390],[1280,800],[390,844]]){
   await page.setViewportSize({width,height})
@@ -144,7 +148,7 @@ for(const engine of [chromium,webkit])test('shared garden · '+engine.name(),asy
  }
  const a=await make('a')
  const shot=async name=>{
-  if(process.env.ISLAND_SHOTS&&engine===chromium)await a.screenshot({path:join(process.env.ISLAND_SHOTS,'garden-'+name+'.jpg'),quality:91})
+  if(process.env.ISLAND_SHOTS&&engine===chromium)await a.screenshot({path:join(process.env.ISLAND_SHOTS,'garden-'+name+'.jpg'),quality:91,animations:'disabled'})
  }
  const open=async page=>{await page.tap('#treeLink');await page.waitForSelector('#together[open]')}
  const tab=(page,name)=>page.tap('[data-pane="'+name+'"]')
@@ -197,6 +201,10 @@ for(const engine of [chromium,webkit])test('shared garden · '+engine.name(),asy
    for(const section of ['grow','ticket','story','beat']){
     await tab(a,section)
     assert.equal(await a.locator('#gardenBody').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true,section+' overflows '+width)
+    const grove=await a.locator('#together .grove').evaluate(el=>el.offsetHeight)
+    if(section!=='grow')assert.ok(grove<=88,'compact header for '+section)
+    else if(height>600)assert.ok(grove>=140)
+    if(width===320)await shot(section+'-small')
    }
   }
   const b=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true})
