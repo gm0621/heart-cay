@@ -56,12 +56,24 @@ function createChat(){
  const intro=$('#chatIntro'),join=$('#chatJoin'),backup=$('#chatBackup'),secret=$('#chatSecret'),code=$('#chatCode')
  const composer=$('#chatComposer'),input=$('#chatText'),send=$('#chatSend'),status=$('#chatStatus')
  const actions=$('#chatActions'),security=$('#chatSecurity'),latest=$('#chatLatest')
+ const receipt=$('#chatReceipt'),sentTime=$('#chatSentTime'),readTime=$('#chatReadTime')
  const emoji=$('#chatEmoji'),picker=$('#chatPicker'),categories=$('#chatCategories'),faces=$('#chatFaces'),limit=$('#chatLimit')
+ const sticker=$('#chatSticker'),tray=$('#chatStickers'),preview=$('#chatStickerPreview'),discard=$('#chatDiscardSticker')
+ // An invisible separator distinguishes a sticker from an ordinary typed
+ // label. Older clients can display the label as text. Only this local
+ // allowlist controls the artwork, never a URL or markup from the message.
+ const sheetWidth=1254
+ const otters=[
+  ['想你了',0,0,405,420],['抱抱',405,0,823,420],['親一個',823,0,1254,420],
+  ['早安',0,420,410,825],['收到',410,420,820,825],['晚安',820,420,1254,825],
+  ['辛苦了',0,825,414,1254],['對不起',414,825,800,1254],['愛你',800,825,1254,1254]
+ ].map(([name,x,y,right,bottom])=>({name,x,y,w:right-x,h:bottom-y,text:'\u2063[心嶼貼圖] '+name}))
+ let choice=null
  const connecting='正在連接兩人的小島…'
  let supported=false
  try{supported=!!(window.isSecureContext&&window.crypto?.subtle&&window.indexedDB)}catch{}
  const node=(name,text)=>{const el=document.createElement(name);el.textContent=text;return el}
- let session,selected='',timer,seenTimer
+ let session,selected='',receiptId='',timer,seenTimer
  const active=s=>s&&s===session&&s.db===db16&&s.owner===user16?.id
  const atBottom=()=>historyBox.scrollHeight-historyBox.clientHeight-historyBox.scrollTop<55
  function report(message=''){
@@ -73,7 +85,8 @@ function createChat(){
  }
  function buttons(){
   const busy=!!session?.busy
-  send.disabled=busy||!session?.key||!input.value.trim()||!cayOnline()
+  const hasDraft=tray.hidden?!!input.value.trim():!!choice
+  send.disabled=busy||!session?.key||!hasDraft||!cayOnline()
   for(const btn of panel.querySelectorAll('#chatSetup button,#chatRecall,#chatOlder'))btn.disabled=busy||!cayOnline()
  }
  function state(){
@@ -95,15 +108,47 @@ function createChat(){
  }
  function showRecall(id){
   if(!session?.items.get(id)?.mine||session.items.get(id).removed)return
-  setPicker(false)
+  hideReceipt()
+  setPicker()
   selected=id;actions.hidden=false
   for(const el of log.children)el.classList.toggle('recalling',el.dataset.id===id)
   $('#chatCancel').focus({preventScroll:true})
  }
  const fmtTime=new Intl.DateTimeFormat('zh-TW',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
  const fmtDate=new Intl.DateTimeFormat('zh-TW',{year:'numeric',month:'long',day:'numeric'})
+ function hideReceipt(){
+  if(!receiptId)return
+  receiptId=''
+  receipt.hidden=true
+  for(const el of [sentTime,readTime]){el.textContent='';el.removeAttribute('datetime')}
+  log.querySelector('.readStamp[aria-expanded=true]')?.setAttribute('aria-expanded','false')
+ }
+ function showReceipt(item,button){
+  const close=receiptId===item.id
+  hideReceipt()
+  if(close)return
+  setPicker()
+  cancelRecall()
+  receiptId=item.id
+  for(const [el,iso] of [[sentTime,item.sent],[readTime,item.readAt]]){
+   const time=new Date(iso)
+   el.dateTime=iso
+   el.textContent=fmtDate.format(time)+' '+fmtTime.format(time)
+  }
+  button.setAttribute('aria-expanded','true')
+  receipt.hidden=false
+  const bounds=button.getBoundingClientRect(),box=historyBox.getBoundingClientRect()
+  if(bounds.bottom>box.bottom)historyBox.scrollTop+=bounds.bottom-box.bottom+8
+  scheduleRead()
+ }
+ $('#hideReceipt').onclick=()=>{
+  const button=log.querySelector('.readStamp[aria-expanded=true]')
+  hideReceipt()
+  button?.focus({preventScroll:true})
+ }
  function drawLog(s,scroll='auto'){
   if(!active(s)||!panel.open||!s.key)return
+  if(receiptId&&(!s.items.get(receiptId)?.readAt||s.items.get(receiptId).removed))hideReceipt()
   const jump=scroll==='end'||scroll==='auto'&&atBottom()
   const offset=historyBox.scrollHeight-historyBox.scrollTop
   const list=document.createDocumentFragment()
@@ -117,21 +162,34 @@ function createChat(){
    const line=node('div','')
    line.className='chatLine '+(item.mine?'mine':'theirs');line.dataset.id=item.id
    if(selected===item.id)line.classList.add('recalling')
-   const bubble=node('div',item.removed?(item.mine?'你已收回訊息':'對方已收回訊息'):item.failed?'無法解密這則訊息':item.text)
-   bubble.className='bubble';bubble.dir='auto'
+   const tile=!item.removed&&!item.failed&&otters.find(t=>t.text===item.text)
+   const bubble=tile?art(tile):node('div',item.removed?(item.mine?'你已收回訊息':'對方已收回訊息'):item.failed?'無法解密這則訊息':item.text)
+   bubble.classList.add('bubble');bubble.dir='auto'
    if(item.removed||item.failed)line.classList.add('tombstone')
    const meta=node('div','')
    meta.className='chatMeta'
+   let footer=meta
    if(item.mine&&!item.removed){
     const undo=node('button','')
+    undo.className='chatUndo'
     undo.type='button';undo.title='收回這則訊息';undo.setAttribute('aria-label',undo.title)
     undo.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h.1m5.9 0h.1m5.9 0h.1"/></svg>'
     undo.onclick=()=>showRecall(item.id)
     meta.append(undo)
-    meta.append(node('span',item.read?'已讀':item.delivered?'已送達':'已送出'))
+    if(item.read&&item.readAt&&Number.isFinite(Date.parse(item.readAt))){
+     footer=node('button','')
+     footer.type='button';footer.className='readStamp'
+     footer.title='查看已讀時間'
+     footer.setAttribute('aria-label','已讀，查看送出和已讀時間')
+     footer.setAttribute('aria-controls',receipt.id)
+     footer.setAttribute('aria-expanded',String(item.id===receiptId))
+     footer.onclick=()=>showReceipt(item,footer)
+     meta.append(footer)
+    }
+    footer.append(node('span',item.read?'已讀':item.delivered?'已送達':'已送出'))
    }
    const stamp=node('time',fmtTime.format(time))
-   stamp.dateTime=item.sent;meta.append(stamp)
+   stamp.dateTime=item.sent;footer.append(stamp)
    line.append(bubble,meta);list.append(line)
   }
   log.replaceChildren(list)
@@ -250,8 +308,14 @@ function createChat(){
   for(const row of log.querySelectorAll('.theirs')){
    const item=s.items.get(row.dataset.id)
    if(!item||item.failed||item.read||item.removed)continue
-   const bounds=row.getBoundingClientRect()
-   if(Math.min(box.bottom,bounds.bottom)-Math.max(box.top,bounds.top)>=Math.min(24,bounds.height))ids.push(item.id)
+   const bubble=row.querySelector('.bubble')
+   if(bubble.classList.contains('chatArt')){
+    const img=bubble.querySelector('img')
+    if(!img?.complete||!img.naturalWidth)continue
+   }
+   const bounds=bubble.getBoundingClientRect()
+   const visible=Math.min(box.bottom,bounds.bottom)-Math.max(box.top,bounds.top)
+   if(visible>0&&visible>=Math.min(bounds.height,box.height)*.5)ids.push(item.id)
   }
   return ids.slice(0,80)
  }
@@ -316,32 +380,85 @@ function createChat(){
   tab.onclick=()=>showCategory(tab,symbols)
   categories.append(tab)
  }
- function setPicker(open){
-  const hidden=!open
-  if(picker.hidden===hidden)return
-  const stick=atBottom()
-  if(open){
-   input.blur()
-   if(!faces.childElementCount)categories.firstElementChild.click()
+ function art(tile){
+  const frame=node('span',''),img=new Image()
+  frame.className='chatArt'
+  frame.setAttribute('role','img')
+  frame.setAttribute('aria-label','海獺貼圖，'+tile.name)
+  frame.style.aspectRatio=tile.w+'/'+tile.h
+  img.alt='';img.draggable=false
+  img.style.width=100*sheetWidth/tile.w+'%'
+  img.style.left=-100*tile.x/tile.w+'%'
+  img.style.top=-100*tile.y/tile.h+'%'
+  img.onload=()=>{if(log.contains(frame))scheduleRead()}
+  img.onerror=()=>{frame.textContent='[貼圖] '+tile.name}
+  img.src='./icons/otters.webp'
+  frame.append(img)
+  return frame
+ }
+ function choose(tile){
+  choice=tile
+  preview.replaceChildren(...(tile?[art(tile)]:[]))
+  preview.hidden=discard.hidden=!tile
+  input.hidden=emoji.hidden=sticker.hidden=!!tile
+  send.setAttribute('aria-label',tile?'傳送貼圖，'+tile.name:'傳送訊息')
+  for(const btn of tray.children)btn.setAttribute('aria-pressed',String(btn===tile?.button))
+  buttons()
+ }
+ function prepareStickers(){
+  for(const tile of otters){
+   const btn=tile.button=node('button','')
+   btn.type='button'
+   btn.setAttribute('aria-label',tile.name)
+   btn.setAttribute('aria-pressed','false')
+   btn.append(art(tile))
+   btn.onclick=()=>{
+    const stick=atBottom()
+    choose(tile)
+    if(stick)historyBox.scrollTop=historyBox.scrollHeight
+    scheduleRead()
+   }
+   tray.append(btn)
   }
+ }
+ function setPicker(next=null){
+  if(!next&&picker.hidden&&tray.hidden&&!choice)return
+  const stick=atBottom()
+  if(next){hideReceipt();input.blur()}
+  if(next===picker&&!faces.childElementCount)categories.firstElementChild.click()
+  if(next===tray&&!tray.childElementCount)prepareStickers()
+  for(const [btn,box,title] of [[emoji,picker,'表情符號'],[sticker,tray,'貼圖']]){
+   box.hidden=box!==next
+   btn.setAttribute('aria-expanded',String(!box.hidden))
+   btn.setAttribute('aria-label',(box.hidden?'':'收起')+title)
+  }
+  if(choice)choose(null)
   limit.hidden=true
-  picker.hidden=hidden
-  emoji.setAttribute('aria-expanded',String(open))
-  emoji.setAttribute('aria-label',open?'收起表情符號':'表情符號')
+  buttons()
   if(stick)historyBox.scrollTop=historyBox.scrollHeight
   scheduleRead()
  }
  emoji.onclick=ev=>{
-  setPicker(picker.hidden)
+  setPicker(picker.hidden?picker:null)
   if(!picker.hidden&&ev.detail===0)categories.querySelector('[aria-pressed=true]').focus({preventScroll:true})
  }
- input.onfocus=()=>setPicker(false)
- historyBox.addEventListener('click',()=>setPicker(false))
+ sticker.onclick=ev=>{
+  setPicker(tray.hidden?tray:null)
+  if(!tray.hidden&&ev.detail===0)tray.firstElementChild.focus({preventScroll:true})
+ }
+ discard.onclick=()=>{setPicker();sticker.focus({preventScroll:true})}
+ input.onfocus=()=>{hideReceipt();setPicker()}
+ historyBox.addEventListener('click',ev=>{
+  if(!ev.target.closest('.readStamp'))hideReceipt()
+  setPicker()
+ })
  panel.addEventListener('cancel',ev=>{
-  if(picker.hidden)return
+  if(receiptId){ev.preventDefault();$('#hideReceipt').click();return}
+  if(picker.hidden&&tray.hidden)return
   ev.preventDefault()
-  setPicker(false)
-  emoji.focus({preventScroll:true})
+  const trigger=tray.hidden?emoji:sticker
+  setPicker()
+  trigger.focus({preventScroll:true})
  })
  function resize(){
   if(!panel.open)return
@@ -349,8 +466,10 @@ function createChat(){
   const stick=atBottom()
   panel.style.setProperty('--chat-height',(viewport?.height||innerHeight)+'px')
   panel.style.setProperty('--chat-y',(viewport?.offsetTop||0)+'px')
-  input.style.height='auto'
-  input.style.height=Math.min(104,input.scrollHeight)+'px'
+  if(!input.hidden){
+   input.style.height='auto'
+   input.style.height=Math.min(104,input.scrollHeight)+'px'
+  }
   if(stick)historyBox.scrollTop=historyBox.scrollHeight
   scheduleRead()
  }
@@ -365,7 +484,8 @@ function createChat(){
  link.onclick=open
  $('#chatClose').onclick=()=>panel.close()
  panel.addEventListener('close',()=>{
-  setPicker(false)
+  hideReceipt()
+  setPicker()
   clearTimeout(seenTimer);cancelRecall();latest.hidden=true
   secret.value='';code.textContent=''
   log.replaceChildren()
@@ -403,17 +523,21 @@ function createChat(){
  }
  composer.onsubmit=ev=>{
   ev.preventDefault()
-  const draft=input.value,text=draft.trim()
+  const draft=input.value,tile=choice,text=tile?tile.text:draft.trim()
   if(send.disabled||!text||text.length>1000)return
-  if(picker.hidden)input.focus({preventScroll:true})
-  else setPicker(false)
+  if(!tile){
+   if(picker.hidden)input.focus({preventScroll:true})
+   else setPicker()
+  }
   enqueue(async s=>{
    // Preserve the encrypted envelope across an ambiguous transport failure.
    if(s.pending?.text!==text)s.pending={text,payload:await chatKeys.encrypt(s,text)}
    const payload=s.pending.payload
    await call(s,'send',payload)
    s.pending=null
-   if(input.value===draft)input.value=''
+   if(tile){
+    if(choice===tile)setPicker()
+   }else if(input.value===draft)input.value=''
    resize()
    await sync(s,'end')
   },true)
@@ -450,6 +574,8 @@ function createChat(){
   poll()
  }
  function clear(){
+  hideReceipt()
+  setPicker()
   clearTimeout(timer);clearTimeout(seenTimer)
   const old=session
   session=null

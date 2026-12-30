@@ -57,24 +57,40 @@ body.resting footer:has(#chatCount:not([hidden])){opacity:1}
 .chatLine.mine .bubble{border-radius:18px 18px 5px 18px;color:#fff8ee;background:#803e59;box-shadow:none}
 .chatMeta{flex:none;display:flex;flex-direction:column;align-items:flex-start;font-size:11px;line-height:1.48;color:#73586a}
 .mine .chatMeta{align-items:flex-end;position:relative}
-#chatPanel .chatMeta button{
+#chatPanel .chatMeta .chatUndo{
  position:absolute;right:100%;bottom:0;color:#815568;min-height:38px;min-width:30px;font-size:16px;padding:0;margin-right:1px
 }
-#chatPanel .chatMeta button svg{width:18px;stroke-width:2.8}
-.chatLine.mine .bubble{max-width:calc(100% - 76px)}
+#chatPanel .chatUndo svg{width:18px;stroke-width:2.8}
+.chatLine.mine .bubble{max-width:calc(100% - 82px)}
+#chatPanel .readStamp{
+ display:flex;flex-direction:column;align-items:flex-end;justify-content:center;padding:0 2px;
+ min-width:44px;min-height:44px;font:inherit;color:inherit;border-radius:10px;-webkit-tap-highlight-color:transparent
+}
+.readStamp span{color:#19665e;font:650 12px/1.6 system-ui}
+.readStamp span::before{content:'✓';font-weight:700;margin-right:6px;text-shadow:4px 0}
+#chatPanel .readStamp[aria-expanded=true],#chatPanel .readStamp:hover{background:#e2f1eb}
+#chatReceipt{flex:none;display:flex;align-items:center;gap:4px;padding:8px 10px 8px 16px;border-top:1px solid var(--rule);background:#f9efea}
+#chatReceipt [role=status]{display:flex;gap:8px;flex:1;font:600 13px/1.5 system-ui}
+#chatReceipt [role=status]>div{flex:1}
+#chatReceipt [role=status]>div+div{color:#19665e}
+#chatReceipt time{display:block;color:var(--ink);font:500 12px/1.6 system-ui}
+#chatReceipt button{width:44px;color:var(--berry);font-size:21px;padding:0}
+#chatPanel:has(#chatReceipt:not([hidden])) #chatLatest{display:none}
 #chatPanel .tombstone .bubble{font-size:13px;color:var(--soft);background:#eddfdd88;box-shadow:none;padding:7px 11px}
 #chatStatus{font:14px/1.55 system-ui;color:#73354b;background:#f9e6dd;padding:8px 16px}
-#chatComposer{position:relative;display:flex;align-items:flex-end;gap:7px;flex:none;padding:12px 14px 14px 8px;border-top:1px solid var(--rule);background:var(--paper)}
+#chatComposer{position:relative;display:flex;align-items:flex-end;gap:5px;flex:none;padding:12px 14px 14px 8px;border-top:1px solid var(--rule);background:var(--paper)}
 #chatText{padding:10px 14px;resize:none;min-height:46px;max-height:104px;border-radius:22px;overflow-y:auto}
 #chatText::placeholder,#chatSecret::placeholder{color:#866e7d}
 #chatPanel #chatSend{width:46px;height:46px;border-radius:50%;flex:none;padding:0}
 #chatSend svg{width:23px;height:23px}
-#chatEmoji{width:46px;height:46px;flex:none;padding:0;border-radius:50%;color:var(--berry)}
-#chatEmoji svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+#chatEmoji,#chatSticker,#chatDiscardSticker{width:44px;height:46px;flex:none;padding:0;border-radius:50%;color:var(--berry)}
+#chatEmoji svg,#chatSticker svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+#chatSticker{margin-left:-5px}
+#chatSticker svg{width:25px;height:25px}
 #chatEmoji[aria-expanded=false] svg:last-child,#chatEmoji[aria-expanded=true] svg:first-child{display:none}
-#chatEmoji[aria-expanded=true]{background:#f4dfde;color:#843651}
+#chatEmoji[aria-expanded=true],#chatSticker[aria-expanded=true],#chatDiscardSticker{background:#f4dfde;color:#843651}
 #chatPicker{flex:none;margin:0 12px;padding:0 0 12px;max-height:clamp(106px,44%,204px);display:flex;flex-direction:column}
-#chatEmoji,#chatPicker button{-webkit-tap-highlight-color:transparent}
+#chatEmoji,#chatPicker button,#chatSticker,#chatStickers button{-webkit-tap-highlight-color:transparent}
 #chatCategories{display:flex;flex:none;gap:4px;background:#f6eae6;border-radius:24px}
 #chatCategories button{flex:1;color:var(--soft);padding:0;border-radius:24px;font-weight:600;letter-spacing:.04em;transition:none}
 #chatCategories button[aria-pressed=true]{background:var(--berry);color:#fffaf4}
@@ -82,6 +98,19 @@ body.resting footer:has(#chatCount:not([hidden])){opacity:1}
 #chatPanel #chatFaces button{font:26px/1 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',system-ui;padding:0;min-width:0}
 #chatFaces button:active{background:#f3d8d7;transform:scale(.92)}
 #chatLimit{color:#893e59;font:13px/1.5 system-ui;text-align:center;padding-top:4px}
+#chatStickers{
+ flex:none;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:clamp(68px,min(25vw,calc(var(--chat-height)*.122)),96px);
+ padding:0 12px 10px;max-height:48%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#d4bdb9 transparent
+}
+#chatStickers button{padding:4px;min-width:0;display:flex;align-items:center;justify-content:center}
+#chatStickers button[aria-pressed=true]{background:#f7e3de;box-shadow:inset 0 0 0 2px #ac5a72}
+.chatArt{position:relative;overflow:hidden;display:grid;place-items:center;color:var(--berry);filter:drop-shadow(0 2px 2px #60264018)}
+.chatArt img{position:absolute;max-width:none;height:auto;pointer-events:none}
+#chatStickers .chatArt,#chatStickerPreview .chatArt{height:100%;width:auto}
+#chatPanel .chatLine .chatArt{width:min(162px,49%);background:none;padding:0;box-shadow:none;border-radius:0;user-select:none;-webkit-user-select:none}
+#chatComposer:has(#chatStickerPreview:not([hidden])){align-items:center;padding:6px 14px}
+#chatStickerPreview{flex:1;min-width:0;height:clamp(76px,min(40vw,calc(var(--chat-height)*.19)),144px);display:flex;justify-content:center}
+#chatDiscardSticker{font-size:23px;height:44px}
 #chatActions{border-top:1px solid var(--rule);background:#f7e6e1;text-align:right;padding:7px 14px;flex:none}
 #chatActions span{display:block;font-size:13px;text-align:left;padding-top:4px}
 #chatActions button{color:var(--ink)}
@@ -106,6 +135,7 @@ body.resting footer:has(#chatCount:not([hidden])){opacity:1}
 }
 @media(max-height:490px){
  #chatPanel #chatBlank p{display:none}
+ #chatStickers{max-height:40%}
 }
 
 #chatPanel #chatLatest{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);min-height:40px;color:white;font-size:13px;background:#643c54;border-radius:24px;padding:8px 18px;box-shadow:0 2px 10px #74315226}

@@ -48,6 +48,7 @@ async function fixture(seed=true,beforeMoments) {
   await db.exec(read('supabase/migrations/202612290002_mail_reading.sql'))
   await db.exec(read('supabase/migrations/202612290003_moments_outside_memoir.sql'))
   await db.exec(read('supabase/migrations/202612290004_private_chat.sql'))
+  await db.exec(read('supabase/migrations/202612300001_chat_read_receipts.sql'))
   await db.exec('set role authenticated')
   return db
 }
@@ -238,7 +239,8 @@ async function start(port=0,seed=true,notices=false,paired=false,mail=false) {
   const streams=new Set()
   let revision='',available=true,allowed=true
   const files=new Set(['home.css','chat.js','chat.css','moments.js','moments.css','notices.js','notices.css','pwa.js','pwa.css','sw.js','manifest.webmanifest','together.js','together.css','icons/heart-180.png','icons/heart-192.png','icons/heart-512.png'])
-  const types={js:'text/javascript',css:'text/css',png:'image/png',webmanifest:'application/manifest+json'}
+  files.add('icons/otters.webp')
+  const types={js:'text/javascript',css:'text/css',png:'image/png',webp:'image/webp',webmanifest:'application/manifest+json'}
   const server=createServer(async (req,res)=>{
     if(!available){req.socket.destroy();return}
     const base='127.0.0.1:'+server.address().port

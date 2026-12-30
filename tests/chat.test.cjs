@@ -47,14 +47,22 @@ test('only two members, no direct access, independent read and recall, no reward
  assert.equal((await b('ack',{ids})).unread,1)
  const received=await a('sync',{since:res.revision})
  assert.ok(received.items[0].delivered&&!received.items[0].read)
+ assert.equal(received.items[0].readAt,null)
  assert.equal((await b('read',{ids})).unread,0)
- assert.equal((await a('sync')).items[0].read,true)
+ const read=(await a('sync',{since:received.revision})).items[0]
+ assert.equal(read.read,true)
+ const opened=(await run('select opened from heart_private.chat_messages'))[0].opened
+ assert.equal(Date.parse(read.readAt),Math.floor(+opened/60000)*60000)
+ assert.equal((await b('sync')).items[0].readAt,null)
+ assert.equal((await b('read',{ids})).changed,false)
+ assert.equal((await a('older',{before:read.seq+1})).items[0].readAt,read.readAt)
  await assert.rejects(b('recall',{id:first.id}))
  await a('recall',{id:first.id})
  await a('send',first)
  const recalled=(await b('sync')).items[0]
  assert.equal(recalled.removed,true)
  assert.equal(recalled.sealed,null)
+ assert.equal((await a('sync')).items[0].readAt,null)
  assert.deepEqual(await state(),before)
 })
 
