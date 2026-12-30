@@ -7,7 +7,7 @@ const { join } = require('node:path')
 const read = file => readFileSync(join(__dirname, '..', file), 'utf8')
 const id = n => '00000000-0000-4000-8000-' + String(n).padStart(12, '0')
 
-async function fixture(seed=true,beforeMoments,beforeMailNotices) {
+async function fixture(seed=true,beforeMoments,beforeMailNotices,beforeScopedUpdates) {
   const db = new PGlite()
   await db.exec(`
     create role anon;
@@ -54,6 +54,8 @@ async function fixture(seed=true,beforeMoments,beforeMailNotices) {
   await db.exec(read('supabase/migrations/202612300004_wish_shells.sql'))
   if(beforeMailNotices)await beforeMailNotices(db)
   await db.exec(read('supabase/migrations/202612300005_mail_notice_receipts.sql'))
+  if(beforeScopedUpdates)await beforeScopedUpdates(db)
+  await db.exec(read('supabase/migrations/202612300006_garden_scoped_updates.sql'))
   await db.exec('set role authenticated')
   return db
 }
