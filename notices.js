@@ -22,6 +22,7 @@ function createNotices(){
   thought:['默默想念','有人偷偷想你了','love'],
   invite:['心動邀請','收到一份心動邀請','love'],answer:['心動回應','收到一份心動回應','love'],
   chat:['聊天','收到新的悄悄話','mail'],
+  voice:['語音來電','另一半打來了','bell'],missed:['未接來電','未接語音通話','bell'],
   miss:['想念（舊版）','另一半想你了','love'],hug:['回抱（舊版）','收到一個溫暖的擁抱','love'],
   bottle:['瓶中信','有一封漂流瓶靠岸了','bottle'],letter:['一般信','共同信匣有新信','mail'],
   reply:['回信','你收到一封回信','mail'],capsule:['時光膠囊','時光膠囊可以拆開了','bottle'],
@@ -29,7 +30,7 @@ function createNotices(){
   beat:['同步心跳邀請','一起來同步心跳吧','beat'],arrival:['另一半登島','另一半回到小島了','bell'],
   test:['測試','心嶼測試通知','bell']
  }
- const choices={private:'鎖定畫面隱藏內容',quiet:'夜間勿擾',...Object.fromEntries(Object.entries(kinds).filter(([k])=>!['test','thought'].includes(k)).map(([k,v])=>[k,v[0]]))}
+ const choices={private:'鎖定畫面隱藏內容',quiet:'夜間勿擾',...Object.fromEntries(Object.entries(kinds).filter(([k])=>!['test','thought','missed'].includes(k)).map(([k,v])=>[k,v[0]]))}
  const defaults={private:true,quiet:true,arrival:false}
  const buttons=new Map()
  const node=(tag,txt)=>{const el=document.createElement(tag);if(txt!=null)el.textContent=txt;return el}
@@ -74,7 +75,7 @@ function createNotices(){
     reply.onclick=()=>signal('hug',item.id)
     row.append(reply)
    }else{
-    const action={chat:'聊天',bottle:'拆信',capsule:'拆信',reply:'讀信',letter:'讀信',gift:'看券',beat:'加入'}[item.kind]
+    const action={voice:'查看',missed:'聊天',chat:'聊天',bottle:'拆信',capsule:'拆信',reply:'讀信',letter:'讀信',gift:'看券',beat:'加入'}[item.kind]
     const more=node('i',action||'›')
     if(action)more.className='nAction'
     else more.setAttribute('aria-hidden','true')
@@ -298,7 +299,13 @@ function createNotices(){
   if(!data){show();message('無法更新消息，請稍後再試。');return}
   const item=data.items.find(row=>row.id===id)
   if(!item){show();message('這則消息已失效或無法查看。');return}
-  if(item.kind==='chat'){if(activeClient===db)chatCay.open();return}
+  if(['chat','voice','missed'].includes(item.kind)){
+   if(activeClient===db){
+    if(!$('#voicePanel').open)chatCay.open()
+    if(item.kind==='voice')voiceCay.refresh()
+   }
+   return
+  }
   if(['thought','invite','answer'].includes(item.kind)){
    await pairCay.sync()
    if(activeClient!==db||editor.open||recording||!$('#memoryForm').hidden)return

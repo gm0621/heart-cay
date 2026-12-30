@@ -37,8 +37,8 @@ const chatKeys=(()=>{
    }
   })
  }
- async function encrypt(s,text){
-  const id=crypto.randomUUID(),iv=random(12)
+ async function encrypt(s,text,id=crypto.randomUUID()){
+  const iv=random(12)
   const sealed=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad(s.tag,s.seat,id)},s.key,bytes.encode(text))
   return {id,nonce:encode(iv),sealed:encode(sealed)}
  }
@@ -123,6 +123,7 @@ function createChat(){
  function state(){
   const s=session
   const ready=!!s?.key,locked=!!s?.tag&&!ready
+  if(ready)voiceCay.bind(s)
   security.textContent=ready?'端對端加密':locked?'等待這台裝置配對':'端對端加密'
   setup.hidden=!s?.loaded||ready||!supported
   intro.hidden=locked||!!code.textContent
@@ -333,7 +334,7 @@ function createChat(){
   })
  }
  function visibleIds(s){
-  if(!panel.open||document.hidden||!panel.getClientRects().length||!s.key||!cayOnline())return []
+  if(!panel.open||$('#voicePanel').open||document.hidden||!panel.getClientRects().length||!s.key||!cayOnline())return []
   const box=historyBox.getBoundingClientRect(),ids=[]
   if(box.height<1||box.width<1)return ids
   for(const row of log.querySelectorAll('.theirs')){
@@ -534,15 +535,18 @@ function createChat(){
   if(stick)historyBox.scrollTop=historyBox.scrollHeight
   scheduleRead()
  }
- function open(){
+ function open(stacked=false){
   if(!user16){open16(true);after18='chat';return}
   if(!session&&db16)connect(db16)
-  popup(panel);state();resize()
+  if(stacked===true){if(!panel.open)panel.showModal()}
+  else popup(panel)
+  state();resize()
   if(session?.key)drawLog(session,'end')
   else if(!session?.loaded)report(connecting)
   refresh()
  }
  link.onclick=open
+ $('#voicePanel').addEventListener('close',resize)
  $('#chatClose').onclick=()=>panel.close()
  panel.addEventListener('close',()=>{
   hideReceipt()
@@ -619,7 +623,7 @@ function createChat(){
   if(db.channel&&!cfg16.demoSeat){
    const channel=db.channel('chat-tick')
     .on('postgres_changes',{event:'UPDATE',schema:'public',table:'heart_chat_tick'},()=>{
-     if(active(s))refresh()
+     if(active(s)){refresh();voiceCay.refresh()}
     })
     .subscribe(value=>{
      s.linked=value==='SUBSCRIBED'
@@ -635,6 +639,7 @@ function createChat(){
   poll()
  }
  function clear(){
+  voiceCay.clear()
   hideReceipt()
   setPicker()
   grid.replaceChildren()

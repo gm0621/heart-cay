@@ -222,6 +222,7 @@ function createMoments(){
    const source=new EventSource('/tick')
    source.onmessage=wake
    source.addEventListener('chat',()=>{if(session===current)chatCay.refresh()})
+   source.addEventListener('voice',()=>{if(session===current)voiceCay.refresh()})
    source.onopen=()=>{current.linked=true;wake()}
    source.onerror=()=>{current.linked=false}
    current.close=()=>source.close()

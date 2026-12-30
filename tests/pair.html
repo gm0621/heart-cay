@@ -11,9 +11,15 @@ small{display:block;font:12px/1.6 system-ui;color:#7b5767;margin-top:4px}
 nav{display:flex;gap:2px;background:#fff9f4;border:1px solid #e8d1cb;padding:3px;border-radius:30px}
 button{border:none;border-radius:30px;background:transparent;color:#764257;font:600 14px system-ui;cursor:pointer;min-width:54px;padding:0 14px;min-height:40px}
 button[aria-pressed=true]{background:#893952;color:white}
+button.ringing{box-shadow:inset 0 0 0 2px #247762;color:#246951;background:#d2f4df}
+button.ringing:after{content:" · 來電"}
+nav button{white-space:nowrap}
+@media(max-width:390px){header:has(.ringing) small{font-size:10px}nav:has(.ringing) button{padding:0 7px}}
 main{width:min(884px,96vw);display:flex;gap:18px;align-items:center;justify-content:center;flex:1;padding:0 0 14px}
 section{border-radius:26px;overflow:hidden;box-shadow:0 6px 24px #76345422;flex:1;max-width:435px;position:relative;background:#43304a}
 section[hidden]{display:none}
+/* A call continues on both phones even while only one is being viewed. */
+section.parked{position:fixed;left:-200vw;top:0;width:min(100vw,435px);visibility:hidden;pointer-events:none}
 iframe{display:block;width:100%;height:clamp(485px,calc(100dvh - 130px),900px);border:0}
 h2{display:flex;align-items:center;justify-content:center;gap:8px;margin:0;color:#fff9ec;height:36px;font:600 14px system-ui;letter-spacing:.08em}
 h2:before{content:"";width:8px;height:8px;background:#ffb48e;border-radius:50%}
@@ -40,23 +46,37 @@ section+section h2:before{background:#91ddcc}
 <script>
 const narrow=matchMedia('(max-width:700px)')
 let selected='a'
+const voice=location.hash==='#voice'
 function view(mode){
  if(mode!=='both')selected=mode
  for(const b of document.querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.mode===mode)
  for(const pane of document.querySelectorAll('section')){
   const active=mode==='both'||mode===pane.id
-  pane.hidden=!active
-  if(!active){pane.querySelector('iframe')?.remove();continue}
+  pane.hidden=!active&&!voice
+  pane.inert=!active
+  pane.classList.toggle('parked',!active&&voice)
+  if(!active&&!voice){pane.querySelector('iframe')?.remove();continue}
   if(!pane.querySelector('iframe')){
    const frame=document.createElement('iframe')
    frame.title=pane.textContent+'的小島'
    frame.src='/'+pane.id+'#paired'
+   if(voice)frame.onload=()=>{
+    const btn=document.querySelector('[data-mode="'+pane.id+'"]')
+    const dialog=frame.contentDocument.getElementById('voicePanel')
+    const indicate=()=>btn.classList.toggle('ringing',dialog.open&&dialog.dataset.phase==='incoming')
+    new MutationObserver(indicate).observe(dialog,{attributes:true,attributeFilter:['open','data-phase']})
+    indicate()
+   }
    pane.append(frame)
   }
  }
 }
 if(location.hostname==='127.0.0.1'){
  if(location.hash==='#chat')document.querySelector('header strong').textContent='心嶼 · 聊天預覽'
+ if(voice){
+  document.querySelector('header strong').textContent='心嶼 · 語音預覽'
+  document.querySelector('header small').textContent='本機模擬麥克風與通知'
+ }
  for(const b of document.querySelectorAll('button'))b.onclick=()=>view(b.dataset.mode)
  const fit=()=>view(narrow.matches?selected:'both')
  narrow.addEventListener('change',fit);fit()

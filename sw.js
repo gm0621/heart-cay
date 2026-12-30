@@ -1,8 +1,8 @@
 // Run node tests/version-shell.cjs after editing files in SHELL.
-const VERSION='cb7bda68d01b81d0'
+const VERSION='772e12c61ef49db0'
 const SHELL=['./','home.css','chat.js','chat.css','moments.js','moments.css','together.js','together.css','pwa.js','pwa.css','notices.js','notices.css','manifest.webmanifest',
  'icons/heart-180.png','icons/heart-192.png','icons/heart-512.png','icons/otters.webp','icons/geese.webp',
- 'icons/otter-duo.webp','icons/goose-duo.webp','icons/cat-duo.webp']
+ 'icons/otter-duo.webp','icons/goose-duo.webp','icons/cat-duo.webp','voice.js','voice-relay.js','voice-audio.js','voice.css','icons/companion.webp']
 const root=new URL('./',self.location.href)
 const cachePrefix='heart-cay-shell:'+root.pathname+':'
 const cacheName=cachePrefix+VERSION
@@ -35,6 +35,7 @@ self.addEventListener('fetch',event=>{
 })
 
 const hints={
+ voice:'收到語音來電，點開心嶼查看。',
  chat:'收到新的悄悄話。',private:'小島有新消息，回來看看吧。',test:'測試成功，海風能把消息送到這裡。',
  bottle:'有一封漂流瓶靠岸了。',letter:'共同信匣有一封新信。',reply:'你收到一封回信。',
  capsule:'時光膠囊到期了，現在可以拆信。',gift:'另一半送來一張驚喜券。',

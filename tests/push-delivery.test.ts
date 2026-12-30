@@ -59,3 +59,19 @@ Deno.test('daily thoughts stay on the island and invitation push carries only a 
  }
  assert.equal(calls,9)
 })
+
+Deno.test('incoming call expires promptly even for a masked notification',async()=>{
+ const id=crypto.randomUUID()
+ for(const kind of ['private','voice']){
+  const job={id,kind,ringTTL:12,endpoint:'https://web.push.apple.com/demo',keys:{}}
+  let payload='',ttl=0,priority=''
+  const build=(_device:unknown,body:string,opts:{TTL:number,urgency:string})=>{
+   payload=body;ttl=opts.TTL;priority=opts.urgency
+   return {endpoint:job.endpoint,headers:{},body:new Uint8Array()}
+  }
+  await sendOne(job,build,{},async()=>new Response(null,{status:201}))
+  assert.deepEqual(JSON.parse(payload),{id,kind})
+  assert.equal(ttl,12)
+  assert.equal(priority,'high')
+ }
+})

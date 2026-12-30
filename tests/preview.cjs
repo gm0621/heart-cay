@@ -49,6 +49,7 @@ async function fixture(seed=true,beforeMoments) {
   await db.exec(read('supabase/migrations/202612290003_moments_outside_memoir.sql'))
   await db.exec(read('supabase/migrations/202612290004_private_chat.sql'))
   await db.exec(read('supabase/migrations/202612300001_chat_read_receipts.sql'))
+  await db.exec(read('supabase/migrations/202612300002_voice_calls.sql'))
   await db.exec('set role authenticated')
   return db
 }
@@ -62,6 +63,7 @@ async function execute(db,{seat,op,p={}}) {
     if(op==='demo')return {user:{id:uid,email:seat+'@example.invalid'}}
     if(op==='heart_access')return rpc('public.heart_access()')
     if(op==='heart_chat')return rpc('public.heart_chat($1,$2)',[p.op,p.params])
+    if(op==='heart_voice')return rpc('public.heart_voice($1,$2)',[p.op,p.params])
     if(op==='heart_moment')return rpc('public.heart_moment($1,$2,$3)',[p.op,p.gesture_key||null,p.token||null])
     if(op==='heart_island')return rpc('public.heart_island($1,$2,$3,$4)',[p.op,p.token,p.detail,p.full_view])
     if(op==='heart_alert')return rpc('public.heart_alert($1,$2)',[p.op,p.params])
@@ -142,6 +144,26 @@ function demoPartner(){
 }
 // Local, non-deliverable device stub. Never ask for system permissions in preview.
 function previewNotifications(){
+ // Never open a physical microphone in the paired local preview. The test
+ // tone goes into the real outbound WebRTC track, not the local speakers.
+ cfg16.voiceInput=async()=>{
+  const ctx=new AudioContext()
+  await ctx.resume()
+  const dest=ctx.createMediaStreamDestination()
+  const probe=document.createElement('button')
+  probe.id='voiceProbe';probe.textContent='傳送試音';probe.hidden=true
+  document.querySelector('#voicePanel .vTop').append(probe)
+  probe.onclick=()=>{
+   const source=ctx.createOscillator(),level=ctx.createGain(),now=ctx.currentTime
+   source.frequency.value=523
+   level.gain.setValueAtTime(0,now)
+   level.gain.linearRampToValueAtTime(.12,now+.03)
+   level.gain.linearRampToValueAtTime(0,now+.45)
+   source.connect(level).connect(dest)
+   source.start();source.stop(now+.46)
+  }
+  return {stream:dest.stream,probe,close(){probe.remove();ctx.close()}}
+ }
  const key='fixture-push-'+cfg16.demoSeat
  const mock=id=>({
   endpoint:'https://web.push.apple.com/'+id,
@@ -171,7 +193,7 @@ function previewNotifications(){
 // Explicit loopback demo only. Pair two fictional users in this browser.
 // No fixed key, known plaintext in the database, or change to the real client.
 async function startDemoChat(){
- if(location.hostname!=='127.0.0.1'||parent===window||location.hash!=='#paired'||parent.location.hash!=='#chat'){
+ if(location.hostname!=='127.0.0.1'||parent===window||location.hash!=='#paired'||!['#chat','#voice'].includes(parent.location.hash)){
   $('#login16').requestSubmit()
   return
  }
@@ -241,6 +263,7 @@ async function start(port=0,seed=true,notices=false,paired=false,mail=false) {
   const files=new Set(['home.css','chat.js','chat.css','moments.js','moments.css','notices.js','notices.css','pwa.js','pwa.css','sw.js','manifest.webmanifest','together.js','together.css','icons/heart-180.png','icons/heart-192.png','icons/heart-512.png'])
   files.add('icons/otters.webp')
   files.add('icons/geese.webp')
+  for(const file of ['voice.css','voice.js','voice-relay.js','voice-audio.js','icons/companion.webp'])files.add(file)
   for(const animal of ['otter','goose','cat'])files.add('icons/'+animal+'-duo.webp')
   const types={js:'text/javascript',css:'text/css',png:'image/png',webp:'image/webp',webmanifest:'application/manifest+json'}
   const server=createServer(async (req,res)=>{
@@ -274,7 +297,7 @@ async function start(port=0,seed=true,notices=false,paired=false,mail=false) {
       if(req.method==='POST'&&req.url==='/data'&&req.headers.origin==='http://'+base&&req.headers['content-type']==='application/json'){
         let body=''
         req.setEncoding('utf8')
-        for await(const chunk of req){body+=chunk;if(body.length>10000)throw Error()}
+        for await(const chunk of req){body+=chunk;if(body.length>36000)throw Error()}
         res.setHeader('Content-Type','application/json')
         const request=JSON.parse(body)
         if(request.op==='heart_access'&&!allowed)return res.end('false')
@@ -282,6 +305,7 @@ async function start(port=0,seed=true,notices=false,paired=false,mail=false) {
         res.end(JSON.stringify(data))
         if(request.op==='heart_moment'&&data.changed)for(const client of streams)client.write('data: refresh\n\n')
         if(request.op==='heart_chat'&&data.changed)for(const client of streams)client.write('event: chat\ndata: refresh\n\n')
+        if(request.op==='heart_voice'&&data.changed)for(const client of streams)client.write('event: voice\ndata: refresh\n\n')
         return
       }
       res.writeHead(404).end()

@@ -611,8 +611,15 @@ dialog.station{--ink:#3d3047;--soft:#705e73;--rule:#e6d9de;--paper:#fffaf4;--tin
   </svg>
   <h2 id="chatTitle">悄悄話</h2>
   <div class="chatLock"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="9" width="12" height="9" rx="2"/><path d="M6 9V6a4 4 0 0 1 8 0v3M10 12v3"/></svg><span id="chatSecurity">端對端加密</span></div>
+  <button id="voiceDial" class="closeSheet" aria-label="撥打語音通話" title="語音通話" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5q2-3 5-2l2.2 5-2.4 2.2q2 4 6 6L16 14l5 2.2q1 3-2 5C11 22 2 13 3 5Z"/></svg></button>
   <button class="closeSheet" id="chatClose" aria-label="關閉聊天" autofocus>×</button>
  </div>
+ <div id="voiceBar" hidden>
+  <button id="voiceExpand" aria-label="回到陪伴模式"><span class="vWave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>陪伴中 <time></time><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 15 4-5 4 5"/></svg></button>
+  <button id="voiceBarMute" aria-label="靜音"></button>
+  <button id="voiceBarEnd" aria-label="掛斷"></button>
+ </div>
+ <div id="voiceMessage" hidden role="status"><span></span><button aria-label="關閉通話提示">×</button></div>
  <div id="chatSetup">
   <div id="chatIntro">
    <h3>只有你們看得見</h3>
@@ -676,7 +683,27 @@ dialog.station{--ink:#3d3047;--soft:#705e73;--rule:#e6d9de;--paper:#fffaf4;--tin
   <div id="chatStickers" role="group" aria-label="選擇貼圖"></div>
  </div>
 </dialog>
+<dialog id="voicePanel" class="station" aria-labelledby="voiceTitle">
+ <div class="vLight" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+ <div class="vTop">
+  <div class="vLabel"><span class="vWave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="voiceMode">語音通話</span></div>
+  <h2 id="voiceTitle" tabindex="-1" autofocus>另一半</h2>
+  <div id="voiceState" role="status"></div>
+  <time id="voiceClock" hidden></time>
+  <button id="voicePlay" hidden>點一下開啟聲音</button>
+ </div>
+ <div class="vControls">
+  <button id="voiceMute" aria-pressed="false" hidden><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4m-4 0h8"/><path class="vSlash" d="M2 2l20 20"/></svg></span><b>靜音</b></button>
+  <button id="voiceEnd"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 15c-2-7 22-7 20 0l-1 2-5-1v-3q-4-1-8 0v3l-5 1Z"/></svg></span><b>掛斷</b></button>
+  <button id="voiceAccept" hidden><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5q2-3 5-2l2.2 5-2.4 2.2q2 4 6 6L16 14l5 2.2q1 3-2 5C11 22 2 13 3 5Z"/></svg></span><b>接聽</b></button>
+  <button id="voiceChat" hidden><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 8 0 1 1 4 6.7L3 20l1-5Z"/><path stroke-width="2.5" d="M8 11h.01M12 11h.01M16 11h.01"/></svg></span><b>聊天</b></button>
+ </div>
+ <audio id="voiceAudio" autoplay playsinline></audio>
+</dialog>
 <link rel="stylesheet" href="./moments.css">
+<link rel="stylesheet" href="./voice.css">
+<script src="./voice-relay.js"></script>
+<script src="./voice.js"></script>
 <link rel="stylesheet" href="./chat.css">
 <script src="./chat.js"></script>
 <script src="./moments.js"></script>
@@ -1494,7 +1521,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)wakeIsland
 wakeIsland()
 function popup(id){
  if(id)alertsCay.cancelMiss()
- for(const d of document.querySelectorAll('dialog[open]'))if(d!==id)d.close()
+ for(const d of document.querySelectorAll('dialog[open]'))if(d!==id&&d.id!=='voicePanel')d.close()
  if(id&&!id.open)id.showModal()
  wakeIsland()
 }
@@ -3016,6 +3043,7 @@ function surf15(){
 }
 const together=createTogether()
 const pairCay=createMoments()
+const voiceCay=createVoice()
 const chatCay=createChat()
 const alertsCay=createNotices()
 const cayApp=createCayApp()

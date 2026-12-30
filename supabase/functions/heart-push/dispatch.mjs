@@ -1,7 +1,7 @@
 // Use the maintained Web Push implementation for VAPID and payload encryption.
 // The sender gets only an opaque event id and a fixed template identifier.
 const templates=new Set(['private','test','bottle','letter','reply','capsule','gift','full',
- 'miss','hug','beat','arrival','invite','answer','chat'])
+ 'miss','hug','beat','arrival','invite','answer','chat','voice'])
 
 export async function sendOne(job, generate, vapidDetails, send = fetch) {
  const {endpoint,keys,id,kind}=job
@@ -11,7 +11,9 @@ export async function sendOne(job, generate, vapidDetails, send = fetch) {
  const allowed=/^https:\/\/(?:fcm\.googleapis\.com|[a-z0-9-]+\.notify\.windows\.com|updates\.push\.services\.mozilla\.com|web\.push\.apple\.com)\/[a-zA-Z0-9_./%:~+=?-]+$/
  if(!allowed.test(endpoint))return 'gone'
  try{
-  const req=generate({endpoint,keys},JSON.stringify({id,kind:templates.has(kind)?kind:'private'}),{vapidDetails,TTL:600,urgency:'normal'})
+  const ring=Number.isInteger(job.ringTTL)&&job.ringTTL>0
+  const req=generate({endpoint,keys},JSON.stringify({id,kind:templates.has(kind)?kind:'private'}),
+    {vapidDetails,TTL:ring?Math.min(job.ringTTL,45):600,urgency:ring?'high':'normal'})
   // Let fetch supply Content-Length. Never follow a subscription redirect.
   const headers=new Headers(req.headers)
   headers.delete('content-length')

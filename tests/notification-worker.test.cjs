@@ -33,4 +33,7 @@ test('worker uses only allowlisted text, scoped routes and opaque ids',async()=>
  await fire('push',{data:{json:()=>({id,kind:'chat',body:'not for the lock screen',sealed:'encrypted content'})}})
  assert.equal(shown[1].body,'收到新的悄悄話。')
  assert.doesNotMatch(JSON.stringify(shown[1]),/lock screen|encrypted content/)
+ await fire('push',{data:{json:()=>({id,kind:'voice',name:'private partner',packet:'not allowed'})}})
+ assert.equal(shown[2].body,'收到語音來電，點開心嶼查看。')
+ assert.doesNotMatch(JSON.stringify(shown[2]),/private partner|not allowed/)
 })

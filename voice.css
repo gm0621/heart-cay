@@ -1,0 +1,59 @@
+#chatPanel #voiceDial{right:61px;background:#35223b77;border:1px solid #fff4ea66;color:#fff9ee}
+#voiceDial svg{width:21px;height:21px;stroke-width:1.9}
+#voicePanel[open]{
+ position:fixed;inset:0;margin:auto;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+ width:min(426px,95vw);height:min(700px,calc(100dvh - 28px));max-height:none;
+ background:linear-gradient(#180f33a6,#30172c00 35%,transparent 67%,#170d22ed 100%),url('./icons/companion.webp') center 52%/cover no-repeat,#422746;
+ border-radius:26px;overflow:hidden;color:#fff9ef;text-align:center;
+ box-shadow:0 18px 54px #22142d5e, inset 0 0 0 1px #fff2;
+}
+#voicePanel::backdrop{background:#17112880;backdrop-filter:blur(10px)}
+#voicePanel[open] .vTop,#voicePanel[open] .vControls{flex-shrink:0}
+#voicePanel .vTop{width:100%;padding:clamp(19px,5.5dvh,42px) 16px 0;text-shadow:0 1px 10px #301a43}
+#voicePanel .vLabel{display:flex;align-items:center;justify-content:center;gap:10px;font:500 14px system-ui;letter-spacing:.15em;color:#ffe2c4}
+#voicePanel h2{margin:clamp(7px,1.65dvh,14px) 0 6px;color:inherit;font:600 clamp(25px,4.6dvh,34px)/1.3 'Songti TC',serif;letter-spacing:.15em;text-indent:.15em;outline:0}
+#voicePanel :is(#voiceState,time){font:500 16px/1.55 system-ui;letter-spacing:.055em;font-variant-numeric:tabular-nums}
+#voicePanel time{display:block}
+#voicePanel .vControls{width:100%;display:flex;justify-content:center;align-items:center;gap:clamp(16px,7vw,40px);padding:0 0 clamp(16px,4dvh,35px)}
+#voicePanel .vControls button{flex-direction:column;color:inherit;gap:8px;padding:0;min-width:62px;background:none;box-shadow:none;touch-action:manipulation}
+.vControls b{font:500 14px/1.35 system-ui;letter-spacing:.1em;text-shadow:0 1px 4px #30182b}
+.vControls button>span{display:grid;place-items:center;width:clamp(50px,8dvh,60px);aspect-ratio:1;border-radius:50%;background:#fff2;border:1px solid #fff7;box-shadow:0 4px 20px #1c10283b;backdrop-filter:blur(14px);transition:transform .2s}
+.vControls button:active>span{transform:scale(.92)}
+.vControls svg{width:26px;height:26px;stroke-width:1.8}
+#voiceEnd span,#voiceAccept span{background:#d74458;border-color:#ff8f97;width:clamp(55px,9dvh,66px)}
+#voiceAccept span{background:#13866e;border-color:#90debb}
+#voiceEnd svg,#voiceAccept svg,#voiceBarEnd svg{fill:currentColor;stroke-width:1}
+#voiceMute[aria-pressed=true] span{background:#fff4e4;color:#5b304a}
+button:not([aria-pressed=true]) .vSlash{display:none}
+#voicePanel #voicePlay,#voicePanel #voiceProbe{background:#311d37c9;border:1px solid #fff5;color:white;min-height:38px;padding:6px 14px;border-radius:24px;font-size:13px;margin:7px auto 0}
+#voicePanel #voiceProbe:disabled{opacity:.55}
+#voicePanel .vLight{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.vLight i{position:absolute;left:13%;top:63%;width:3px;height:3px;background:#fff4be;border-radius:50%;box-shadow:0 0 6px 2px #ffae58;animation:vGlow 5.8s ease-in-out infinite alternate}
+.vLight i:nth-child(2){left:82%;top:55%;animation-delay:-1.7s}
+.vLight i:nth-child(3){left:18%;top:51%;animation-delay:-3.1s}
+.vLight i:nth-child(4){left:87%;top:72%;animation-delay:-4.2s}
+.vLight i:nth-child(5){left:8%;top:75%;animation-delay:-2.3s}
+.vLight i:nth-child(6){left:76%;top:67%;animation-delay:-5.4s}
+.vWave{display:inline-flex;align-items:center;justify-content:center;gap:3px;height:20px}
+.vWave i{display:block;width:2px;height:8px;border-radius:3px;background:currentColor;animation:vBeat 1.3s ease-in-out infinite alternate}
+.vWave i:nth-child(2),.vWave i:nth-child(4){height:14px;animation-delay:-.7s}
+.vWave i:nth-child(3){height:19px;animation-delay:-.4s}
+.vWave i:last-child{animation-delay:-.9s}
+#voiceBar,#voiceMessage{display:flex;align-items:center;gap:3px;flex:none;background:#f6e7df;color:#6c394a;padding:0 8px 0 14px;font-size:14px}
+#voiceMessage span{flex:1}
+#voiceMessage button{font-size:20px}
+#voiceBar{background:#4d3651;color:#ffefdf;min-height:46px}
+#chatPanel #voiceBar button{color:inherit;border-radius:24px;font-size:14px;padding:0 8px;background:none;box-shadow:none}
+#chatPanel #voiceBar #voiceBarEnd{color:#ff9395}
+#voiceBar svg{height:21px;width:21px}
+#voiceBar #voiceExpand{margin-right:auto;gap:8px;font-variant-numeric:tabular-nums}
+#voiceBar .vWave{color:#ffc392}
+#chatPanel:has(#voiceBar:not([hidden])) .chatSky{height:66px}
+#chatPanel:has(#voiceBar:not([hidden])) .chatSky h2{font-size:19px;margin-bottom:1px}
+#chatPanel:has(#voiceBar:not([hidden])) #voiceDial{display:none}
+@keyframes vGlow{0%{opacity:.16;transform:translateY(7px)}60%{opacity:.94}100%{opacity:.13;transform:translate(8px,-19px)}}
+@keyframes vBeat{to{transform:scaleY(.38)}}
+@media(prefers-reduced-motion:reduce){.vLight i,.vWave i{animation:none}}
+@media(max-height:560px){#voicePanel[open]{height:calc(100dvh - 10px)}#voicePanel .vTop{padding-top:14px}#voicePanel h2{margin:4px 0}#voicePanel .vControls{padding-bottom:12px}}
+@media(max-height:520px){#voicePanel #voiceProbe{position:absolute;right:10px;top:8px;margin:0;min-width:44px;padding:5px 9px;font-size:12px}}
+@media(max-height:400px){#voicePanel .vLabel{display:none}#voicePanel[open]{overflow:auto}#voicePanel .vControls{gap:10px}}
