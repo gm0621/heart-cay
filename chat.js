@@ -58,16 +58,31 @@ function createChat(){
  const actions=$('#chatActions'),security=$('#chatSecurity'),latest=$('#chatLatest')
  const receipt=$('#chatReceipt'),sentTime=$('#chatSentTime'),readTime=$('#chatReadTime')
  const emoji=$('#chatEmoji'),picker=$('#chatPicker'),categories=$('#chatCategories'),faces=$('#chatFaces'),limit=$('#chatLimit')
- const sticker=$('#chatSticker'),tray=$('#chatStickers'),preview=$('#chatStickerPreview'),discard=$('#chatDiscardSticker')
+ const sticker=$('#chatSticker'),tray=$('#chatStickerShelf'),preview=$('#chatStickerPreview'),discard=$('#chatDiscardSticker')
+ const packs=$('#chatPacks'),grid=$('#chatStickers')
  // An invisible separator distinguishes a sticker from an ordinary typed
  // label. Older clients can display the label as text. Only this local
  // allowlist controls the artwork, never a URL or markup from the message.
- const sheetWidth=1254
- const otters=[
-  ['想你了',0,0,405,420],['抱抱',405,0,823,420],['親一個',823,0,1254,420],
-  ['早安',0,420,410,825],['收到',410,420,820,825],['晚安',820,420,1254,825],
-  ['辛苦了',0,825,414,1254],['對不起',414,825,800,1254],['愛你',800,825,1254,1254]
- ].map(([name,x,y,right,bottom])=>({name,x,y,w:right-x,h:bottom-y,text:'\u2063[心嶼貼圖] '+name}))
+ function pack(title,src,width,prefix,rects){
+  const tiles=rects.map(([name,x,y,right,bottom])=>({
+   title,src,width,name,x,y,w:right-x,h:bottom-y,text:'\u2063'+prefix+' '+name
+  }))
+  return {title,tiles}
+ }
+ const collections=[
+  // Preserve the original otter labels so existing encrypted history still renders.
+  pack('海獺','./icons/otters.webp',1254,'[心嶼貼圖]',[
+   ['想你了',0,0,405,420],['抱抱',405,0,823,420],['親一個',823,0,1254,420],
+   ['早安',0,420,410,825],['收到',410,420,820,825],['晚安',820,420,1254,825],
+   ['辛苦了',0,825,414,1254],['對不起',414,825,800,1254],['愛你',800,825,1254,1254]
+  ]),
+  pack('白鵝','./icons/geese.webp',1254,'[心嶼貼圖 · 白鵝]',[
+   ['鵝想你',12,0,408,412],['貼貼',408,0,820,412],['鵝愛你',820,0,1254,412],
+   ['鵝餓了',0,412,397,831],['出發囉',397,412,815,831],['到家了',815,412,1254,831],
+   ['哼',0,831,400,1254],['哄哄我',400,831,800,1254],['陪你睡',800,831,1254,1254]
+  ])
+ ]
+ const artwork=new Map(collections.flatMap(group=>group.tiles.map(tile=>[tile.text,tile])))
  let choice=null
  const connecting='正在連接兩人的小島…'
  let supported=false
@@ -162,7 +177,7 @@ function createChat(){
    const line=node('div','')
    line.className='chatLine '+(item.mine?'mine':'theirs');line.dataset.id=item.id
    if(selected===item.id)line.classList.add('recalling')
-   const tile=!item.removed&&!item.failed&&otters.find(t=>t.text===item.text)
+   const tile=!item.removed&&!item.failed&&artwork.get(item.text)
    const bubble=tile?art(tile):node('div',item.removed?(item.mine?'你已收回訊息':'對方已收回訊息'):item.failed?'無法解密這則訊息':item.text)
    bubble.classList.add('bubble');bubble.dir='auto'
    if(item.removed||item.failed)line.classList.add('tombstone')
@@ -384,49 +399,62 @@ function createChat(){
   const frame=node('span',''),img=new Image()
   frame.className='chatArt'
   frame.setAttribute('role','img')
-  frame.setAttribute('aria-label','海獺貼圖，'+tile.name)
+  frame.setAttribute('aria-label',tile.title+'貼圖，'+tile.name)
   frame.style.aspectRatio=tile.w+'/'+tile.h
   img.alt='';img.draggable=false
-  img.style.width=100*sheetWidth/tile.w+'%'
+  img.style.width=100*tile.width/tile.w+'%'
   img.style.left=-100*tile.x/tile.w+'%'
   img.style.top=-100*tile.y/tile.h+'%'
   img.onload=()=>{if(log.contains(frame))scheduleRead()}
   img.onerror=()=>{frame.textContent='[貼圖] '+tile.name}
-  img.src='./icons/otters.webp'
+  img.src=tile.src
   frame.append(img)
   return frame
  }
- function choose(tile){
+ function choose(tile,selectedButton){
   choice=tile
   preview.replaceChildren(...(tile?[art(tile)]:[]))
   preview.hidden=discard.hidden=!tile
   input.hidden=emoji.hidden=sticker.hidden=!!tile
   send.setAttribute('aria-label',tile?'傳送貼圖，'+tile.name:'傳送訊息')
-  for(const btn of tray.children)btn.setAttribute('aria-pressed',String(btn===tile?.button))
+  for(const btn of grid.children)btn.setAttribute('aria-pressed',String(btn===selectedButton))
   buttons()
  }
- function prepareStickers(){
-  for(const tile of otters){
-   const btn=tile.button=node('button','')
+ function showPack(tab,group){
+  if(tab.getAttribute('aria-pressed')==='true')return
+  if(choice)choose(null)
+  for(const btn of packs.children)btn.setAttribute('aria-pressed',String(btn===tab))
+  grid.setAttribute('aria-label',group.title+'貼圖')
+  grid.replaceChildren(...group.tiles.map(tile=>{
+   const btn=node('button','')
    btn.type='button'
    btn.setAttribute('aria-label',tile.name)
    btn.setAttribute('aria-pressed','false')
    btn.append(art(tile))
    btn.onclick=()=>{
     const stick=atBottom()
-    choose(tile)
+    choose(tile,btn)
     if(stick)historyBox.scrollTop=historyBox.scrollHeight
     scheduleRead()
    }
-   tray.append(btn)
-  }
+   return btn
+  }))
+  grid.scrollTop=0
+  scheduleRead()
+ }
+ for(const group of collections){
+  const tab=node('button',group.title)
+  tab.type='button'
+  tab.setAttribute('aria-controls',grid.id)
+  tab.onclick=()=>showPack(tab,group)
+  packs.append(tab)
  }
  function setPicker(next=null){
   if(!next&&picker.hidden&&tray.hidden&&!choice)return
   const stick=atBottom()
   if(next){hideReceipt();input.blur()}
   if(next===picker&&!faces.childElementCount)categories.firstElementChild.click()
-  if(next===tray&&!tray.childElementCount)prepareStickers()
+  if(next===tray&&!grid.childElementCount)packs.firstElementChild.click()
   for(const [btn,box,title] of [[emoji,picker,'表情符號'],[sticker,tray,'貼圖']]){
    box.hidden=box!==next
    btn.setAttribute('aria-expanded',String(!box.hidden))
@@ -444,7 +472,7 @@ function createChat(){
  }
  sticker.onclick=ev=>{
   setPicker(tray.hidden?tray:null)
-  if(!tray.hidden&&ev.detail===0)tray.firstElementChild.focus({preventScroll:true})
+  if(!tray.hidden&&ev.detail===0)packs.querySelector('[aria-pressed=true]').focus({preventScroll:true})
  }
  discard.onclick=()=>{setPicker();sticker.focus({preventScroll:true})}
  input.onfocus=()=>{hideReceipt();setPicker()}
@@ -576,6 +604,8 @@ function createChat(){
  function clear(){
   hideReceipt()
   setPicker()
+  grid.replaceChildren()
+  for(const tab of packs.children)tab.setAttribute('aria-pressed','false')
   clearTimeout(timer);clearTimeout(seenTimer)
   const old=session
   session=null

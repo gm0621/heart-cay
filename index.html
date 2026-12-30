@@ -658,7 +658,7 @@ dialog.station{--ink:#3d3047;--soft:#705e73;--rule:#e6d9de;--paper:#fffaf4;--tin
    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.25"/><path d="M8 13.5c1.6 4.3 6.4 4.3 8 0"/><path stroke-width="2.6" d="M9 9.4h.01m5.98 0H15"/></svg>
    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
   </button>
-  <button id="chatSticker" type="button" aria-label="貼圖" aria-controls="chatStickers" aria-expanded="false">
+  <button id="chatSticker" type="button" aria-label="貼圖" aria-controls="chatStickerShelf" aria-expanded="false">
    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 2.8H8A5.2 5.2 0 0 0 2.8 8v8A5.2 5.2 0 0 0 8 21.2h5.5c1.1 0 2-.4 2.8-1.2l3.7-3.7c.8-.8 1.2-1.7 1.2-2.8V8A5.2 5.2 0 0 0 16 2.8Z"/><path d="M14.6 20.8v-3.2a3 3 0 0 1 3-3h3.2"/><path fill="currentColor" stroke="none" d="M11.3 15.5C10 14.3 6.6 12.4 6.6 9.8a2.6 2.6 0 0 1 4.7-1.6A2.6 2.6 0 0 1 16 9.8c0 2.6-3.4 4.5-4.7 5.7Z"/></svg>
   </button>
   <textarea id="chatText" rows="1" maxlength="1000" autocomplete="off" spellcheck="false" aria-label="聊天訊息" placeholder="說點什麼…" enterkeyhint="send"></textarea>
@@ -667,11 +667,14 @@ dialog.station{--ink:#3d3047;--soft:#705e73;--rule:#e6d9de;--paper:#fffaf4;--tin
   <button aria-label="傳送訊息" id="chatSend" class="accent" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4 22 12 3 20l2-8Z M5 12h10"/></svg></button>
  </form>
  <div id="chatPicker" role="group" aria-label="選擇表情符號" hidden>
-  <div id="chatCategories" role="group" aria-label="表情分類"></div>
+  <div id="chatCategories" class="chatGroups" role="group" aria-label="表情分類"></div>
   <div id="chatFaces" role="group"></div>
   <div id="chatLimit" role="status" hidden>訊息太長了，請先刪減一些文字。</div>
  </div>
- <div id="chatStickers" role="group" aria-label="小島海獺貼圖" hidden></div>
+ <div id="chatStickerShelf" hidden>
+  <div id="chatPacks" class="chatGroups" role="group" aria-label="貼圖系列"></div>
+  <div id="chatStickers" role="group" aria-label="選擇貼圖"></div>
+ </div>
 </dialog>
 <link rel="stylesheet" href="./moments.css">
 <link rel="stylesheet" href="./chat.css">
