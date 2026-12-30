@@ -1,0 +1,90 @@
+/* Love savings lives in the existing garden sheet. */
+#treeTabs [data-pane=shells],#wishFilters button{position:relative}
+#treeTabs .shellReady:after,#wishFilters .waiting:after{content:'';position:absolute;right:10%;top:6px;width:7px;height:7px;border-radius:50%;background:#d0565c;box-shadow:0 0 0 2px var(--paper)}
+#shellsPane{line-height:1.55;overflow-wrap:anywhere;padding-bottom:4px}
+#shellsPane h3{font:650 20px/1.5 'Songti TC',serif;letter-spacing:.045em;margin:0 0 12px;color:#59354f}
+#wishHome h3{text-align:center}
+#shellCove{position:relative;isolation:isolate;padding:14px 14px 0;border-radius:20px;background:radial-gradient(ellipse 60% 85% at 90% 3%,#fff7cf,transparent),linear-gradient(150deg,#f9e1e4,#ffe4c6 75%);overflow:hidden;min-height:140px}
+#shellCove:before,#shellCove:after{position:absolute;content:'';z-index:-1;bottom:-34px;left:-12%;height:85%;width:138%;border-radius:48% 50% 0 0;background:#fffbf2ad;transform:rotate(-7deg);box-shadow:0 -2px #fff6e3}
+#shellCove:before{left:43%;bottom:-14px;transform:rotate(12deg);background:#a4ded6ad;box-shadow:0 -6px #fff9e288}
+#shellJar{position:absolute;right:5%;top:-2px;width:27%;max-width:92px;z-index:-1}
+#shellJar svg{display:block;width:100%;height:auto;stroke:none}
+.shellTotal{font-size:14px;color:#834252;font-weight:600}
+#shellCount{font:600 39px/1 Georgia;margin-right:2px;color:#953e58}
+#shellNext{margin:5px 0 11px;color:#713f52;font:550 14px/1.5 system-ui;max-width:75%}
+#shellTrack{display:flex;position:relative;align-items:start;justify-content:space-between;gap:3px;isolation:isolate}
+#shellTrack:before{content:'';position:absolute;z-index:-1;top:17px;left:9%;right:9%;border-top:2px dotted #d7ada2}
+#shellTrack button{flex:1;min-width:0;flex-direction:column;gap:2px;padding:3px 0 7px;line-height:18px;color:#81606b;font-size:13px;font-weight:650;--wrap:#f3dbcd;--lid:#fff6df}
+#shellTrack svg{width:26px;height:26px;overflow:visible}
+#shellTrack button:first-child,#shellTrack button.collected,#shellTrack button.ready{color:#963f59;--wrap:#ea9697;--lid:#ffc2ab}
+#shellTrack button.collected{color:#31685e;--wrap:#a5dad1;--lid:#def2df}
+#shellTrack button.ready{background:#913e58;--wrap:#e78385;--lid:#ffc59d;color:#fff6da;border-radius:14px;box-shadow:0 2px 6px #67314a30}
+#shellTrack button.ready svg{color:#732a46}
+#wishFlash,#wishIssue{font-size:14px;background:#f5e6e0;color:#84334d;padding:10px 13px;border-radius:12px;margin:8px 0}
+#wishFlash{background:#e3f2e8;color:#246455}
+.wishHeading{margin:10px 0 5px}
+#wishRule{font-size:13px;color:var(--soft);text-align:center;padding:7px 0 2px}
+#wishAdd{color:#923b54;font-weight:650;padding-inline:10px}
+#wishFilters{display:flex;border-radius:14px;background:#f4e9e6;padding:3px;gap:2px}
+#wishFilters button{flex:1;min-width:0;font-size:14px;min-height:39px;line-height:1.3;padding:5px 0;color:#74576b;border-radius:12px;white-space:nowrap}
+#wishFilters button[aria-pressed=true]{background:#fffcf8;font-weight:650;box-shadow:0 1px 5px #77405721;color:#933952}
+#wishFilters .waiting:after{right:4px;top:5px}
+.wishItem{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 10px;padding:15px 1px}
+.wishItem+.wishItem{border-top:1px solid var(--rule)}
+.wishInfo{flex:1;min-width:112px}
+.wishInfo b{font:600 16px/1.5 system-ui}
+.wishMeta{font-size:13px;letter-spacing:.02em;color:#866074;margin-bottom:3px}
+.waiting .wishMeta{color:#a13953;font-weight:600}
+#wishRows .plum{padding:9px 15px;letter-spacing:.02em}
+.wishItem .wishSub{margin-left:auto}
+#gardenBody .wishSub,#gardenBody .wishPhotoLink,#wishPage .wishBack{color:#8d4058;font-weight:600;padding-inline:3px}
+#together #wishRows>p{font:14px/1.65 system-ui;text-align:center;margin:22px auto 8px}
+#wishRows>.wishSub{margin:auto}
+.wishMood{font:14px/1.7 system-ui;color:var(--soft);white-space:pre-wrap;margin-top:5px}
+.wishPhoto{display:block;width:100%;max-height:320px;object-fit:contain;border-radius:14px;margin:10px 0}
+#wishPage{text-align:center}
+#wishPage h3{outline:none;font-size:22px}
+#wishPage h4{font:600 18px/1.6 'Songti TC',serif;margin:5px auto 18px}
+#together #wishPage p{font:14px/1.7 system-ui;margin:9px auto 18px}
+#wishPage :is(input,textarea,select){background:white;color:var(--ink);border:1px solid var(--rule);color-scheme:light;font:16px system-ui;border-radius:12px;padding:11px}
+#wishPage :is(input,textarea)::placeholder{color:#886f7c}
+#wishPage .plum,#wishPage .wishDownload{width:100%;display:block;margin:10px auto 14px}
+#wishPage .wishDownload{font-weight:600;color:#893c57;padding:14px}
+#wishPage .wishPick{display:block;position:relative;padding:14px;cursor:pointer;color:#8b3851;border-radius:12px;background:#f8ebe8;margin:9px 0}
+.wishPick:focus-within{outline:2px solid #b46758}
+.wishPick input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+.ideaMenu{padding-top:15px;margin:21px 0 10px;border-top:1px solid var(--rule)}
+.wishIdeas{display:flex;flex-wrap:wrap;gap:7px}
+.wishIdeas button{background:#f6e9e7;padding:8px 12px;border-radius:24px;color:#75445a}
+.giftArt{margin:18px auto;width:100%;padding:25px 0;position:relative;overflow:hidden;border-radius:18px;background:radial-gradient(ellipse at 50% 60%,#ffdbaf,#e78c87 45%,#562f53 100%);--wrap:#ed8893;--lid:#ffad98}
+.giftArt svg{width:88px;height:88px;color:#873951;overflow:visible}
+.giftArt i{display:block;height:2px;width:62px;position:absolute;top:calc(10% + var(--i)*9%);left:calc(14% * var(--i));transform:rotate(-42deg);border-radius:50%;background:linear-gradient(90deg,#fff9ce,transparent)}
+@media(prefers-reduced-motion:no-preference){
+ .fallingShell{animation:intoJar .9s cubic-bezier(.32,.06,.4,1)}
+ .giftArt.opening svg{animation:unfoldBox .72s ease-out}
+ .giftArt i{animation:shootingStar 2s calc(var(--i)*.33s) ease-in-out infinite both}
+ #shellTrack button.ready svg{animation:giftNudge 2.8s .5s ease-in-out infinite}
+}
+@keyframes intoJar{0%{transform:translateY(-105px) rotate(60deg);opacity:0}20%{opacity:1}72%{transform:translateY(1px)}84%{transform:translateY(-6px)}}
+@keyframes unfoldBox{0%{transform:scale(.6) rotate(-10deg)}50%{transform:scale(1.14) rotate(5deg)}}
+@keyframes shootingStar{0%{opacity:0;transform:rotate(-42deg) translateX(90px)}30%{opacity:1}70%,100%{opacity:0;transform:rotate(-42deg) translateX(-105px)}}
+@keyframes giftNudge{10%,30%{transform:rotate(-8deg)}20%{transform:rotate(8deg)}40%{transform:none}}
+@media(max-width:380px){
+ #treeTabs{gap:1px;padding-inline:3px}
+ #treeTabs button{font-size:12px;letter-spacing:0}
+ #shellsPane h3{font-size:17px}
+ #shellCove{padding-inline:10px}
+ #shellNext{font-size:12px}
+ #wishFilters button{font-size:13px}
+ #wishRows .plum{padding-inline:11px;font-size:13px}
+ #wishFilters .waiting:after{width:5px;height:5px}
+}
+@media(max-height:600px){
+ #shellsPane h3{margin-bottom:7px}
+ #shellCove{padding-top:8px;min-height:0}
+ #shellCount{font-size:31px}
+ #shellNext{margin:4px 0}
+ #shellJar{width:26%}
+ .wishHeading{margin:3px 0}
+ .wishItem{padding-block:9px}
+}

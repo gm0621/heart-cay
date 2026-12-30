@@ -434,6 +434,7 @@ dialog.station{--ink:#3d3047;--soft:#705e73;--rule:#e6d9de;--paper:#fffaf4;--tin
 </dialog>
 <dialog id="postcard"><h2>這一刻的心嶼</h2><img id="capture" alt="心嶼風景照" style="display:block;width:100%;max-height:54dvh;object-fit:contain;user-select:auto;-webkit-touch-callout:default"><p>可長按圖片儲存，或點下方下載 PNG。</p><div class="grid"><a id="getPhoto" style="background:#ffe0af;color:#57312e;border-radius:24px;display:grid;place-items:center;text-decoration:none">下載 PNG</a><button id="dismiss">回到島上</button></div></dialog><button id="leave">結束環島</button><div id="toast" role="status" aria-atomic="true" hidden></div><link rel="stylesheet" href="./together.css">
 <link rel="stylesheet" href="./garden.css">
+<link rel="stylesheet" href="./shells.css">
 <dialog class="station" id="together" aria-labelledby="treeTitle">
  <div class="grove">
   <div class="groveSky" aria-hidden="true"></div>
@@ -444,6 +445,7 @@ dialog.station{--ink:#3d3047;--soft:#705e73;--rule:#e6d9de;--paper:#fffaf4;--tin
  <div id="treeTabs" role="group" aria-label="我們的小島">
   <button data-pane="grow"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21V10M12 16C5 16 3 12 3 8q9 0 9 8ZM12 12Q12 3 21 3q0 9-9 9Z"/></svg>成長</button>
   <button data-pane="ticket"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5h20v4a3 3 0 0 0 0 6v4H2v-4a3 3 0 0 0 0-6ZM15 6v2m0 3v2m0 3v2"/></svg>驚喜券</button>
+  <button data-pane="shells"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 20 2 12q-2-4 2-5 0-4 5-3 3-4 6 0 5-1 5 3 4 1 2 5l-7 8q-3 2-6 0ZM4 7l6 11M9 4l2 14M15 4l-2 14M20 7l-6 11"/></svg>愛情存款</button>
   <button data-pane="beat"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 10C1 4 8 2 12 7c4-5 11-3 10 3m-18 5 8 6 8-6M1 12h6l2-3 3 7 3-6 1 2h7"/></svg>同步心跳</button>
   <button data-pane="story"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6q-4-3-10-1v14q5-2 10 1 5-3 10-1V5q-6-2-10 1v14"/></svg>回憶錄</button>
  </div>
@@ -501,6 +503,24 @@ dialog.station{--ink:#3d3047;--soft:#705e73;--rule:#e6d9de;--paper:#fffaf4;--tin
     <p>共同券由一人贈送，收券人兌換。生日和自製券直接給對方。都不過期，使用後留在收藏裡。</p>
    </details>
    <div id="coupons"></div>
+  </div>
+  <div id="shellsPane" hidden>
+   <div id="wishIssue" role="status" hidden></div>
+   <div id="wishHome" hidden>
+    <h3>想和你一起完成的 100 件事</h3>
+    <div id="shellCove">
+     <div id="shellJar" aria-hidden="true"></div>
+     <div class="shellTotal"><b id="shellCount">0</b> 顆貝殼</div>
+     <div id="shellNext" aria-live="polite"></div>
+     <div id="shellTrack" role="group" aria-label="驚喜包"></div>
+    </div>
+    <div id="wishFlash" role="status" hidden></div>
+    <div class="twigRow wishHeading"><strong>我們的清單</strong><button id="wishAdd">＋ 寫下願望</button></div>
+    <div id="wishFilters" role="group" aria-label="願望進度"></div>
+    <div id="wishRows"></div>
+    <div id="wishRule">雙方確認完成，每件事就存入 1 顆貝殼。</div>
+   </div>
+   <div id="wishPage" hidden></div>
   </div>
   <div id="beatPane" hidden>
    <strong id="presence"></strong>
@@ -742,6 +762,7 @@ dialog.station{--ink:#3d3047;--soft:#705e73;--rule:#e6d9de;--paper:#fffaf4;--tin
 <script src="./notices.js"></script>
 <script src="./pwa.js"></script>
 <script src="./garden.js"></script>
+<script src="./shells.js"></script>
 <script src="./together.js"></script>
 <script>
 const $=x=>document.querySelector(x), c=$('canvas'),B=[$('#focus'),$('#pause'),...document.querySelectorAll('nav button'),...document.querySelectorAll('#periods button')],pi=Math.PI,{cos,sin,abs,pow}=Math;

@@ -51,7 +51,7 @@ body:has(.calendar) iframe{height:clamp(420px,calc(100dvh - 180px),920px)}
 <script>
 const narrow=matchMedia('(max-width:700px)')
 let selected='a'
-const garden=location.hash==='#garden',voice=location.hash==='#voice'||garden
+const shells=location.hash==='#shells',garden=location.hash==='#garden',voice=location.hash==='#voice'||garden||shells
 function view(mode){
  if(mode!=='both')selected=mode
  for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',b.dataset.mode===mode)
@@ -81,6 +81,10 @@ if(location.hostname==='127.0.0.1'){
  if(voice){
   document.querySelector('header strong').textContent='心嶼 · 語音預覽'
   document.querySelector('header small').textContent='本機模擬麥克風與通知'
+ }
+ if(shells){
+  document.querySelector('header strong').textContent='心嶼 · 愛情存款'
+  document.querySelector('header small').textContent='本機雙人預覽 · 無真實推播'
  }
  if(garden){
   document.querySelector('header strong').textContent='心嶼 · 愛情之樹'

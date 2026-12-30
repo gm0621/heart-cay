@@ -13,6 +13,11 @@ function createTogether(){
  const phase=()=>['等待萌芽','嫩芽','花苞','盛開','結果','等待回應'][Math.floor((state?.points||0)/20)]
  const datePart=at=>new Date(new Date(at).getTime()+28800000).toISOString().slice(0,10)
  const label=at=>datePart(at).replaceAll('-',' / ')
+ const wishes=createWishes({
+  active:()=>sheet.open&&pane==='shells',
+  changed:()=>{drawn=-1;if(sheet.open&&state)refresh()},
+  label
+ })
  const el=(tag,txt)=>{const node=document.createElement(tag);if(txt!=null)node.textContent=txt;return node}
  function message(text=''){
   const box=$('#treeMessage')
@@ -132,6 +137,7 @@ function createTogether(){
  function timeline(){
   // Older servers may still include invitation entries alongside keepsakes.
   const rows=(state.memories||[]).filter(row=>row.kind!=='paired')
+  rows.push(...wishes.memories())
   // These markers follow the same current-view rules as the mailbox and
   // day counter. Unread, hidden, sealed and recalled letters cannot appear.
   const visible=online16.filter(r=>!unread18.has(r.id))
@@ -153,6 +159,7 @@ function createTogether(){
    const item=el('li'),when=el('time',label(row.at))
    when.dateTime=row.at
    item.append(when,row.count?'相伴的第 '+row.count+' 天':row.note||firsts[row.kind])
+   if(row.kind==='wish')wishes.decorate(item,row)
    if(row.count||row.kind==='beat'||row.kind==='full'){
     const link=el('a','下載紀念卡 ↓')
     link.href='#';link.download='Heart-Cay-'+datePart(row.at)+'.png'
@@ -239,6 +246,7 @@ function createTogether(){
      }
     }else if(old&&!sharedRounds&&Math.floor(data.points/20)>Math.floor(old.points/20)&&data.points<100)queued=Math.floor(data.points/20)
     if(sheet.open)refresh()
+    if(op==='init'||(op==='visit'&&sheet.open&&['shells','story'].includes(pane)))wishes.sync()
     return data
    }catch(error){
     if(current!==session)return null
@@ -262,11 +270,13 @@ function createTogether(){
   // Re-read this device on login. Never write the shared meter back to legacy storage.
   localPoints=deviceProgress()
   session={db,tail:Promise.resolve()}
+  wishes.connect(db)
   send('init',String(Math.floor(localPoints/10)))
  }
  function disconnect(){
   clearTimeout(timeout)
   session=null;state=null;offline=false;lastFire=false;queued=0;press=null
+  wishes.clear()
   sharedCalendar=null;days()
   pulse.setAttribute('aria-pressed','false')
   $('#memoryForm').reset();$('#memoryForm').hidden=true
@@ -320,11 +330,13 @@ function createTogether(){
  pulse.onblur=release
  window.addEventListener('blur',release)
  document.addEventListener('visibilitychange',()=>{if(document.hidden)release();else if(session)send('visit')})
- sheet.onclose=()=>{release();schedule()}
+ sheet.onclose=()=>{wishes.leave();release();schedule()}
  function open(next='grow',ticket=null){
   release()
+  if(pane==='shells')wishes.leave()
   pane=next;message();refresh()
   popup(sheet);body.scrollTop=0
+  if(next==='grow'||next==='ticket')wishes.sync()
   if(session)send('visit').then(()=>{
    if(!ticket||!sheet.open||pane!=='ticket')return
    const row=Array.from($('#coupons').children).find(el=>el.dataset.ticket===ticket)
@@ -428,6 +440,7 @@ function createTogether(){
   }
   ctx.restore()
   gardenScenery(ctx,total(),time,state?.feast,state?.presents,ellipse,stroke)
+  wishes.paint(ctx,time,ellipse,stroke)
   ctx.restore()
  }
  function hit(x,y){

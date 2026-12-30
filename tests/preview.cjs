@@ -51,6 +51,7 @@ async function fixture(seed=true,beforeMoments) {
   await db.exec(read('supabase/migrations/202612300001_chat_read_receipts.sql'))
   await db.exec(read('supabase/migrations/202612300002_voice_calls.sql'))
   await db.exec(read('supabase/migrations/202612300003_garden_rewards.sql'))
+  await db.exec(read('supabase/migrations/202612300004_wish_shells.sql'))
   await db.exec('set role authenticated')
   return db
 }
@@ -63,6 +64,7 @@ async function execute(db,{seat,op,p={}}) {
     const rpc=async (sql,args=[]) => (await tx.query('select '+sql+' as value',args)).rows[0].value
     if(op==='demo')return {user:{id:uid,email:seat+'@example.invalid'}}
     if(op==='heart_access')return rpc('public.heart_access()')
+    if(op==='heart_wishes')return rpc('public.heart_wishes($1,$2)',[p.op,p.params])
     if(op==='heart_chat')return rpc('public.heart_chat($1,$2)',[p.op,p.params])
     if(op==='heart_voice')return rpc('public.heart_voice($1,$2)',[p.op,p.params])
     if(op==='heart_moment')return rpc('public.heart_moment($1,$2,$3)',[p.op,p.gesture_key||null,p.token||null])
@@ -194,7 +196,7 @@ function previewNotifications(){
 // Explicit loopback demo only. Pair two fictional users in this browser.
 // No fixed key, known plaintext in the database, or change to the real client.
 async function startDemoChat(){
- if(location.hostname!=='127.0.0.1'||parent===window||location.hash!=='#paired'||!['#chat','#voice','#garden'].includes(parent.location.hash)){
+ if(location.hostname!=='127.0.0.1'||parent===window||location.hash!=='#paired'||!['#chat','#voice','#garden','#shells'].includes(parent.location.hash)){
   $('#login16').requestSubmit()
   return
  }
@@ -212,7 +214,7 @@ async function startDemoChat(){
    await chatKeys.device(user.id,bundle.tag,bundle.key)
   }
   await call('a','pair',{tag:bundle.tag})
-  if(parent.location.hash==='#garden')return
+  if(['#garden','#shells'].includes(parent.location.hash))return
   for(const [seat,msg] of [['a','今天的夕陽好美。'],['b','一起去海邊走走？'],['a','好啊，我在小島上等你 🌅']]){
    const payload=await chatKeys.encrypt({...bundle,seat:seat==='a'?1:2},msg)
    await call(seat,'send',{...payload,tag:bundle.tag})
@@ -221,7 +223,8 @@ async function startDemoChat(){
  parent.pairingDemo??=prepare()
  await parent.pairingDemo
  await connectCayLogin(false)
- if(user16&&parent.location.hash==='#garden')together.open()
+ if(user16&&parent.location.hash==='#shells')together.open('shells')
+ else if(user16&&parent.location.hash==='#garden')together.open()
  else if(user16)chatCay.open()
 }
 function page(path){
@@ -242,8 +245,21 @@ function page(path){
   if(/supabase\.co|esm\.sh|sb_publishable_|type="password"/.test(html.replace('id="chatSecret" type="password"','')))throw Error('preview isolation failed')
   return html
 }
-async function start(port=0,seed=true,notices=false,paired=false,mail=false,garden=false) {
+async function start(port=0,seed=true,notices=false,paired=false,mail=false,garden=false,shells=false) {
   const db=await fixture(seed)
+  if(shells){
+   const wishes=['一起烤一盤餅乾','交換手寫的情書','在陽台看星星','一起去野餐','一起去看海','搭慢車去一座陌生的小鎮']
+   for(const [i,title] of wishes.entries()){
+    const key=id(900+i),call=(seat,op,params={})=>execute(db,{seat,op:'heart_wishes',p:{op,params:{id:key,...params}}})
+    await call(i%2?'b':'a','add',{title})
+    if(i===5)break
+    await call(i%2?'a':'b','agree')
+    if(i<4){
+     const listed=await call('a','report',{mood:i===3?'草地上有陽光，身邊有你。':''})
+     await call('b','confirm',{report:listed.items.find(w=>w.id===key).report})
+    }
+   }
+  }
   if(garden)await db.exec(`
    reset role;
    create table heart_private.test_date(day date);
@@ -285,7 +301,7 @@ async function start(port=0,seed=true,notices=false,paired=false,mail=false,gard
   const files=new Set(['home.css','chat.js','chat.css','moments.js','moments.css','notices.js','notices.css','pwa.js','pwa.css','sw.js','manifest.webmanifest','together.js','together.css','icons/heart-180.png','icons/heart-192.png','icons/heart-512.png'])
   files.add('icons/otters.webp')
   files.add('icons/geese.webp')
-  for(const file of ['garden.js','garden.css','voice.css','voice.js','voice-relay.js','voice-audio.js','icons/companion.webp'])files.add(file)
+  for(const file of ['garden.js','garden.css','shells.js','shells.css','voice.css','voice.js','voice-relay.js','voice-audio.js','icons/companion.webp'])files.add(file)
   for(const animal of ['otter','goose','cat'])files.add('icons/'+animal+'-duo.webp')
   const types={js:'text/javascript',css:'text/css',png:'image/png',webp:'image/webp',webmanifest:'application/manifest+json'}
   const server=createServer(async (req,res)=>{
@@ -329,7 +345,7 @@ async function start(port=0,seed=true,notices=false,paired=false,mail=false,gard
       if(req.method==='POST'&&req.url==='/data'&&req.headers.origin==='http://'+base&&req.headers['content-type']==='application/json'){
         let body=''
         req.setEncoding('utf8')
-        for await(const chunk of req){body+=chunk;if(body.length>36000)throw Error()}
+        for await(const chunk of req){body+=chunk;if(body.length>205000)throw Error()}
         res.setHeader('Content-Type','application/json')
         const request=JSON.parse(body)
         if(request.op==='heart_access'&&!allowed)return res.end('false')
@@ -337,7 +353,7 @@ async function start(port=0,seed=true,notices=false,paired=false,mail=false,gard
         res.end(JSON.stringify(data))
         if(request.op==='heart_island'&&['dates','birthday','craft','unwrap'].includes(request.p.op)&&data.done)
           for(const client of streams)client.write('data: refresh\n\n')
-        if(request.op==='heart_moment'&&data.changed)for(const client of streams)client.write('data: refresh\n\n')
+        if(['heart_moment','heart_wishes'].includes(request.op)&&data.changed)for(const client of streams)client.write('data: refresh\n\n')
         if(request.op==='heart_chat'&&data.changed)for(const client of streams)client.write('event: chat\ndata: refresh\n\n')
         if(request.op==='heart_voice'&&data.changed)for(const client of streams)client.write('event: voice\ndata: refresh\n\n')
         return
@@ -358,6 +374,6 @@ module.exports={start,fixture,execute}
 if(require.main===module){
  const notices=process.argv.includes('--notices'),paired=process.argv.includes('--pair')
  const mail=process.argv.includes('--mail')
- const garden=process.argv.includes('--garden')
- start(Number(process.argv[2]||8082),true,notices,paired,mail,garden).then(({url})=>console.log(url+(garden?'/pair#garden':mail?'/a':paired?'/pair':'/heart-cay/'+(notices?'#preview':'#app'))))
+ const garden=process.argv.includes('--garden'),shells=process.argv.includes('--shells')
+ start(Number(process.argv[2]||8082),true,notices,paired,mail,garden,shells).then(({url})=>console.log(url+(shells?'/pair#shells':garden?'/pair#garden':mail?'/a':paired?'/pair':'/heart-cay/'+(notices?'#preview':'#app'))))
 }
