@@ -26,6 +26,10 @@ aside button,nav{background:#20264182}header{text-shadow:0 1px 6px #382438ab}
  <button id="treeLink" aria-haspopup="dialog" aria-controls="together"><span aria-hidden="true">♥</span><b></b>愛情之樹<i aria-hidden="true">›</i></button>
 </header>
 <aside aria-label="小島工具">
+ <button id="cayFlag" hidden aria-haspopup="dialog" aria-controls="cayPanel" aria-live="polite">
+  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>
+  <span id="cayFlagText"></span>
+ </button>
  <button id="bellCay" title="島上消息" aria-label="島上消息" aria-haspopup="dialog" aria-controls="notices"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 5 3 6 3 8H3c0-2 3-3 3-8Zm4 11q2 3 4 0M12 3V1"/></svg><span hidden></span></button>
  <button id="settingsCay" title="設定" aria-label="設定" aria-haspopup="dialog" aria-controls="prefsPane"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 2-.7 2.3-2.6 1.5-2.3-.6-2.1 3.6L4 10.5v3l-1.7 1.7 2.1 3.6 2.3-.6 2.6 1.5L10 22h4l.7-2.3 2.6-1.5 2.3.6 2.1-3.6-1.7-1.7v-3l1.7-1.7-2.1-3.6-2.3.6-2.6-1.5L14 2Z"/><circle cx="12" cy="12" r="3.3"/></svg></button>
 </aside>
@@ -569,10 +573,11 @@ dialog.station{--ink:#3d3047;--soft:#705e73;--rule:#e6d9de;--paper:#fffaf4;--tin
    <div class="cayRow"><strong>離線小島</strong><span id="cayReady" role="status">準備中</span></div>
    <p>離線時可看風景、切換天氣和播放特效。共同信匣、甜蜜度和驚喜券需連線同步。</p>
   </div>
-  <div class="cayRule">
+  <div class="cayRule" id="cayUpgrade">
    <div class="cayRow"><span id="cayVersion" role="status">心嶼 · 網頁 App</span><button id="checkCay">檢查更新</button></div>
-   <p id="cayUpdateText" hidden></p>
+   <p id="cayUpdateText" role="status" hidden></p>
    <button id="applyCay" hidden>更新並重新開啟</button>
+   <button id="laterCay" hidden>稍後再說</button>
   </div>
  </div>
 </dialog>
@@ -591,7 +596,6 @@ dialog.station{--ink:#3d3047;--soft:#705e73;--rule:#e6d9de;--paper:#fffaf4;--tin
  </svg>
  <button id="skipLaunch">略過</button>
 </dialog>
-<button id="cayFlag" hidden aria-haspopup="dialog"></button>
 <dialog class="station" id="notices" aria-labelledby="noticeTitle">
  <div class="nSky">
   <svg aria-hidden="true" viewBox="0 0 420 154" preserveAspectRatio="xMidYMax slice">
@@ -1855,7 +1859,27 @@ function sealList18(){
   list.append(item)
  }
 }
-const opening16=new Map()
+const opening16=new Map(),retryReads16=new Map()
+// Keep failed transports only for the current login. The original RPCs
+// are idempotent, including a lost response after the receipt committed.
+function recordOpen16(db,id,op){
+ const request=Promise.resolve().then(()=>db.rpc(op,{mid:id})).then(result=>{
+  if(result.error||!result.data){
+   if(result.error&&db===db16&&!result.error.code)retryReads16.set(id,op)
+   return false
+  }
+  if(db===db16){
+   retryReads16.delete(id)
+   alertsCay.mailRead(db,id)
+  }
+  return true
+ },()=>{
+  if(db===db16)retryReads16.set(id,op)
+  return false
+ }).finally(()=>{if(opening16.get(id)===request)opening16.delete(id)})
+ opening16.set(id,request)
+ return request
+}
 async function opened18(row){
  const db=db16,id=row.id
  if(!cloud16||!db||row.author===user16?.id||(!row.bottle&&!canOpenPlain16))return
@@ -1865,18 +1889,13 @@ async function opened18(row){
  ++job16
  const old=legacyMail16.delete(id)
  unread18.delete(id);refresh18()
- const request=Promise.resolve().then(()=>db.rpc(row.bottle?'bottle_open':'letter_open',{mid:id}))
- opening16.set(id,request)
- try{
-  const result=await request
-  if(result.error||!result.data)throw Error()
- }catch{
+ if(!await recordOpen16(db,id,row.bottle?'bottle_open':'letter_open')){
   if(db!==db16)return
   if(online16.some(r=>r.id===id))(old?legacyMail16:unread18).add(id)
   refresh18()
   if(cloud16&&journal.open){render16();feedback('已讀狀態尚未同步，請連線後再開信。')}
   else info('已開信，已讀狀態尚未同步')
- }finally{if(opening16.get(id)===request)opening16.delete(id)}
+ }
 }
 function poll18(){
  if(!document.hidden&&user16&&!busy16&&!editor.open)sync16()
@@ -2207,6 +2226,14 @@ async function sync16(){
  if(job!==job16)return
  if(opening16.size)await Promise.allSettled([...opening16.values()])
  if(job!==job16)return
+ if(retryReads16.size){
+  for(const [mid,op] of [...retryReads16]){
+   if(job!==job16)return
+   retryReads16.delete(mid)
+   if(all.some(row=>row.id===mid&&row.author!==user16.id))await recordOpen16(db,mid,op)
+  }
+  if(job!==job16)return
+ }
  // A cached client can meet the previous schema during an update. It has
  // bottle receipts only. Treat earlier plain mail as unknown in that case.
  let delivery
@@ -2292,7 +2319,7 @@ function clearCaySession(){
  chatCay.clear();pairCay.clear();alertsCay.clear()
  authObserver?.unsubscribe();authObserver=null;remembered=false
  ++job16;clearFeedback();user16=db16=null;together.disconnect()
- online16=[];hiddenBottles=null;unread18.clear();legacyMail16.clear();canOpenPlain16=false;opening16.clear();locked18=[];stamp18='';error16=''
+ online16=[];hiddenBottles=null;unread18.clear();legacyMail16.clear();canOpenPlain16=false;opening16.clear();retryReads16.clear();locked18=[];stamp18='';error16=''
  if(cloud16||!note.open)clearCloudNote()
  if(cloud16||!editor.open)$('#memory').reset()
  $('#login16').reset()

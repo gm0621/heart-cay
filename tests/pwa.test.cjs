@@ -126,7 +126,46 @@ for(const engine of [chromium,webkit])test('Heart Cay PWA · '+engine.name(),asy
    await click('#checkCay')
    await visible('#applyCay')
    await shot('update')
+   await click('#closeCay')
+   const flag=page.locator('#cayFlag[data-update]')
+   await flag.waitFor()
+   for(const [width,height] of [[320,568],[375,667],[390,844],[844,390]]){
+    await page.setViewportSize({width,height})
+    assert.ok(await page.evaluate(()=>{
+     document.body.classList.add('near')
+     const count=document.querySelector('#treeLink b'),old=count.textContent
+     count.textContent='125 顆'
+     const tree=document.querySelector('#treeLink').getBoundingClientRect()
+     const flag=document.querySelector('#cayFlag').getBoundingClientRect()
+     count.textContent=old
+     document.body.classList.remove('near')
+     return tree.width===0||tree.right<=flag.left||tree.top>=flag.bottom||tree.bottom<=flag.top
+    }))
+    for(const id of ['missFeedback','reunion','toast']){
+     await page.evaluate(id=>{
+      for(const key of ['missFeedback','reunion','toast']){
+       const banner=document.getElementById(key)
+       banner.hidden=key!==id
+       banner.textContent=key===id?'小島有新消息':''
+      }
+     },id)
+     assert.ok(await flag.evaluate(f=>{
+      const r=f.getBoundingClientRect()
+      return r.height>=44&&r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight&&
+       f.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))
+     }))
+    }
+   }
+   await page.setViewportSize({width:320,height:568})
+   await click('#cayFlag')
+   await visible('#laterCay')
+   assert.ok(await page.isHidden('#installSteps'))
+   assert.ok(await page.locator('#applyCay').evaluate(b=>b.getBoundingClientRect().bottom<=innerHeight))
+   await click('#laterCay')
+   await visible('#cayFlag')
+   await click('#cayFlag')
    await Promise.all([page.waitForEvent('load'),click('#applyCay')])
+   await page.locator('#cayFlag').waitFor({state:'hidden'})
    await page.waitForFunction(async()=> (await caches.keys()).some(name=>name.endsWith('test-update')))
    assert.deepEqual((await page.evaluate(()=>caches.keys())).sort(),['another-app','heart-cay-shell:/heart-cay/:test-update'])
    assert.deepEqual(await cacheList(),expected)

@@ -77,6 +77,14 @@ header h1{font:600 clamp(34px,4.4vw,57px)/1.25 'Songti TC','PMingLiU',serif;lett
  body.near #treeLink{margin:0;height:44px}
  body.near #say{top:max(88px,17dvh)}
 }
+/* When zoomed in on short phones, the tree and the tools share one row. */
+@media(max-width:420px) and (max-height:760px){
+ body.near:has(#cayFlag[data-update]) #treeLink{gap:4px;padding-inline:7px;letter-spacing:0;font-size:12px}
+ body.near:has(#cayFlag[data-update]) #treeLink i,body.near #cayFlag[data-update] svg{display:none}
+ body.near:has(#cayFlag[data-update]) #treeLink b{padding-right:4px;margin:0}
+ body.near aside:has(#cayFlag[data-update]){gap:4px}
+ body.near #cayFlag[data-update]{padding-inline:9px}
+}
 aside{right:max(5vw,calc(env(safe-area-inset-right) + 12px));gap:8px}
 aside :is(#settingsCay,#bellCay){position:relative;min-width:44px;height:44px;width:44px;padding:0;background:var(--island-glass);color:#fffaf1;border-color:#fff3dc42}
 aside svg{width:21px;height:21px}
@@ -120,7 +128,7 @@ footer svg{width:20px;height:20px;flex:none;stroke-width:1.8}
 }
 body:not(.near) #cayFlag{bottom:calc(var(--dock-bottom) + 81px)}
 body.near:has(#missFeedback:not([hidden])) #hint{visibility:hidden}
-body:has(#missFeedback:not([hidden])) #cayFlag{visibility:hidden}
+body:has(#missFeedback:not([hidden])) #cayFlag:not([data-update]){visibility:hidden}
 body.capturing #missFeedback,body.cinema #missFeedback{visibility:hidden}
 #tip{max-width:calc(43vw - 190px);font-size:12px;line-height:1.7;letter-spacing:.04em;color:#fff9e9;text-shadow:0 1px 6px #14122b;bottom:calc(var(--dock-bottom) + 20px)}
 /* Never dim a badge, a pending send or the undo countdown with its container. */

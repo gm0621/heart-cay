@@ -11,6 +11,7 @@ function createCayApp(){
  const panelCay=$('#cayPanel'),launch=$('#launchCay'),flag=$('#cayFlag')
  const install=$('#installCay'),ready=$('#cayReady'),check=$('#checkCay')
  const apply=$('#applyCay'),status=$('#cayUpdateText'),caption=$('#appCaption')
+ const upgrade=$('#cayUpgrade'),body=upgrade.parentElement,flagText=$('#cayFlagText')
  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true
  const apple=/iPad|iPod|iPhone/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)
  let installed=standalone,registration,available=false,updating=false,launchTimer
@@ -29,8 +30,17 @@ function createCayApp(){
  }
  function updateFlag(){
   const waiting=!!(registration?.waiting&&registration.active)
+  const showUpdate=waiting&&cayOnline()
   flag.hidden=cayOnline()&&!waiting
-  flag.textContent=!cayOnline()?'離線中 · 共同功能暫停':'有新版心嶼　›'
+  flag.toggleAttribute('data-update',showUpdate)
+  const text=showUpdate?'更新':'離線中 · 共同功能暫停'
+  if(flagText.textContent!==text)flagText.textContent=text
+  flag.setAttribute('aria-label',showUpdate?'心嶼有新版，查看更新':text)
+  if(showUpdate&&body.firstElementChild!==upgrade)body.prepend(upgrade)
+  if(!showUpdate&&body.lastElementChild!==upgrade)body.append(upgrade)
+  panelCay.toggleAttribute('data-update',showUpdate)
+  if(showUpdate&&apply.hidden&&panelCay.open)panelCay.scrollTop=0
+  check.hidden=showUpdate
   caption.textContent=waiting?'有新版可用':installed?'離線與更新':'安裝、離線與更新'
   check.textContent=cayOnline()?'檢查更新':'重新連線'
   check.disabled=(cayOnline()&&!registration)||updating
@@ -38,20 +48,23 @@ function createCayApp(){
   install.hidden=installed||!installOffer
   quick.hidden=install.hidden
   $('#cayGuide').hidden=installed
-  $('#cayTitle').textContent=installed?'心嶼 App':'安裝心嶼'
-  $('#cayMode').textContent=installed?'已加入這台裝置':'從主畫面，一步回到小島。'
+  $('#cayTitle').textContent=showUpdate?'新版心嶼已備妥':installed?'心嶼 App':'安裝心嶼'
+  $('#cayMode').textContent=showUpdate?'現在更新，或等一下再回來。':installed?'已加入這台裝置':'從主畫面，一步回到小島。'
+  $('#laterCay').hidden=!showUpdate||updating
+  $('#closeCay').setAttribute('aria-label',showUpdate?'稍後再更新':'關閉安裝設定')
   $('#cayHelp').hidden=!installed
   $('#cayHelp').textContent='已啟用獨立視窗。可在共同信匣登入時選擇保持登入。'
   ready.classList.toggle('ready',available)
   if(available)ready.textContent=cayOnline()?'已備妥':'離線使用中'
   if(!cayOnline())report('')
-  if(waiting&&!updating)report('新版本已備妥。更新會重新開啟心嶼，未保持登入時需要再登入。')
+  if(showUpdate&&!updating)report('更新會重新開啟心嶼。若沒勾選「保持登入」，更新後需重新登入。')
  }
  function report(text){
   status.textContent=text
   status.hidden=!text
  }
- function showApp(){
+ function showApp(shortcut=false){
+  panelCay.classList.toggle('updateOnly',shortcut===true)
   updateFlag();popup(panelCay);panelCay.scrollTop=0
  }
  function opening(preview){
@@ -62,8 +75,9 @@ function createCayApp(){
  launch.onclose=()=>{clearTimeout(launchTimer);wakeIsland()}
  $('#skipLaunch').onclick=()=>launch.close()
  $('#playLaunch').onclick=()=>opening(true)
- $('#openCay').onclick=flag.onclick=showApp
- $('#closeCay').onclick=()=>popup()
+ $('#openCay').onclick=()=>showApp()
+ flag.onclick=()=>showApp(flag.hasAttribute('data-update'))
+ $('#laterCay').onclick=$('#closeCay').onclick=()=>popup()
  panelCay.addEventListener('close',()=>{
   if(location.hash==='#app')history.replaceState(null,'',location.pathname+location.search)
  })
@@ -147,7 +161,10 @@ function createCayApp(){
   updateFlag()
  }
  apply.onclick=()=>{
-  if(!registration?.waiting||updating)return
+  if(!registration?.waiting||updating||!cayOnline())return
+  if($('#voicePanel').open||!$('#voiceBar').hidden){report('請先結束通話，再更新心嶼。');return}
+  if($('#chatText').value.trim()){report('聊天還有未送出的草稿，請先處理再更新。');return}
+  if(opening16.size||retryReads16.size){report('正在同步拆信紀錄，請稍後再更新。');poll18();return}
   if(busy16||recording||editor.open||$('#memoryText').value.trim()){
    report('請先完成寫信、回憶草稿或錄影，再更新。');return
   }

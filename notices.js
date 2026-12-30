@@ -168,10 +168,27 @@ function createNotices(){
   if(error||!data)throw Error('notice service')
   return data
  }
+ // A list request started before the receipt committed can arrive after it.
+ // Never revive a confirmed letter reminder in this login.
+ const openedMail=new Set()
+ function isOpenedMail(item){
+  return ['letter','reply','capsule','bottle'].includes(item.kind)&&openedMail.has(item.ref)
+ }
+ function mailRead(client,id){
+  if(client!==db)return
+  openedMail.add(id)
+  if(!model)return
+  let changed=false
+  for(const item of model.items){
+   if(!item.seen&&isOpenedMail(item)){item.seen=true;changed=true}
+  }
+  if(changed){renderRows();update()}
+ }
  function apply(data){
+  for(const item of data.items)if(isOpenedMail(item))item.seen=true
   const old=model
   model=data
-  if(demo&&enabled()&&old&&data.items[0]&&!old.items.some(x=>x.id===data.items[0].id)){
+  if(demo&&enabled()&&old&&data.items[0]&&!data.items[0].seen&&!old.items.some(x=>x.id===data.items[0].id)){
    const item=data.items[0],h=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Taipei',hour:'2-digit',hourCycle:'h23'}).format())
    if(item.kind==='test'||(item.kind!=='thought'&&wants(item.kind)&&(!wants('quiet')||h>=8&&h<23)))showBanner(item)
   }
@@ -409,6 +426,7 @@ function createNotices(){
   if(wantsPanel){wantsPanel=false;show(options)}else await sync()
  }
  function clear(){
+  openedMail.clear()
   cancelMiss();missResult();clearTimeout(cooldown);cooldown=null;sendingMiss=false
   $('#beatStatus').hidden=true
   db=null;model=null;sub=null;pending='';wantsPanel=false;serial++
@@ -424,5 +442,5 @@ function createNotices(){
  setInterval(sync,demo?4500:30000)
  if(pending&&!wantsCayLogin())queueMicrotask(()=>visit(pending))
  if(preview&&!wantsCayLogin())queueMicrotask(()=>$('#login16').requestSubmit())
- return {connect,sync,disable,clear,update,cancelMiss,queueMiss,pairFeedback:missResult,renderRows,show,message,visit}
+ return {connect,sync,disable,clear,update,cancelMiss,queueMiss,pairFeedback:missResult,renderRows,show,message,visit,mailRead}
 }

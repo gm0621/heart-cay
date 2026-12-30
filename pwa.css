@@ -2,6 +2,21 @@
 #cayFlag[hidden],#cayFlag:is(body.cinema *,body.capturing *){display:none}
 #cayFlag{position:fixed;bottom:max(145px,19vh);left:50%;transform:translateX(-50%);height:40px;background:#352540e8;color:#ffeacc;padding:0 15px;z-index:2;white-space:nowrap;font-size:13px}
 body.near #cayFlag{bottom:max(172px,24vh)}
+/* An available update has a permanent place beside the bell. Only the
+   offline status shares the island's temporary feedback area. */
+#cayFlag:not([data-update]) svg{display:none}
+aside:has(#cayFlag[data-update]){z-index:5}
+aside #cayFlag[data-update]{
+ position:static;transform:none;min-height:44px;gap:5px;padding:0 14px;
+ font:650 14px system-ui;letter-spacing:.04em;background:linear-gradient(120deg,#fff4cc,#ffcf99);
+ border:1px solid #fffae2;color:#612d46;box-shadow:0 3px 14px #40203344
+}
+aside #cayFlag[data-update] svg{width:17px;height:17px;stroke-width:2}
+aside #cayFlag[data-update]:hover{background:#fff1c8}
+@media(max-width:370px){
+ aside #cayFlag[data-update]{padding-inline:10px;letter-spacing:0}
+ aside #cayFlag[data-update] svg{display:none}
+}
 #login16 .rememberCay{display:flex;align-items:center;gap:10px;margin:14px 0 0;min-height:36px;cursor:pointer}
 #login16 #keepCay{width:20px;height:20px;accent-color:#8f405c;margin:0;flex:none}
 #login16 .rememberTip{display:block;color:#785e6d;font-size:12px;line-height:1.65;margin:0 0 0 30px;letter-spacing:0}
@@ -36,6 +51,22 @@ body.near #cayFlag{bottom:max(172px,24vh)}
 #cayVersion{font-size:12px;color:#776371}
 #cayPanel #checkCay{color:#853950;font-size:13px;padding-right:2px}
 #cayPanel #applyCay{margin-bottom:8px}
+#cayPanel[data-update] #cayUpgrade{margin:0 0 18px;border:0;border-bottom:1px solid #ead5cc;padding:0 0 12px}
+#cayPanel[data-update] #cayUpgrade .cayRow{display:none}
+#cayPanel[data-update] #cayUpdateText{color:#604359;font:14px/1.6 system-ui;margin-top:0}
+#cayPanel[data-update] #applyCay{font-weight:650}
+#cayPanel[data-update] #laterCay{width:100%;color:#79465f;margin:0}
+#cayPanel.updateOnly[data-update] .cayBody>:not(#cayUpgrade){display:none}
+#cayPanel.updateOnly[data-update] #cayUpgrade{border:0;margin:0;padding-bottom:0}
+#cayPanel[data-update] .cayHero{padding-right:50px;gap:12px}
+#cayPanel[data-update] .cayHero img{width:60px;height:60px}
+#cayPanel[data-update] #cayTitle{font-size:clamp(17px,5.3vw,22px);letter-spacing:.04em}
+@media(max-width:355px){
+ #cayPanel[data-update] .cayHero{padding-left:15px;gap:9px}
+ #cayPanel[data-update] .cayHero img{width:44px;height:44px}
+ #cayPanel[data-update] #cayMode{font-size:11px}
+}
+#cayPanel[data-update] #installCay{background:#f2e5e5;color:#773b51;box-shadow:none}
 #cayPanel button:disabled{opacity:.5;cursor:default}
 #cayPanel button{-webkit-tap-highlight-color:transparent}
 #launchCay{position:fixed;inset:0;max-width:100%;width:100%;height:100dvh;max-height:100dvh;background:radial-gradient(ellipse 100% 50% at 55% 103%,#ffc884,#e58285 42%,transparent 94%),linear-gradient(#232543,#61406b 70%,#9d597e);margin:0;overflow:hidden;isolation:isolate;color:#fff1d6;padding:0;border:0;border-radius:0}

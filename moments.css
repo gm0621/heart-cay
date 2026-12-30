@@ -56,7 +56,7 @@ footer{grid-template-columns:1fr 1.68fr 1fr;width:min(94vw,390px)}
 }
 #reunion:before{content:'♥';color:#c14661}
 body:is(.cinema,.capturing) #reunion,body:has(#missFeedback:not([hidden])) #reunion,
-body:has(#reunion:not([hidden])) :is(#hint,#cayFlag),#reunion[hidden]{display:none}
+body:has(#reunion:not([hidden])) :is(#hint,#cayFlag:not([data-update])),#reunion[hidden]{display:none}
 @media(max-width:370px){
  footer{width:96vw}
  footer button{gap:3px;padding:0 3px}

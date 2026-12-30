@@ -7,7 +7,7 @@ const { join } = require('node:path')
 const read = file => readFileSync(join(__dirname, '..', file), 'utf8')
 const id = n => '00000000-0000-4000-8000-' + String(n).padStart(12, '0')
 
-async function fixture(seed=true,beforeMoments) {
+async function fixture(seed=true,beforeMoments,beforeMailNotices) {
   const db = new PGlite()
   await db.exec(`
     create role anon;
@@ -52,6 +52,8 @@ async function fixture(seed=true,beforeMoments) {
   await db.exec(read('supabase/migrations/202612300002_voice_calls.sql'))
   await db.exec(read('supabase/migrations/202612300003_garden_rewards.sql'))
   await db.exec(read('supabase/migrations/202612300004_wish_shells.sql'))
+  if(beforeMailNotices)await beforeMailNotices(db)
+  await db.exec(read('supabase/migrations/202612300005_mail_notice_receipts.sql'))
   await db.exec('set role authenticated')
   return db
 }
@@ -245,7 +247,7 @@ function page(path){
   if(/supabase\.co|esm\.sh|sb_publishable_|type="password"/.test(html.replace('id="chatSecret" type="password"','')))throw Error('preview isolation failed')
   return html
 }
-async function start(port=0,seed=true,notices=false,paired=false,mail=false,garden=false,shells=false) {
+async function start(port=0,seed=true,notices=false,paired=false,mail=false,garden=false,shells=false,updateDemo=false) {
   const db=await fixture(seed)
   if(shells){
    const wishes=['一起烤一盤餅乾','交換手寫的情書','在陽台看星星','一起去野餐','一起去看海','搭慢車去一座陌生的小鎮']
@@ -279,11 +281,12 @@ async function start(port=0,seed=true,notices=false,paired=false,mail=false,gard
     'start',date '2027-02-16'-99,'wedding','2026-02-17');
    set role authenticated;
   `)
-  if(mail){
+  if(mail||updateDemo){
     for(const [n,body,parent] of [[31,'今天散步時，海邊的風好溫柔。'],[32,'回家一起看夕陽吧。',id(4)]]){
       await execute(db,{seat:'b',op:'insert',p:{id:id(n),sender:'小滿',recipient:'小嶼',body,parent}})
     }
-    await execute(db,{seat:'a',op:'letter_open',p:{mid:id(31)}})
+    if(updateDemo)await execute(db,{seat:'a',op:'bottle_open',p:{mid:id(3)}})
+    else await execute(db,{seat:'a',op:'letter_open',p:{mid:id(31)}})
   }
   if(paired){
     for(let i=0;i<8;i++)await execute(db,{seat:'b',op:'heart_moment',p:{op:'send',gesture_key:'miss',token:id(100+i)}})
@@ -297,7 +300,7 @@ async function start(port=0,seed=true,notices=false,paired=false,mail=false,gard
     await db.exec("reset role; insert into heart_private.vouchers(kind,earned) values(2,now()),(4,now()),(6,now());set role authenticated")
   }
   const streams=new Set()
-  let revision='',available=true,allowed=true
+  let revision='',available=true,allowed=true,firstWorker=updateDemo
   const files=new Set(['home.css','chat.js','chat.css','moments.js','moments.css','notices.js','notices.css','pwa.js','pwa.css','sw.js','manifest.webmanifest','together.js','together.css','icons/heart-180.png','icons/heart-192.png','icons/heart-512.png'])
   files.add('icons/otters.webp')
   files.add('icons/geese.webp')
@@ -335,12 +338,19 @@ async function start(port=0,seed=true,notices=false,paired=false,mail=false,gard
       if(req.method==='HEAD'&&file==='manifest.webmanifest')return res.writeHead(200).end()
       if(req.method==='GET'&&files.has(file)){
         res.setHeader('Content-Type',types[file.split('.').pop()])
+        // Show a genuine waiting service worker on this loopback origin only.
+        if(file==='sw.js'&&firstWorker){
+          firstWorker=false
+          return res.end(read(file).replace(/const VERSION='[^']+'/, "const VERSION='local-previous'"))
+        }
         if(file==='sw.js'&&revision)return res.end(read(file).replace(/const VERSION='[^']+'/, "const VERSION='"+revision+"'"))
         return res.end(readFileSync(join(__dirname,'..',file)))
       }
       if(req.method==='GET'&&['/','/a','/b','/heart-cay/','/heart-cay/index.html','/heart-cay/?seat=b'].includes(req.url)){
         res.setHeader('Content-Type','text/html;charset=utf-8')
-        return res.end(page(req.url))
+        const html=page(req.url)
+        return res.end(updateDemo?html.replace('</script></html>',
+          ";if('serviceWorker' in navigator)navigator.serviceWorker.ready.then(r=>r.update()).catch(()=>{})</script></html>"):html)
       }
       if(req.method==='POST'&&req.url==='/data'&&req.headers.origin==='http://'+base&&req.headers['content-type']==='application/json'){
         let body=''
@@ -375,5 +385,6 @@ if(require.main===module){
  const notices=process.argv.includes('--notices'),paired=process.argv.includes('--pair')
  const mail=process.argv.includes('--mail')
  const garden=process.argv.includes('--garden'),shells=process.argv.includes('--shells')
- start(Number(process.argv[2]||8082),true,notices,paired,mail,garden,shells).then(({url})=>console.log(url+(shells?'/pair#shells':garden?'/pair#garden':mail?'/a':paired?'/pair':'/heart-cay/'+(notices?'#preview':'#app'))))
+ const update=process.argv.includes('--mail-update')
+ start(Number(process.argv[2]||8082),!update,notices,paired,mail,garden,shells,update).then(({url})=>console.log(url+(update?'/heart-cay/#preview':shells?'/pair#shells':garden?'/pair#garden':mail?'/a':paired?'/pair':'/heart-cay/'+(notices?'#preview':'#app'))))
 }
