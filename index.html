@@ -30,6 +30,7 @@ aside button,nav{background:#20264182}header{text-shadow:0 1px 6px #382438ab}
  <button id="settingsCay" title="設定" aria-label="設定" aria-haspopup="dialog" aria-controls="prefsPane"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 2-.7 2.3-2.6 1.5-2.3-.6-2.1 3.6L4 10.5v3l-1.7 1.7 2.1 3.6 2.3-.6 2.6 1.5L10 22h4l.7-2.3 2.6-1.5 2.3.6 2.1-3.6-1.7-1.7v-3l1.7-1.7-2.1-3.6-2.3.6-2.6-1.5L14 2Z"/><circle cx="12" cy="12" r="3.3"/></svg></button>
 </aside>
 <footer aria-label="常用功能">
+<button id="chatLink" aria-haspopup="dialog" aria-controls="chatPanel" title="兩個人的悄悄話"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6.5 4h11A4.5 4.5 0 0 1 22 8.5v5a4.5 4.5 0 0 1-4.5 4.5H11l-5.5 3v-3.1A4.5 4.5 0 0 1 2 13.5v-5A4.5 4.5 0 0 1 6.5 4Z"/><path d="M7.5 11h.1m4.4 0h.1m4.4 0h.1" stroke-width="2.7" stroke-linecap="round"/></svg>聊天<span id="chatCount" hidden></span></button>
 <button id="book16" title="信匣、漂流瓶與紀念日" aria-haspopup="dialog" aria-controls="journal16">
 <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m3 6 9 7 9-7"/></svg>信匣<span id="mailCount" hidden></span></button>
 <div id="affection"><button id="missYou">
@@ -592,7 +593,70 @@ dialog.station{--ink:#3d3047;--soft:#705e73;--rule:#e6d9de;--paper:#fffaf4;--tin
 <button id="nBanner" hidden></button>
 <link rel="stylesheet" href="./notices.css">
 <link rel="stylesheet" href="./home.css">
+<dialog id="chatPanel" class="station" aria-labelledby="chatTitle">
+ <div class="chatSky">
+  <svg viewBox="0 0 400 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+   <defs>
+    <radialGradient id="chatSun" cx=".73" cy=".68" r=".64"><stop stop-color="#ffd7a1"/><stop offset=".36" stop-color="#d1807f"/><stop offset="1" stop-color="#48314e"/></radialGradient>
+    <linearGradient id="chatSea"><stop stop-color="#422f4e"/><stop offset=".72" stop-color="#e8977d"/><stop offset="1" stop-color="#a66477"/></linearGradient>
+   </defs>
+   <rect width="400" height="100" fill="url(#chatSun)"/>
+   <circle cx="292" cy="55" r="15" fill="#ffefbe"/>
+   <path fill="#67415e" d="M0 37 Q50 28 123 48T258 70H0 M400 34 Q344 59 310 71H400"/>
+   <path fill="#3e2b48" d="M0 28Q73 42 175 70H0"/>
+   <path fill="url(#chatSea)" d="M0 70H400V100H0Z"/>
+   <path stroke="#ffe0b2" stroke-linecap="round" stroke-width="1.4" d="M271 72h38m-32 4h22m-13 4h21m-34 4h16m6 0h6m-19 5h15m-7 5h7"/>
+   <path fill="#532f48" d="M330 87h28l-4 4h-20zM345 85V61l9 24Z"/><path fill="#fff0cd" d="M343 65v20h-11Z"/>
+   <path d="M215 29q6-1 10 4q3-6 9-6m4-12q4 0 6 3q2-4 6-4" fill="none" stroke="#5b3853" stroke-linecap="round" stroke-width="1.7"/>
+  </svg>
+  <h2 id="chatTitle">悄悄話</h2>
+  <div class="chatLock"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="9" width="12" height="9" rx="2"/><path d="M6 9V6a4 4 0 0 1 8 0v3M10 12v3"/></svg><span id="chatSecurity">端對端加密</span></div>
+  <button class="closeSheet" id="chatClose" aria-label="關閉聊天" autofocus>×</button>
+ </div>
+ <div id="chatSetup">
+  <div id="chatIntro">
+   <h3>只有你們看得見</h3>
+   <p>由一人建立配對碼，當面或透過可信的加密管道交給另一半。請各自留一份，換機時也需要它。</p>
+   <button id="chatCreate" class="accent">建立配對碼</button>
+  </div>
+  <div id="chatBackup" hidden>
+   <h3>先保存你們的配對碼</h3>
+   <p>配對碼只顯示這一次。請存到密碼管理器，並安全交給另一半。心嶼無法代為找回。</p>
+   <output id="chatCode"></output>
+   <button id="chatCopy">複製配對碼</button>
+   <button id="chatConfirm" class="accent">已保存，啟用聊天</button>
+  </div>
+  <form id="chatJoin" autocomplete="off" hidden>
+   <h3>這台裝置還沒配對</h3>
+   <p>請輸入你們保存的配對碼，解鎖加密聊天與歷史訊息。配對碼不會上傳。</p>
+   <label for="chatSecret">配對碼</label>
+   <input id="chatSecret" type="password" autocomplete="off" spellcheck="false" autocapitalize="off" required maxlength="70" placeholder="貼上你們的配對碼">
+   <button class="accent">解鎖聊天</button>
+  </form>
+  <p class="deviceHint">只在自己的裝置上配對。金鑰會保留在此瀏覽器，清除網站資料後須重新配對。</p>
+ </div>
+ <div id="chatHistory" tabindex="0" aria-label="對話紀錄" hidden>
+  <button id="chatOlder" hidden>顯示更早的訊息</button>
+  <div id="chatBlank" hidden>
+   <svg viewBox="0 0 92 68" aria-hidden="true"><path fill="#efd7cb" d="M6 30a23 23 0 0 1 23-23h10a23 23 0 0 1 0 46h-7L14 62l3-13A23 23 0 0 1 6 30Z"/><path fill="#a85167" d="M38 38a20 20 0 0 1 20-20h8a20 20 0 0 1 10 37l2 10-15-7h-5a20 20 0 0 1-20-20Z"/><path fill="#fff7e7" d="M62 47C39 33 58 26 62 35 67 26 85 33 62 47"/></svg>
+   <h3>今天想聊什麼？</h3><p>留一句話，等對方回到小島。</p>
+  </div>
+  <div id="chatLog" role="log" aria-label="聊天訊息" aria-live="polite" aria-relevant="additions"></div>
+ </div>
+ <button id="chatLatest" hidden>有新訊息　↓</button>
+ <div id="chatStatus" role="status" hidden></div>
+ <div id="chatActions" hidden>
+  <span>收回後，雙方都看不到這則訊息。</span>
+  <button id="chatCancel">取消</button><button id="chatRecall">確認收回</button>
+ </div>
+ <form id="chatComposer" hidden>
+  <textarea id="chatText" rows="1" maxlength="1000" autocomplete="off" spellcheck="false" aria-label="聊天訊息" placeholder="說點什麼…" enterkeyhint="send"></textarea>
+  <button aria-label="傳送訊息" id="chatSend" class="accent" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4 22 12 3 20l2-8Z M5 12h10"/></svg></button>
+ </form>
+</dialog>
 <link rel="stylesheet" href="./moments.css">
+<link rel="stylesheet" href="./chat.css">
+<script src="./chat.js"></script>
 <script src="./moments.js"></script>
 <script src="./notices.js"></script>
 <script src="./pwa.js"></script>
@@ -2126,7 +2190,7 @@ function forgetCayLogin(){
  try{localStorage.removeItem(keepId);localStorage.removeItem(authId)}catch{}
 }
 function clearCaySession(){
- pairCay.clear();alertsCay.clear()
+ chatCay.clear();pairCay.clear();alertsCay.clear()
  authObserver?.unsubscribe();authObserver=null;remembered=false
  ++job16;clearFeedback();user16=db16=null;together.disconnect()
  online16=[];hiddenBottles=null;unread18.clear();legacyMail16.clear();canOpenPlain16=false;opening16.clear();locked18=[];stamp18='';error16=''
@@ -2179,11 +2243,12 @@ async function connectCayLogin(restore){
  together.connect(db);form.reset();error16=''
  if(restore&&!editor.open&&!note.open&&!journal.open)cloud16=true
  await sync16()
- if(db16===db&&user16){alertsCay.connect(db);pairCay.connect(db)}
+ if(db16===db&&user16){chatCay.connect(db);alertsCay.connect(db);pairCay.connect(db)}
  if(journal.open&&cloud16&&user16){
   if(together.returnToTree())return
   boxChooser(false)
-  if(after18==='sea')dock18()
+  if(after18==='chat')chatCay.open()
+  else if(after18==='sea')dock18()
   else if(after18==='compose')compose18()
   else if(after18==='miss'){popup();info('已登入，輕點「想你了」送出想念。')}
   after18=false
@@ -2929,6 +2994,7 @@ function surf15(){
 }
 const together=createTogether()
 const pairCay=createMoments()
+const chatCay=createChat()
 const alertsCay=createNotices()
 const cayApp=createCayApp()
 // Integrate both stages of the camera spring over the actual elapsed time.

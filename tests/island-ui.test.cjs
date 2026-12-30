@@ -40,8 +40,8 @@ for(const engine of [chromium,webkit])test('island and shared mail · '+engine.n
     return canvas.clientWidth===width&&canvas.clientHeight===height&&canvas.getContext('2d').getImageData(1,1,1,1).data[3]>0
    },[width,height])
    const buttons=await a.locator('footer button').evaluateAll(controls=>controls.map(btn=>btn.id))
-   assert.deepEqual(buttons,['book16','missYou','inviteToggle','open'])
-   for(const sel of ['#treeLink','#bellCay','#settingsCay','#book16','#missYou','#inviteToggle','#open']){
+   assert.deepEqual(buttons,['chatLink','book16','missYou','inviteToggle','open'])
+   for(const sel of ['#treeLink','#bellCay','#settingsCay','#chatLink','#book16','#missYou','#inviteToggle','#open']){
     const hit=await a.locator(sel).evaluate(btn=>{
      const r=btn.getBoundingClientRect()
      return r.x>=0&&r.y>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&btn.scrollWidth<=btn.clientWidth+1&&btn.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))

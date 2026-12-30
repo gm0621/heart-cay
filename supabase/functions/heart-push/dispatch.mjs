@@ -1,7 +1,7 @@
 // Use the maintained Web Push implementation for VAPID and payload encryption.
 // The sender gets only an opaque event id and a fixed template identifier.
 const templates=new Set(['private','test','bottle','letter','reply','capsule','gift','full',
- 'miss','hug','beat','arrival','invite','answer'])
+ 'miss','hug','beat','arrival','invite','answer','chat'])
 
 export async function sendOne(job, generate, vapidDetails, send = fetch) {
  const {endpoint,keys,id,kind}=job

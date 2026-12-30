@@ -174,9 +174,9 @@ function createCayApp(){
   updateFlag()
   if(cayOnline()){
    retryDelay=1000
-   if(user16){poll18();together.reconnect();alertsCay.sync();pairCay.reconnect()}else restoreCayLogin()
+   if(user16){poll18();together.reconnect();alertsCay.sync();pairCay.reconnect();chatCay.refresh()}else restoreCayLogin()
   }else{
-   together.pauseNetwork();pairCay.pause()
+   together.pauseNetwork();pairCay.pause();chatCay.refresh()
    if(navigator.onLine){
     // An online event can arrive before a newly connected network routes requests.
     retry=setTimeout(connection,retryDelay)

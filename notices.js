@@ -21,6 +21,7 @@ function createNotices(){
  const kinds={
   thought:['默默想念','有人偷偷想你了','love'],
   invite:['心動邀請','收到一份心動邀請','love'],answer:['心動回應','收到一份心動回應','love'],
+  chat:['聊天','收到新的悄悄話','mail'],
   miss:['想念（舊版）','另一半想你了','love'],hug:['回抱（舊版）','收到一個溫暖的擁抱','love'],
   bottle:['瓶中信','有一封漂流瓶靠岸了','bottle'],letter:['一般信','共同信匣有新信','mail'],
   reply:['回信','你收到一封回信','mail'],capsule:['時光膠囊','時光膠囊可以拆開了','bottle'],
@@ -73,7 +74,7 @@ function createNotices(){
     reply.onclick=()=>signal('hug',item.id)
     row.append(reply)
    }else{
-    const action={bottle:'拆信',capsule:'拆信',reply:'讀信',letter:'讀信',gift:'看券',beat:'加入'}[item.kind]
+    const action={chat:'聊天',bottle:'拆信',capsule:'拆信',reply:'讀信',letter:'讀信',gift:'看券',beat:'加入'}[item.kind]
     const more=node('i',action||'›')
     if(action)more.className='nAction'
     else more.setAttribute('aria-hidden','true')
@@ -297,6 +298,7 @@ function createNotices(){
   if(!data){show();message('無法更新消息，請稍後再試。');return}
   const item=data.items.find(row=>row.id===id)
   if(!item){show();message('這則消息已失效或無法查看。');return}
+  if(item.kind==='chat'){if(activeClient===db)chatCay.open();return}
   if(['thought','invite','answer'].includes(item.kind)){
    await pairCay.sync()
    if(activeClient!==db||editor.open||recording||!$('#memoryForm').hidden)return

@@ -221,6 +221,7 @@ function createMoments(){
   if(cfg16.demoSeat&&typeof EventSource!=='undefined'){
    const source=new EventSource('/tick')
    source.onmessage=wake
+   source.addEventListener('chat',()=>{if(session===current)chatCay.refresh()})
    source.onopen=()=>{current.linked=true;wake()}
    source.onerror=()=>{current.linked=false}
    current.close=()=>source.close()

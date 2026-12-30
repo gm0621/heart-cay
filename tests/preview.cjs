@@ -47,6 +47,7 @@ async function fixture(seed=true,beforeMoments) {
   await db.exec(read('supabase/migrations/202612290001_mutual_moments.sql'))
   await db.exec(read('supabase/migrations/202612290002_mail_reading.sql'))
   await db.exec(read('supabase/migrations/202612290003_moments_outside_memoir.sql'))
+  await db.exec(read('supabase/migrations/202612290004_private_chat.sql'))
   await db.exec('set role authenticated')
   return db
 }
@@ -59,6 +60,7 @@ async function execute(db,{seat,op,p={}}) {
     const rpc=async (sql,args=[]) => (await tx.query('select '+sql+' as value',args)).rows[0].value
     if(op==='demo')return {user:{id:uid,email:seat+'@example.invalid'}}
     if(op==='heart_access')return rpc('public.heart_access()')
+    if(op==='heart_chat')return rpc('public.heart_chat($1,$2)',[p.op,p.params])
     if(op==='heart_moment')return rpc('public.heart_moment($1,$2,$3)',[p.op,p.gesture_key||null,p.token||null])
     if(op==='heart_island')return rpc('public.heart_island($1,$2,$3,$4)',[p.op,p.token,p.detail,p.full_view])
     if(op==='heart_alert')return rpc('public.heart_alert($1,$2)',[p.op,p.params])
@@ -165,6 +167,37 @@ function previewNotifications(){
   }
  }
 }
+// Explicit loopback demo only. Pair two fictional users in this browser.
+// No fixed key, known plaintext in the database, or change to the real client.
+async function startDemoChat(){
+ if(location.hostname!=='127.0.0.1'||parent===window||location.hash!=='#paired'||parent.location.hash!=='#chat'){
+  $('#login16').requestSubmit()
+  return
+ }
+ async function prepare(){
+  async function rpc(seat,op,p){
+   const response=await fetch('/data',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({seat,op,p})})
+   if(!response.ok)throw Error('chat demo')
+   return response.json()
+  }
+  const call=(seat,op,params={})=>rpc(seat,'heart_chat',{op,params})
+  if((await call('a','status')).tag)return
+  const bundle=await chatKeys.derive(chatKeys.generate())
+  for(const seat of ['a','b']){
+   const {user}=await rpc(seat,'demo')
+   await chatKeys.device(user.id,bundle.tag,bundle.key)
+  }
+  await call('a','pair',{tag:bundle.tag})
+  for(const [seat,msg] of [['a','今天的夕陽好美。'],['b','一起去海邊走走？'],['a','好啊，我在小島上等你 🌅']]){
+   const payload=await chatKeys.encrypt({...bundle,seat:seat==='a'?1:2},msg)
+   await call(seat,'send',{...payload,tag:bundle.tag})
+  }
+ }
+ parent.pairingDemo??=prepare()
+ await parent.pairingDemo
+ await connectCayLogin(false)
+ if(user16)chatCay.open()
+}
 function page(path){
   const pwa=path.startsWith('/heart-cay/')
   const a=path!=='/b'&&!path.endsWith('?seat=b'),name=a?'小嶼':'小滿'
@@ -179,8 +212,8 @@ function page(path){
     .replace('const alertsCay=createNotices()',()=>';('+previewNotifications.toString()+')()\nconst alertsCay=createNotices()')
     .replace('<!-- local-partner -->','<button id="demoPartner">邀請範例搭檔一起按</button>')
     .replace('已存到共同小島','已存到本機範例')
-    .replace('</script></html>',()=>";("+demoPartner.toString()+")()\n"+(pwa?'':"$('#login16').requestSubmit()")+"\n</script></html>")
-  if(/supabase\.co|esm\.sh|sb_publishable_|type="password"/.test(html))throw Error('preview isolation failed')
+    .replace('</script></html>',()=>";("+demoPartner.toString()+")()\n"+(pwa?'':";("+startDemoChat.toString()+")()")+"\n</script></html>")
+  if(/supabase\.co|esm\.sh|sb_publishable_|type="password"/.test(html.replace('id="chatSecret" type="password"','')))throw Error('preview isolation failed')
   return html
 }
 async function start(port=0,seed=true,notices=false,paired=false,mail=false) {
@@ -204,7 +237,7 @@ async function start(port=0,seed=true,notices=false,paired=false,mail=false) {
   }
   const streams=new Set()
   let revision='',available=true,allowed=true
-  const files=new Set(['home.css','moments.js','moments.css','notices.js','notices.css','pwa.js','pwa.css','sw.js','manifest.webmanifest','together.js','together.css','icons/heart-180.png','icons/heart-192.png','icons/heart-512.png'])
+  const files=new Set(['home.css','chat.js','chat.css','moments.js','moments.css','notices.js','notices.css','pwa.js','pwa.css','sw.js','manifest.webmanifest','together.js','together.css','icons/heart-180.png','icons/heart-192.png','icons/heart-512.png'])
   const types={js:'text/javascript',css:'text/css',png:'image/png',webmanifest:'application/manifest+json'}
   const server=createServer(async (req,res)=>{
     if(!available){req.socket.destroy();return}
@@ -244,6 +277,7 @@ async function start(port=0,seed=true,notices=false,paired=false,mail=false) {
         const data=await execute(db,request)
         res.end(JSON.stringify(data))
         if(request.op==='heart_moment'&&data.changed)for(const client of streams)client.write('data: refresh\n\n')
+        if(request.op==='heart_chat'&&data.changed)for(const client of streams)client.write('event: chat\ndata: refresh\n\n')
         return
       }
       res.writeHead(404).end()

@@ -56,6 +56,7 @@ function view(mode){
  }
 }
 if(location.hostname==='127.0.0.1'){
+ if(location.hash==='#chat')document.querySelector('header strong').textContent='心嶼 · 聊天預覽'
  for(const b of document.querySelectorAll('button'))b.onclick=()=>view(b.dataset.mode)
  const fit=()=>view(narrow.matches?selected:'both')
  narrow.addEventListener('change',fit);fit()

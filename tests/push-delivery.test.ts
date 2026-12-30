@@ -53,9 +53,9 @@ Deno.test('daily thoughts stay on the island and invitation push carries only a 
  assert.equal(await sendOne({...job,kind:'thought'},generate,{},send),'ok')
  assert.equal(calls,0)
  assert.deepEqual(bodies,[])
- for(const kind of ['invite','answer','private','miss','hug','gift','bottle','kiss']){
+ for(const kind of ['invite','answer','private','miss','hug','gift','bottle','chat','kiss']){
   assert.equal(await sendOne({...job,kind},generate,{},send),'ok')
   assert.deepEqual(JSON.parse(bodies.at(-1)!),{id,kind:kind==='kiss'?'private':kind})
  }
- assert.equal(calls,8)
+ assert.equal(calls,9)
 })
