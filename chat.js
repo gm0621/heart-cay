@@ -60,16 +60,32 @@ function createChat(){
  const emoji=$('#chatEmoji'),picker=$('#chatPicker'),categories=$('#chatCategories'),faces=$('#chatFaces'),limit=$('#chatLimit')
  const sticker=$('#chatSticker'),tray=$('#chatStickerShelf'),preview=$('#chatStickerPreview'),discard=$('#chatDiscardSticker')
  const packs=$('#chatPacks'),grid=$('#chatStickers')
- // An invisible separator distinguishes a sticker from an ordinary typed
- // label. Older clients can display the label as text. Only this local
- // allowlist controls the artwork, never a URL or markup from the message.
- function pack(title,src,width,prefix,rects){
-  const tiles=rects.map(([name,x,y,right,bottom])=>({
-   title,src,width,name,x,y,w:right-x,h:bottom-y,text:'\u2063'+prefix+' '+name
-  }))
-  return {title,tiles}
+ // Only local artwork can match a sticker. Wordless scenes use pictograms
+ // even on older clients. Their descriptive names are for screen readers.
+ function pack(title,src,width,prefix,rects,cover=0){
+  const tiles=rects.map(([name,x,y,right,bottom,action])=>{
+   const fallback=action?prefix+action+prefix:null
+   return {title,src,width,name,x,y,w:right-x,h:bottom-y,fallback,
+    text:'\u2063'+(fallback||prefix+' '+name)}
+  })
+  return {title,tiles,cover:tiles[cover]}
  }
  const collections=[
+  pack('小貓相伴','./icons/cat-duo.webp',1254,'🐱',[
+   ['碰鼻子比愛心',0,0,414,409,'💗'],['幫你踩背',414,0,821,409,'🐾'],['舔舔額頭',821,0,1254,409,'👅'],
+   ['一起躲紙箱',0,410,413,813,'📦'],['窩進懷裡',413,410,815,813,'🫂'],['一起玩毛線球',815,410,1254,813,'🧶'],
+   ['餵你吃蛋糕',0,814,410,1254,'🍰'],['一起看書',410,814,819,1254,'📖'],['相擁入睡',819,814,1254,1254,'🌙']
+  ],0),
+  pack('海獺約會','./icons/otter-duo.webp',1254,'🦦',[
+   ['牽手漂浮',0,0,415,407,'🤝'],['親親臉頰',415,0,831,407,'💋'],['背著你跑',831,0,1254,407,'💨'],
+   ['送你一顆珍珠',0,408,424,827,'🐚'],['抱緊你',424,408,825,827,'🫂'],['為你戴花冠',825,408,1254,827,'🌼'],
+   ['摸摸頭安慰你',0,828,399,1254,'🫶'],['一起玩水',399,828,829,1254,'💦'],['月亮上相依',829,828,1254,1254,'🌙']
+  ],4),
+  pack('白鵝日常','./icons/goose-duo.webp',1254,'🪿',[
+   ['嘴碰嘴比愛心',0,0,390,406,'💗'],['追著草莓跑',390,0,826,406,'🍓'],['開心擊掌',826,0,1254,406,'🙌'],
+   ['一起吃麵',0,407,414,821,'🍝'],['翅膀抱抱',414,407,815,821,'🫂'],['張翅幫你擋雨',815,407,1254,821,'☔'],
+   ['背靠背鬧彆扭',0,822,392,1254,'💢'],['送你一束花',392,822,823,1254,'💐'],['相偎坐小船',823,822,1254,1254,'⛵']
+  ],0),
   // Preserve the original otter labels so existing encrypted history still renders.
   pack('海獺','./icons/otters.webp',1254,'[心嶼貼圖]',[
    ['想你了',0,0,405,420],['抱抱',405,0,823,420],['親一個',823,0,1254,420],
@@ -406,7 +422,7 @@ function createChat(){
   img.style.left=-100*tile.x/tile.w+'%'
   img.style.top=-100*tile.y/tile.h+'%'
   img.onload=()=>{if(log.contains(frame))scheduleRead()}
-  img.onerror=()=>{frame.textContent='[貼圖] '+tile.name}
+  img.onerror=()=>{frame.textContent=tile.fallback||'[貼圖] '+tile.name}
   img.src=tile.src
   frame.append(img)
   return frame
@@ -442,19 +458,36 @@ function createChat(){
   grid.scrollTop=0
   scheduleRead()
  }
- for(const group of collections){
-  const tab=node('button',group.title)
-  tab.type='button'
-  tab.setAttribute('aria-controls',grid.id)
-  tab.onclick=()=>showPack(tab,group)
-  packs.append(tab)
+ function preparePacks(){
+  for(const group of collections){
+   const tab=node('button',''),cover=group.cover
+   tab.type='button'
+   tab.setAttribute('aria-label',group.title)
+   tab.setAttribute('aria-controls',grid.id)
+   // A little speech bubble identifies the two captioned collections.
+   const icon=art(cover.fallback?cover:{...cover,h:Math.round(cover.h*.65)})
+   icon.setAttribute('aria-hidden','true')
+   tab.append(icon)
+   if(!cover.fallback){
+    const badge=node('span','')
+    badge.className='captionBadge'
+    badge.setAttribute('aria-hidden','true')
+    badge.innerHTML='<svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 2h12a5 5 0 0 1 5 5v7a5 5 0 0 1-5 5h-6l-6 4v-4a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Z"/><path stroke="white" stroke-linecap="round" stroke-width="2.6" d="M7 10h.1m4.9 0h.1m4.9 0h.1"/></svg>'
+    tab.append(badge)
+   }
+   tab.onclick=()=>showPack(tab,group)
+   packs.append(tab)
+  }
  }
  function setPicker(next=null){
   if(!next&&picker.hidden&&tray.hidden&&!choice)return
   const stick=atBottom()
   if(next){hideReceipt();input.blur()}
   if(next===picker&&!faces.childElementCount)categories.firstElementChild.click()
-  if(next===tray&&!grid.childElementCount)packs.firstElementChild.click()
+  if(next===tray&&!grid.childElementCount){
+   if(!packs.childElementCount)preparePacks()
+   packs.firstElementChild.click()
+  }
   for(const [btn,box,title] of [[emoji,picker,'表情符號'],[sticker,tray,'貼圖']]){
    box.hidden=box!==next
    btn.setAttribute('aria-expanded',String(!box.hidden))

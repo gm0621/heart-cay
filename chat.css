@@ -99,9 +99,19 @@ body.resting footer:has(#chatCount:not([hidden])){opacity:1}
 #chatFaces button:active{background:#f3d8d7;transform:scale(.92)}
 #chatLimit{color:#893e59;font:13px/1.5 system-ui;text-align:center;padding-top:4px}
 #chatStickerShelf{display:flex;flex-direction:column;flex:none;gap:6px;margin:0 12px;max-height:min(55%,350px)}
+#chatPacks{background:#f7ece7;border-radius:17px;gap:2px}
+#chatPanel #chatPacks button{
+ position:relative;display:grid;place-items:center;min-width:0;height:44px;border-radius:16px;
+ overflow:hidden;color:var(--berry)
+}
+#chatPanel #chatPacks button[aria-pressed=true]{background:#f6d8d4;box-shadow:inset 0 0 0 2px #a84e68}
+#chatPacks .chatArt{height:38px;pointer-events:none}
+#chatPacks button:has(.captionBadge) .chatArt{height:28px}
+#chatPacks .captionBadge{position:absolute;bottom:3px;right:calc(50% - 22px);width:17px;height:17px;filter:drop-shadow(0 1px 1px #fff)}
+#chatPacks svg{width:100%;height:100%;stroke:none}
 #chatStickers{
  display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:clamp(68px,min(25vw,calc(var(--chat-height)*.122)),96px);
- padding-bottom:10px;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#d4bdb9 transparent
+ padding-bottom:8px;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#d4bdb9 transparent
 }
 #chatStickers button{padding:4px;min-width:0;display:flex;align-items:center;justify-content:center}
 #chatStickers button[aria-pressed=true]{background:#f7e3de;box-shadow:inset 0 0 0 2px #ac5a72}

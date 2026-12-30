@@ -123,6 +123,7 @@ for(const engine of [chromium,webkit])test('chat pairs independent devices, deli
  await b.route('**/icons/otters.webp',async route=>{await blocked;await route.abort()})
  try{
   await a.tap('#chatSticker')
+  await a.locator('#chatPacks').getByRole('button',{name:'海獺',exact:true}).tap()
   await a.locator('#chatStickers').getByRole('button',{name:'晚安'}).tap()
   await a.tap('#chatSend')
   await b.locator('.theirs .chatArt img').last().waitFor({state:'attached'})
@@ -238,6 +239,7 @@ for(const engine of [chromium,webkit])test('sticker preview, encrypted delivery,
  await draft.fill('等我一下')
  await a.locator('#chatEmoji').tap()
  await toggle.tap()
+ await a.locator('#chatPacks').getByRole('button',{name:'海獺',exact:true}).tap()
  assert.equal(await a.locator('#chatPicker').isVisible(),false)
  assert.equal(await tray.locator('button').count(),9)
  assert.equal(await send.isEnabled(),false)
@@ -327,6 +329,7 @@ for(const engine of [chromium,webkit])test('goose and otter stickers share chat,
  sent.length=0
  await draft.fill('等等見')
  await toggle.tap()
+ await select('海獺')
  await pick('抱抱')
  await select('白鵝')
  assert.equal(await send.isEnabled(),false)
@@ -357,7 +360,7 @@ for(const engine of [chromium,webkit])test('goose and otter stickers share chat,
  assert.doesNotMatch(sent.join(''),/白鵝|鵝愛你|geese|抱抱|等等見/)
  assert.equal(await draft.inputValue(),'等等見')
  await toggle.tap()
- assert.equal(await packs.locator('[aria-pressed=true]').textContent(),'白鵝')
+ assert.equal(await packs.locator('[aria-pressed=true]').getAttribute('aria-label'),'白鵝')
  await shot('pair')
  await p.reload()
  for(const frame of [a,b]){
@@ -371,6 +374,74 @@ for(const engine of [chromium,webkit])test('goose and otter stickers share chat,
  await b.getByText('對方已收回訊息').waitFor()
  assert.equal(await art(b,'白鵝貼圖，鵝愛你').count(),0)
  assert.equal(await art(b,'海獺貼圖，抱抱').count(),1)
+ assert.deepEqual(errors,[])
+})
+
+for(const engine of [chromium,webkit])test('wordless pairs stay visual in the picker, preview, conversation and restored history · '+engine.name(),async t=>{
+ const server=await start(0,false)
+ t.after(server.close)
+ const browser=await engine.launch()
+ t.after(()=>browser.close())
+ const p=await browser.newPage({viewport:{width:320,height:568},isMobile:true,hasTouch:true})
+ p.setDefaultTimeout(8500)
+ const a=p.frameLocator('#a iframe'),b=p.frameLocator('#b iframe')
+ const packs=a.locator('#chatPacks'),grid=a.locator('#chatStickers'),preview=a.locator('#chatStickerPreview')
+ const toggle=a.locator('#chatSticker'),send=a.locator('#chatSend'),wire=[],errors=[]
+ const shots=async name=>{
+  if(process.env.ISLAND_SHOTS)await p.screenshot({path:join(process.env.ISLAND_SHOTS,'duo-'+engine.name()+'-'+name+'.png')})
+ }
+ p.on('pageerror',err=>errors.push(err.message))
+ p.on('request',req=>{
+  if(req.url().startsWith('http')&&!req.url().startsWith(server.url+'/'))errors.push('external')
+  if(req.url()===server.url+'/data'&&req.postDataJSON().p?.op==='send')wire.push(req.postData())
+ })
+ await p.goto(server.url+'/pair#chat')
+ await a.locator('.bubble').nth(2).waitFor()
+ wire.length=0
+ const examples=[['小貓相伴','幫你踩背'],['海獺約會','牽手漂浮'],['白鵝日常','張翅幫你擋雨']]
+ const pick=name=>packs.getByRole('button',{name,exact:true}).tap()
+ const received=(group,name)=>b.locator('#chatLog').getByRole('img',{name:group+'貼圖，'+name,exact:true})
+ await toggle.tap()
+ assert.equal(await packs.locator('button').count(),5)
+ assert.equal(await packs.locator('.captionBadge').count(),2)
+ await packs.locator('img').evaluateAll(imgs=>Promise.all(imgs.map(i=>i.decode())))
+ for(const [i,[group]] of examples.entries()){
+  await pick(group)
+  const tiles=grid.locator('button')
+  assert.equal(await tiles.count(),9)
+  await grid.locator('img').evaluateAll(imgs=>Promise.all(imgs.map(i=>i.decode())))
+  assert.ok(await grid.evaluate(el=>el.scrollWidth<=el.clientWidth&&el.scrollHeight<=el.clientHeight))
+  await shots('grid'+i)
+  for(let j=0;j<9;j++){
+   await tiles.nth(j).tap()
+   assert.equal(await preview.textContent(),'')
+   await preview.locator('img').evaluate(el=>el.decode())
+   assert.equal(await preview.getByRole('img').getAttribute('aria-label'),group+'貼圖，'+await tiles.nth(j).getAttribute('aria-label'))
+  }
+ }
+ assert.equal(wire.length,0)
+ await a.locator('#chatDiscardSticker').tap()
+ await p.setViewportSize({width:930,height:870})
+ await b.locator('.bubble').nth(2).waitFor()
+ for(const [group,name] of examples){
+  await toggle.tap()
+  await pick(group)
+  await grid.getByRole('button',{name,exact:true}).tap()
+  await send.tap()
+  await received(group,name).waitFor()
+  assert.equal(await received(group,name).textContent(),'')
+  await a.locator('.mine').last().locator('.readStamp').waitFor()
+ }
+ assert.equal(wire.length,3)
+ assert.doesNotMatch(wire.join(''),/小貓|海獺|白鵝|踩背|牽手|擋雨|duo|🐱|🦦|🪿/)
+ await toggle.tap()
+ await shots('pair')
+ await p.reload()
+ for(const [group,name] of examples)await received(group,name).waitFor()
+ await a.locator('.mine .chatUndo').last().tap()
+ await a.locator('#chatRecall').tap()
+ await b.getByText('對方已收回訊息').waitFor()
+ assert.equal(await b.locator('#chatLog .chatArt').count(),2)
  assert.deepEqual(errors,[])
 })
 
