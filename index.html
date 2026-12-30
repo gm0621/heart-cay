@@ -643,16 +643,25 @@ dialog.station{--ink:#3d3047;--soft:#705e73;--rule:#e6d9de;--paper:#fffaf4;--tin
   </div>
   <div id="chatLog" role="log" aria-label="聊天訊息" aria-live="polite" aria-relevant="additions"></div>
  </div>
- <button id="chatLatest" hidden>有新訊息　↓</button>
  <div id="chatStatus" role="status" hidden></div>
  <div id="chatActions" hidden>
   <span>收回後，雙方都看不到這則訊息。</span>
   <button id="chatCancel">取消</button><button id="chatRecall">確認收回</button>
  </div>
  <form id="chatComposer" hidden>
+  <button id="chatLatest" type="button" hidden>有新訊息　↓</button>
+  <button id="chatEmoji" type="button" aria-label="表情符號" aria-controls="chatPicker" aria-expanded="false">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.25"/><path d="M8 13.5c1.6 4.3 6.4 4.3 8 0"/><path stroke-width="2.6" d="M9 9.4h.01m5.98 0H15"/></svg>
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+  </button>
   <textarea id="chatText" rows="1" maxlength="1000" autocomplete="off" spellcheck="false" aria-label="聊天訊息" placeholder="說點什麼…" enterkeyhint="send"></textarea>
   <button aria-label="傳送訊息" id="chatSend" class="accent" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4 22 12 3 20l2-8Z M5 12h10"/></svg></button>
  </form>
+ <div id="chatPicker" role="group" aria-label="選擇表情符號" hidden>
+  <div id="chatCategories" role="group" aria-label="表情分類"></div>
+  <div id="chatFaces" role="group"></div>
+  <div id="chatLimit" role="status" hidden>訊息太長了，請先刪減一些文字。</div>
+ </div>
 </dialog>
 <link rel="stylesheet" href="./moments.css">
 <link rel="stylesheet" href="./chat.css">

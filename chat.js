@@ -56,6 +56,7 @@ function createChat(){
  const intro=$('#chatIntro'),join=$('#chatJoin'),backup=$('#chatBackup'),secret=$('#chatSecret'),code=$('#chatCode')
  const composer=$('#chatComposer'),input=$('#chatText'),send=$('#chatSend'),status=$('#chatStatus')
  const actions=$('#chatActions'),security=$('#chatSecurity'),latest=$('#chatLatest')
+ const emoji=$('#chatEmoji'),picker=$('#chatPicker'),categories=$('#chatCategories'),faces=$('#chatFaces'),limit=$('#chatLimit')
  const connecting='正在連接兩人的小島…'
  let supported=false
  try{supported=!!(window.isSecureContext&&window.crypto?.subtle&&window.indexedDB)}catch{}
@@ -94,6 +95,7 @@ function createChat(){
  }
  function showRecall(id){
   if(!session?.items.get(id)?.mine||session.items.get(id).removed)return
+  setPicker(false)
   selected=id;actions.hidden=false
   for(const el of log.children)el.classList.toggle('recalling',el.dataset.id===id)
   $('#chatCancel').focus({preventScroll:true})
@@ -280,6 +282,67 @@ function createChat(){
   await deliver(s)
  },true)
 
+ // Keep the native keyboard down while picking. Each choice edits only the
+ // draft, using the same UTF-16 offsets as textarea selection and maxlength.
+ function insertEmoji(symbol){
+  const start=input.selectionStart,end=input.selectionEnd
+  if(input.value.length-(end-start)+symbol.length>input.maxLength){
+   limit.hidden=false
+   return
+  }
+  limit.hidden=true
+  input.setRangeText(symbol,start,end,'end')
+  input.dispatchEvent(new Event('input',{bubbles:true}))
+  if(input.selectionEnd===input.value.length)input.scrollTop=input.scrollHeight
+ }
+ function showCategory(tab,symbols){
+  for(const btn of categories.children)btn.setAttribute('aria-pressed',String(btn===tab))
+  faces.setAttribute('aria-label',tab.textContent)
+  faces.replaceChildren(...symbols.split(' ').map(symbol=>{
+   const btn=node('button',symbol)
+   btn.type='button'
+   btn.onclick=()=>insertEmoji(symbol)
+   return btn
+  }))
+  faces.scrollTop=0
+ }
+ for(const [name,symbols] of [
+  ['甜蜜','🥰 😘 🥺 🫶 🤗 🫂 ❤️ 🩷 💕 💗 💖 💌 😍 💋 🌹 💐 🧸 ✨'],
+  ['心情','😊 😆 😂 🤣 😜 🤭 😉 😌 😎 🤩 🥳 🫠 😳 🥹 😭 😤 😴 😇'],
+  ['日常','👋 👍 👌 🙌 🙏 💪 ☀️ 🌙 🌈 🌊 🏝️ 🌅 ☕️ 🍰 🍓 🍜 🐶 🐱']
+ ]){
+  const tab=node('button',name)
+  tab.type='button'
+  tab.onclick=()=>showCategory(tab,symbols)
+  categories.append(tab)
+ }
+ function setPicker(open){
+  const hidden=!open
+  if(picker.hidden===hidden)return
+  const stick=atBottom()
+  if(open){
+   input.blur()
+   if(!faces.childElementCount)categories.firstElementChild.click()
+  }
+  limit.hidden=true
+  picker.hidden=hidden
+  emoji.setAttribute('aria-expanded',String(open))
+  emoji.setAttribute('aria-label',open?'收起表情符號':'表情符號')
+  if(stick)historyBox.scrollTop=historyBox.scrollHeight
+  scheduleRead()
+ }
+ emoji.onclick=ev=>{
+  setPicker(picker.hidden)
+  if(!picker.hidden&&ev.detail===0)categories.querySelector('[aria-pressed=true]').focus({preventScroll:true})
+ }
+ input.onfocus=()=>setPicker(false)
+ historyBox.addEventListener('click',()=>setPicker(false))
+ panel.addEventListener('cancel',ev=>{
+  if(picker.hidden)return
+  ev.preventDefault()
+  setPicker(false)
+  emoji.focus({preventScroll:true})
+ })
  function resize(){
   if(!panel.open)return
   const viewport=window.visualViewport
@@ -302,6 +365,7 @@ function createChat(){
  link.onclick=open
  $('#chatClose').onclick=()=>panel.close()
  panel.addEventListener('close',()=>{
+  setPicker(false)
   clearTimeout(seenTimer);cancelRecall();latest.hidden=true
   secret.value='';code.textContent=''
   log.replaceChildren()
@@ -341,7 +405,8 @@ function createChat(){
   ev.preventDefault()
   const draft=input.value,text=draft.trim()
   if(send.disabled||!text||text.length>1000)return
-  input.focus({preventScroll:true})
+  if(picker.hidden)input.focus({preventScroll:true})
+  else setPicker(false)
   enqueue(async s=>{
    // Preserve the encrypted envelope across an ambiguous transport failure.
    if(s.pending?.text!==text)s.pending={text,payload:await chatKeys.encrypt(s,text)}

@@ -64,11 +64,24 @@ body.resting footer:has(#chatCount:not([hidden])){opacity:1}
 .chatLine.mine .bubble{max-width:calc(100% - 76px)}
 #chatPanel .tombstone .bubble{font-size:13px;color:var(--soft);background:#eddfdd88;box-shadow:none;padding:7px 11px}
 #chatStatus{font:14px/1.55 system-ui;color:#73354b;background:#f9e6dd;padding:8px 16px}
-#chatComposer{display:flex;align-items:flex-end;gap:10px;flex:none;padding:12px 14px 14px;border-top:1px solid var(--rule);background:var(--paper)}
+#chatComposer{position:relative;display:flex;align-items:flex-end;gap:7px;flex:none;padding:12px 14px 14px 8px;border-top:1px solid var(--rule);background:var(--paper)}
 #chatText{padding:10px 14px;resize:none;min-height:46px;max-height:104px;border-radius:22px;overflow-y:auto}
 #chatText::placeholder,#chatSecret::placeholder{color:#866e7d}
 #chatPanel #chatSend{width:46px;height:46px;border-radius:50%;flex:none;padding:0}
 #chatSend svg{width:23px;height:23px}
+#chatEmoji{width:46px;height:46px;flex:none;padding:0;border-radius:50%;color:var(--berry)}
+#chatEmoji svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+#chatEmoji[aria-expanded=false] svg:last-child,#chatEmoji[aria-expanded=true] svg:first-child{display:none}
+#chatEmoji[aria-expanded=true]{background:#f4dfde;color:#843651}
+#chatPicker{flex:none;margin:0 12px;padding:0 0 12px;max-height:clamp(106px,44%,204px);display:flex;flex-direction:column}
+#chatEmoji,#chatPicker button{-webkit-tap-highlight-color:transparent}
+#chatCategories{display:flex;flex:none;gap:4px;background:#f6eae6;border-radius:24px}
+#chatCategories button{flex:1;color:var(--soft);padding:0;border-radius:24px;font-weight:600;letter-spacing:.04em;transition:none}
+#chatCategories button[aria-pressed=true]{background:var(--berry);color:#fffaf4}
+#chatFaces{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:6px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#d4bdb9 transparent}
+#chatPanel #chatFaces button{font:26px/1 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',system-ui;padding:0;min-width:0}
+#chatFaces button:active{background:#f3d8d7;transform:scale(.92)}
+#chatLimit{color:#893e59;font:13px/1.5 system-ui;text-align:center;padding-top:4px}
 #chatActions{border-top:1px solid var(--rule);background:#f7e6e1;text-align:right;padding:7px 14px;flex:none}
 #chatActions span{display:block;font-size:13px;text-align:left;padding-top:4px}
 #chatActions button{color:var(--ink)}
@@ -79,7 +92,7 @@ body.resting footer:has(#chatCount:not([hidden])){opacity:1}
  .chatSky h2{font-size:21px;margin:0}
  #chatPanel{height:calc(var(--chat-height) - 10px);border-radius:19px}
  #chatSetup{padding:16px 20px}
- #chatComposer{padding:8px 12px}
+ #chatComposer{padding:8px 12px 8px 6px}
  #chatText{max-height:68px}
  #chatBlank{margin-top:8px}
  #chatBlank svg{display:none}
@@ -95,5 +108,4 @@ body.resting footer:has(#chatCount:not([hidden])){opacity:1}
  #chatPanel #chatBlank p{display:none}
 }
 
-#chatPanel #chatLatest{position:absolute;bottom:88px;align-self:center;min-height:40px;color:white;font-size:13px;background:#643c54;border-radius:24px;padding:8px 18px;box-shadow:0 2px 10px #74315226}
-#chatPanel:has(#chatActions:not([hidden])) #chatLatest{display:none}
+#chatPanel #chatLatest{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);min-height:40px;color:white;font-size:13px;background:#643c54;border-radius:24px;padding:8px 18px;box-shadow:0 2px 10px #74315226}
