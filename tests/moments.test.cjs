@@ -31,12 +31,15 @@ async function setup(t){
   await s.feed('set',{key:'quiet',value:false})
  }
  await opt(a,'a');await opt(b,'b')
+ // Keep the round notice separate from the per-invitation delivery assertions.
+ await admin("update heart_private.garden set sugar=50")
+ await admin("update heart_private.island set steps=45")
  const jobs=()=>admin('select n.kind from heart_private.push_jobs j join heart_private.notices n on n.id=j.notice order by n.due')
  const claim=async()=> (await query('service_role','select public.heart_push_claim() as q'))[0].q
  return {a,b,db,admin,query,claim,jobs}
 }
 
-test('quiet day cards, independent directions, late replies, preserved hearts and voucher-only rounds',async t=>{
+test('quiet day cards, independent directions, late replies and at most one daily credit per task',async t=>{
  const {a,b,admin,jobs}=await setup(t)
  const before=await a.island()
  assert.equal(before.hearts,4)
@@ -62,17 +65,17 @@ test('quiet day cards, independent directions, late replies, preserved hearts an
  assert.equal((await a.send('miss')).times,9)
  assert.equal((await b.answer(first.event)).status,'repeat')
  const after=await a.island()
- assert.equal(after.hearts,5)
- assert.equal(after.points,90)
+ assert.equal(after.hearts,4)
+ assert.equal(after.points,65)
  assert.deepEqual(after.tickets,before.tickets)
  assert.deepEqual(after.memories,before.memories)
  assert.deepEqual((await b.island()).memories,before.memories)
  const full=await b.island('touch')
- assert.deepEqual([full.hearts,full.points,full.rounds,full.tickets.length],[5,0,5,5])
+ assert.deepEqual([full.hearts,full.points,full.rounds,full.tickets.length],[4,65,4,4])
  await admin("update heart_private.moments set day_key=day_key-1")
  assert.equal((await a.send('miss')).times,1)
  await a.answer(reverse.event)
- assert.equal((await b.island()).hearts,6)
+ assert.equal((await b.island()).hearts,4)
 })
 
 test('persistent pending cards, one action per reply, member checks and unchanged mail',async t=>{
@@ -112,14 +115,14 @@ test('persistent pending cards, one action per reply, member checks and unchange
   await b.played(id)
  }
  assert.equal((await a.send('hug',retry)).status,'repeat')
- assert.equal((await a.island()).hearts,9)
+ assert.equal((await a.island()).hearts,4)
  await a.read((await a.feed()).items[0].at)
  assert.equal((await a.list()).items.length,5)
  assert.equal((await b.list()).items.length,0)
  for(const id of ids){await a.played(id);await a.played(id)}
  assert.equal((await a.list()).items.length,0)
  const final=await b.island()
- assert.equal(final.hearts,9)
+ assert.equal(final.hearts,4)
  assert.deepEqual(final.memories,originalMemories)
  assert.deepEqual((await a.island()).memories,originalMemories)
  assert.deepEqual(await protectedState(),before)
@@ -146,7 +149,7 @@ test('personal push preferences, private templates and no stale delivery after a
  const y=await a.send('hug')
  await b.answer(y.event)
  assert.equal((await claim()).length,0)
- assert.equal((await a.island()).hearts,6)
+ assert.equal((await a.island()).hearts,4)
 })
 
 test('upgrade preserves past rounds plus heartbeats, saved memories, old invitations and push settings',async t=>{
@@ -154,7 +157,10 @@ test('upgrade preserves past rounds plus heartbeats, saved memories, old invitat
   const tables=['public.heart_letters','heart_private.partners','heart_private.vouchers','heart_private.keepsakes',
    'heart_private.push_devices','heart_private.notice_prefs','heart_private.notices','heart_private.push_jobs']
   const rows={}
-  for(const table of tables)rows[table]=(await db.query('select * from '+table+' x order by to_jsonb(x)')).rows
+  for(const table of tables){
+   const fields=table==='heart_private.vouchers'?'ticket,kind,earned,giver,given,used':'*'
+   rows[table]=(await db.query('select '+fields+' from '+table+' x order by to_jsonb(x)')).rows
+  }
   return rows
  }
  const alert=(db,seat,op,params)=>execute(db,{seat,op:'heart_alert',p:{op,params}})

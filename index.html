@@ -433,6 +433,7 @@ dialog.station{--ink:#3d3047;--soft:#705e73;--rule:#e6d9de;--paper:#fffaf4;--tin
 <div class="grid"><a id="getClip">下載影片</a><button id="closeClip">回到小島</button></div>
 </dialog>
 <dialog id="postcard"><h2>這一刻的心嶼</h2><img id="capture" alt="心嶼風景照" style="display:block;width:100%;max-height:54dvh;object-fit:contain;user-select:auto;-webkit-touch-callout:default"><p>可長按圖片儲存，或點下方下載 PNG。</p><div class="grid"><a id="getPhoto" style="background:#ffe0af;color:#57312e;border-radius:24px;display:grid;place-items:center;text-decoration:none">下載 PNG</a><button id="dismiss">回到島上</button></div></dialog><button id="leave">結束環島</button><div id="toast" role="status" aria-atomic="true" hidden></div><link rel="stylesheet" href="./together.css">
+<link rel="stylesheet" href="./garden.css">
 <dialog class="station" id="together" aria-labelledby="treeTitle">
  <div class="grove">
   <div class="groveSky" aria-hidden="true"></div>
@@ -448,31 +449,62 @@ dialog.station{--ink:#3d3047;--soft:#705e73;--rule:#e6d9de;--paper:#fffaf4;--tin
  </div>
  <div id="gardenBody">
   <div id="treeMessage" role="status" hidden></div>
+  <div id="parcelShelf" hidden></div>
   <div id="growPane">
    <div id="nextTreat">
     <div id="lastRound" role="status" hidden>
      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5H22V9A3 3 0 0 0 22 15V19H2V15A3 3 0 0 0 2 9Z"/><path d="m7 12 3 3 6-6"/></svg>
-     <div><b>上一輪已滿 100%</b><span>驚喜券 ＋1 已入帳</span></div>
+     <div><b>上一輪已滿 100%</b><span>愛心 ＋1 與驚喜券 ＋1 已入帳</span></div>
     </div>
     <div class="twigRow"><div id="treeMeter"><strong>共同甜蜜度</strong><small></small></div><b id="treePercent"></b></div>
     <div class="sugar" role="progressbar" aria-labelledby="treeMeter" aria-valuemin="0" aria-valuemax="100"><div></div></div>
     <div class="nextReward"><span id="stepsLeft"></span>
-     <span id="treats" hidden>
+     <span id="treats" hidden><span>♥ 1 顆</span>
      <span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 5h20v4a3 3 0 0 0 0 6v4H2v-4a3 3 0 0 0 0-6ZM15 6v2m0 3v2m0 3v2"/></svg>驚喜券 × 1</span>
      </span>
     </div>
    </div>
-   <button id="treeActions" class="plum">一起累積甜蜜度　＋10%</button>
-   <div id="branching"><div class="twigRow"><strong id="heartRule">回應邀請或同步心跳 ＋1 ♥</strong><span id="toGo"></span></div>
+   <details id="todayTasks" hidden open>
+    <summary><strong>今日的小幸福</strong><span id="earnedToday"></span></summary>
+    <div id="gardenTasks"></div>
+    <small>兩人每天共用 20%，每項限一次。每輪至少一次雙向互動，沒完成也不扣分。</small>
+   </details>
+   <button id="treeActions" class="plum">發起心動邀請</button>
+   <div id="branching"><div class="twigRow"><strong id="heartRule">永久愛心</strong><span id="toGo"></span></div>
    <ol id="stages"></ol></div>
   </div>
   <div id="ticketPane" hidden>
-   <p>甜蜜度每滿 100% 得 1 張，限收券人兌換一次。</p>
+   <div class="giftTools"><button id="makeGift">＋ 自製券</button><button id="planGift">生日驚喜</button><button id="planDates">紀念日設定</button></div>
+   <form id="giftForm" class="giftPaper" hidden>
+    <strong id="giftTitle"></strong>
+    <label id="nameRow">券名<input id="giftName" maxlength="30" placeholder="一起看海券"></label>
+    <label id="birthdayRow">為對方挑選<select id="birthChoice"></select></label>
+    <label>寫給另一半<textarea id="giftWords" rows="2" maxlength="140" placeholder="想和你一起做的事…"></textarea></label>
+    <label id="dateRow">開啟日期<input id="giftDate" type="date"></label>
+    <small id="giftHelp"></small>
+    <div class="twigRow"><button type="button" data-cancel>取消</button><button class="plum">封好送出</button></div>
+   </form>
+   <form id="dateForm" class="giftPaper" hidden>
+    <strong>屬於我們的日子</strong>
+    <div class="birthFields"><label>我的生日<input name="mine" placeholder="月-日" maxlength="5" pattern="[0-9]{2}-[0-9]{2}"></label>
+     <label>對方生日<input name="theirs" placeholder="月-日" maxlength="5" pattern="[0-9]{2}-[0-9]{2}"></label></div>
+    <label>在一起的日子<input name="start" type="date"></label>
+    <label>結婚紀念日（選填）<input name="wedding" type="date"></label>
+    <small>生日只存月日，例如 06-21。週年券以結婚日優先。日期由兩人共用，按台灣時間計算。</small>
+    <label class="wishCheck"><input type="checkbox" name="agree"> 我接受特別券的願望，使用前再一起商量</label>
+    <div class="twigRow"><button type="button" data-cancel>取消</button><button class="plum">儲存日期</button></div>
+   </form>
+   <div id="giftPlans"></div>
+   <details id="giftRules"><summary>看抽券機率與限定日</summary>
+    <p>每滿 100% 得一顆愛心、一張券。日常 65%、甜蜜 25%、珍藏 9%、特別 1%。兩人都在紀念日設定同意後才抽特別券，否則該 1% 歸珍藏。連續九張沒抽到珍藏以上，下張保證有。連兩次不會抽中同名券。</p>
+    <p>元旦、情人節、七夕、聖誕節各一份共同禮物，兩人都準備好就拆開。相伴第 100、365、520、999、1314 天各一次，週年每年一張，第一年以第 365 天為準。每人每年一張生日券。</p>
+    <p>共同券由一人贈送，收券人兌換。生日和自製券直接給對方。都不過期，使用後留在收藏裡。</p>
+   </details>
    <div id="coupons"></div>
   </div>
   <div id="beatPane" hidden>
    <strong id="presence"></strong>
-   <p>兩人同時按住 3 秒，愛心 ＋1</p>
+   <p>兩人一起按住 3 秒，今天首次同步可加 10%</p>
    <div class="heartPair"><div id="myBeat" class="partnerBeat"><span aria-hidden="true">♥</span>我</div>
    <button id="pulse" aria-label="按住同步心跳" aria-pressed="false"><svg viewBox="0 0 100 92" aria-hidden="true"><path d="M50 88C35 75 4 54 4 28C4 3 35-4 50 17C65-4 96 3 96 28C96 54 65 75 50 88Z"/><path d="M16 42h18l7-12 9 26 9-19 5 5h20"/></svg><span>按住</span></button>
    <div id="otherBeat" class="partnerBeat"><span aria-hidden="true">♥</span>對方</div></div>
@@ -709,6 +741,7 @@ dialog.station{--ink:#3d3047;--soft:#705e73;--rule:#e6d9de;--paper:#fffaf4;--tin
 <script src="./moments.js"></script>
 <script src="./notices.js"></script>
 <script src="./pwa.js"></script>
+<script src="./garden.js"></script>
 <script src="./together.js"></script>
 <script>
 const $=x=>document.querySelector(x), c=$('canvas'),B=[$('#focus'),$('#pause'),...document.querySelectorAll('nav button'),...document.querySelectorAll('#periods button')],pi=Math.PI,{cos,sin,abs,pow}=Math;
@@ -763,15 +796,14 @@ const replayButtons=rewards10.map((name,index)=>{
  $('#rewards').append(button)
  return button
 })
-function update10({notice='登入共同信匣，兩人就能一起累積。',unavailable=false}={}){
+function update10({notice='登入共同信匣，兩人就能一起累積。',unavailable=false,shared=false}={}){
  $('#liquid').setAttribute('y',36-points*.33);$('#percent').textContent=points+'%'
  $('#momentSave').textContent=notice
  $('#momentSave').hidden=!notice
  const freshRound=sharedRounds>0&&points===0
  $('#hint').classList.toggle('newRound',freshRound)
  $('#progress10').textContent=(freshRound?'新一輪 · ':'')+'甜蜜度 '+points+'%'
- $('#gain10').textContent=unavailable?'':points>=100?'已滿 100%':'每次 ＋10%'
- if(!unavailable&&points===90)$('#progress10').textContent+=' · 再 1 次就滿了'
+ $('#gain10').textContent=unavailable?'':shared?'小島動作不加分':'登入後一起養樹'
  $('#moment small').textContent=points+'%'
  replayButtons.forEach((button,k)=>{
   const goal=(k+1)*20
@@ -792,10 +824,6 @@ $('#actions10').onclick=ev=>{let btn=ev.target.closest('button');if(btn){popup()
 $('#rewards').onclick=ev=>{let btn=ev.target.closest('button');if(btn&&!btn.disabled){popup();awake();show10(+btn.dataset.stage)}}
 function add10(){
  if(user16){together.act(kind===2?'hug':'touch');return}
- if(points>=100)return
- localPoints=points=Math.min(100,points+10);update10()
- try{localStorage.setItem(heartsKey,String(points))}catch{}
- if(points%20===0)queued=points/20
 }
 function show10(n){
  queued=0;reward=n;eventAt=t;finalTime=-100;finaleWide=false
@@ -1534,9 +1562,10 @@ function info(s,{round=false}={}){
  toastTimer=setTimeout(()=>toast.hidden=true,round?5200:2600)
 }
 function localDay(){let d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+let sharedCalendar=null
 function days(){
- const since=(user16&&online16.find(r=>r.since&&!unread18.has(r.id))?.since)||mem.since
- let n=Math.round((Date.parse(localDay())-Date.parse(since))/86400000)
+ const since=(user16&&(sharedCalendar?.start||online16.find(r=>r.since&&!unread18.has(r.id))?.since))||mem.since
+ let n=Math.round((Date.parse(sharedCalendar?.today||localDay())-Date.parse(since))/86400000)
  $('#days').textContent=Number.isFinite(n)&&n>=0?'相伴的第 '+(n+1)+' 天':''
 }
 

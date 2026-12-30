@@ -143,6 +143,7 @@ test('round completion, gift, beats, quiet hours and preferences without alterin
  await act('init','0')
  const token=randomUUID()
  await act('touch','',token);await act('touch','',token)
+ await admin("select heart_private.garden_event('beat')")
  await act('gift','4');await act('gift','4')
  assert.deepEqual((await a()).items.map(n=>n.kind).sort(),['full','gift'])
  assert.deepEqual((await b()).items.map(n=>n.kind),['full'])

@@ -1,0 +1,75 @@
+#together #gardenBody{padding-top:14px}
+#treeLink.hasGift b:after{content:' ✦';color:#ffd88c}
+#parcelShelf details summary{font:600 13px system-ui;color:#913d59;margin:5px 0 12px;cursor:pointer}
+#treeFruit .heartBloom,#treeLink .heartBloom{position:absolute;top:35%;left:48%;display:block;color:#ffc060;pointer-events:none;animation:heartBloom 1.95s ease both;text-shadow:0 0 12px #ffbb6b,0 1px 3px #9f3556;font:32px Georgia}
+@keyframes heartBloom{0%{opacity:0;transform:translate(-50%,40%) scale(.3)}30%{opacity:1;transform:translate(-50%,0) scale(1.35)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-90%) scale(.9)}}
+#together #parcelShelf .ribbonBox svg{width:42px;height:42px}
+#together #parcelShelf small{letter-spacing:.02em}
+#together #treeActions{margin-top:15px}
+#todayTasks{border-top:1px solid var(--rule);padding:5px 0 0}
+#todayTasks summary,#giftRules summary{display:flex;cursor:pointer;align-items:center;gap:8px;min-height:42px;list-style:none}
+#todayTasks summary::-webkit-details-marker,#giftRules summary::-webkit-details-marker{display:none}
+#todayTasks summary:after,#giftRules summary:after{content:'';width:7px;height:7px;border-right:1.6px solid;border-bottom:1.6px solid;transform:rotate(45deg);margin:0 4px 4px 2px}
+#todayTasks[open] summary:after,#giftRules[open] summary:after{transform:rotate(225deg);margin-bottom:-3px}
+#earnedToday{margin-left:auto;background:#f8e7de;color:#963955;font:600 13px system-ui;border-radius:16px;padding:4px 10px}
+#gardenTasks button{display:flex;justify-content:flex-start;align-items:center;text-align:left;width:100%;min-height:43px;padding:4px 2px;color:#543249;font:500 14px system-ui;border-radius:10px;gap:10px}
+#gardenTasks button:hover{background:#faeeeb}
+#gardenTasks i{display:grid;place-items:center;color:#994455;border-radius:50%;width:31px;height:31px;background:#fbe1de}
+#gardenTasks button:nth-child(3n) i{color:#377468;background:#ddf1ea}
+#gardenTasks button:nth-child(3n+1) i{color:#98532a;background:#ffe8cb}
+#gardenTasks svg{fill:none;stroke:currentColor;stroke-width:1.7;width:18px;height:18px}
+#gardenTasks b{margin-left:auto;color:#974459;font:600 13px system-ui;font-variant-numeric:tabular-nums}
+#gardenTasks button.did :is(b,i){color:#2f7564}
+#gardenTasks button.did i{background:#dcefe5}
+#todayTasks small,.giftPaper small,#giftPlans small{display:block;color:#795c69;font:12px/1.65 system-ui;margin-top:7px;overflow-wrap:anywhere}
+#parcelShelf .parcel{padding:12px 10px 12px 8px;margin:0 0 13px;display:flex;align-items:center;gap:9px;border-radius:16px;border:1px solid #ecc798;background:linear-gradient(114deg,#ffefcb,#ffebde 80%);color:#65304b}
+#parcelShelf .parcel div:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
+#parcelShelf b{display:block;font:650 16px/1.5 'Songti TC',serif}
+#parcelShelf small{font:12px/1.45 system-ui;color:#89553e}
+#parcelShelf .parcel p{font:14px/1.45 system-ui;margin:3px 0}
+#parcelShelf .parcel button{font:600 13px system-ui;padding:9px 13px;min-height:40px;color:#fff7e8;background:#873951;flex-shrink:0}
+#parcelShelf .ribbonBox{flex:none;width:45px}
+#parcelShelf svg{display:block;width:100%;stroke:none}
+#parcelShelf .parcel.revealed{background:radial-gradient(circle at 0% 70%,#fff5bf,transparent 36%),linear-gradient(105deg,#ffdacf,#fde9ee,#f9ecdc)}
+@media(prefers-reduced-motion:no-preference){
+ .revealed .ribbonBox svg g{transform-origin:center;animation:liftLid 1.3s ease-out}
+ .revealed b{animation:unfoldGift .85s ease both}
+ #parcelShelf .revealed{animation:shineGift 1.5s ease-out}
+ .giftStamp{animation:stampGift 1.5s ease both}
+}
+@keyframes liftLid{0%,20%{transform:translateY(0)}45%,68%{transform:translate(2px,-15px) rotate(12deg)}}
+@keyframes unfoldGift{0%,30%{opacity:0;transform:translateY(4px)}}
+@keyframes shineGift{42%{box-shadow:0 0 20px #f9b45f80}}
+@keyframes stampGift{0%{opacity:0;transform:translate(-50%,-55%) rotate(-18deg) scale(1.8)}30%,75%{opacity:1}100%{opacity:0}}
+.giftStamp{position:absolute;left:50%;top:44%;pointer-events:none;padding:12px 23px;color:#b03954;background:#fff4da;border:5px double;border-radius:13px;box-shadow:0 6px 42px #66244660;font:700 21px 'Songti TC',serif;transform:translate(-50%,-50%) rotate(-13deg)}
+.giftTools{display:flex;gap:6px}
+#gardenBody .giftTools button{flex:auto;font:600 13px system-ui;white-space:nowrap;background:#f6e5e1;color:#88435a;padding:9px 6px;min-height:42px}
+#gardenBody .giftTools button:first-child{color:#fff8e9;background:#733953}
+#giftRules{font:13px/1.65 system-ui;color:#795568}
+#giftRules summary{justify-content:center;min-height:36px}
+.giftPaper{display:grid;gap:11px;border-radius:16px;background:#fbebe5;padding:16px;margin-block:10px;min-width:0}
+.giftPaper label{display:grid;gap:4px;color:#663f54;font:550 14px/1.5 system-ui;min-width:0}
+#together .giftPaper :is(input:not([type=checkbox]),textarea,select){font:16px system-ui;min-width:0;max-width:100%;width:100%;background:#fffbf7;color:#512b46;padding:10px;border:1px solid #e3c9bf;border-radius:10px;line-height:1.5;user-select:text}
+.giftPaper .wishCheck{display:flex;align-items:center;gap:9px;font-size:13px}
+.giftPaper input[type=checkbox]{accent-color:#8a4352;min-width:19px;height:19px;width:19px}
+.birthFields{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+#coupons article em{display:block;margin-bottom:4px;font:650 12px/1.4 system-ui;letter-spacing:.06em}
+#coupons article>div:first-child{min-width:0;overflow-wrap:anywhere}
+#together #coupons article p{margin:5px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+#coupons article[data-tier=daily]{--wash:#fff1d7;--tone:#794928;--edge:#e8cd9b}
+#coupons article[data-tier=sweet]{--wash:#ffdee6;--tone:#912e52;--edge:#efb4c2}
+#coupons article[data-tier=rare]{--wash:#e7d9fc;--tone:#63427d;--edge:#c9afe5}
+#coupons article:is([data-tier=holiday],[data-tier=special]){--wash:#ffe7ad;--edge:#d7a154;--tone:#835022;background:linear-gradient(120deg,#ffebbc,#fff8dc,#f5d996)}
+#coupons article[data-tier=birthday]{--wash:#ffd7e4;--tone:#8c3656;--edge:#edbd80;background:linear-gradient(116deg,#ffd2de,#fff0dc,#ffdfb6)}
+#coupons article[data-tier=eternal]{--tone:#544377;--edge:#c4aed7;background:linear-gradient(124deg,#cceef9,#e4defb,#fff0ed,#ffebc7)}
+#coupons article[data-tier=custom]{--wash:#d9ede5;--tone:#2f6258;--edge:#acd3c0}
+#coupons article.spent{filter:saturate(.26);opacity:.81}
+#coupons .spent .stub span{transform:rotate(-9deg);border:3px double}
+@media(max-width:355px){
+ #parcelShelf .ribbonBox{width:32px}
+ #gardenBody .giftTools button{font-size:12px;padding:6px 4px}
+ #parcelShelf .parcel{gap:6px}
+ #parcelShelf .parcel button{padding-inline:9px}
+ #gardenTasks button{font-size:13px}
+ #treats{font-size:13px}
+}

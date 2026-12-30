@@ -79,7 +79,7 @@ for(const engine of [chromium,webkit])test('Heart Cay PWA · '+engine.name(),asy
   await click('#skipLaunch')
   await click('#checkCay');await text('#cayUpdateText','最新版本')
   await click('#closeCay')
-  const expected=['','voice.js','voice-relay.js','voice-audio.js','voice.css','icons/companion.webp','chat.css','chat.js','home.css','icons/geese.webp','icons/heart-180.png','icons/heart-192.png','icons/heart-512.png','icons/otters.webp',
+  const expected=['','voice.js','voice-relay.js','voice-audio.js','garden.js','garden.css','voice.css','icons/companion.webp','chat.css','chat.js','home.css','icons/geese.webp','icons/heart-180.png','icons/heart-192.png','icons/heart-512.png','icons/otters.webp',
    'icons/cat-duo.webp','icons/goose-duo.webp','icons/otter-duo.webp','manifest.webmanifest','moments.css','moments.js','notices.css','notices.js','pwa.css','pwa.js','together.css','together.js'].map(p=>url+p).sort()
   assert.deepEqual(await cacheList(),expected)
   await page.goto(url)

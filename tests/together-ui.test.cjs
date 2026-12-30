@@ -4,6 +4,12 @@ const {chromium,webkit}=require('playwright')
 const {start}=require('./preview.cjs')
 const {join}=require('node:path')
 
+async function openBottle(page){
+ await page.evaluate(async()=>{
+  await db16.rpc('bottle_open',{mid:'00000000-0000-4000-8000-000000000003'})
+  await together.reconnect()
+ })
+}
 for(const engine of [chromium,webkit])test('replay is separate from earning a round · '+engine.name(),async t=>{
  const fixture=await start()
  t.after(fixture.close)
@@ -28,7 +34,7 @@ for(const engine of [chromium,webkit])test('replay is separate from earning a ro
  const open=async()=>{
   await page.tap('#treeLink')
   await page.locator('#treePercent').filter({hasText:'90%'}).waitFor()
-  await page.tap('#treeActions')
+  await page.tap('#closeTree');await page.tap('#open');await page.tap('#playTab');await page.tap('#moment')
  }
  await page.goto(fixture.url+'/a')
  await page.locator('#treeLink').filter({hasText:'4 顆'}).waitFor()
@@ -56,6 +62,9 @@ for(const engine of [chromium,webkit])test('replay is separate from earning a ro
  await open()
  assert.deepEqual(actions,[])
  await page.getByRole('button',{name:/擁抱/}).tap()
+ await page.waitForTimeout(200)
+ assert.equal(await page.innerText('#percent'),'90%')
+ await openBottle(page)
  await page.locator('#toast.roundReward').filter({hasText:'驚喜券 ＋1'}).waitFor()
  await page.waitForTimeout(3000) // The award must outlast the standard 2.6s toast.
  assert.ok(await page.isVisible('#toast.roundReward'))
@@ -63,8 +72,10 @@ for(const engine of [chromium,webkit])test('replay is separate from earning a ro
  assert.ok(reward.y>subtitle.y+subtitle.height&&reward.x>=0&&reward.x+reward.width<=390)
  await shot('round-earned')
  await page.reload()
- await page.locator('#treeLink').filter({hasText:'4 顆'}).waitFor()
+ await page.locator('#treeLink').filter({hasText:'5 顆'}).waitFor()
  await page.tap('#treeLink')
+ await page.tap('#parcelShelf button')
+ await page.tap('[data-pane=grow]')
  const receipt=await page.locator('#lastRound').boundingBox(),meter=await page.locator('#treeMeter').boundingBox()
  assert.ok(receipt.y+receipt.height<=meter.y)
  assert.match(await page.innerText('#lastRound'),/已入帳/)
@@ -80,7 +91,7 @@ for(const engine of [chromium,webkit])test('replay is separate from earning a ro
  assert.deepEqual(errors,[])
 })
 
-test('device switch from 0% to 100%, repeat login and second partner share a single reward',async t=>{
+test('restored 100% waits for a mutual task across both members and devices',async t=>{
  const fixture=await start(0,false)
  t.after(fixture.close)
  const browser=await chromium.launch()
@@ -100,17 +111,15 @@ test('device switch from 0% to 100%, repeat login and second partner share a sin
   await page.locator('#treeSync').filter({hasText:'已存到本機範例'}).waitFor()
  }
  const check=async page=>{
-  await page.locator('#treeMeter').filter({hasText:'第 2 輪'}).waitFor()
-  assert.equal(await page.textContent('#treePercent'),'0%')
-  assert.equal(await page.textContent('#stepsLeft'),'再互動 10 次可得')
-  assert.ok(await page.isVisible('#lastRound'))
+  await page.locator('#treeMeter').filter({hasText:'第 1 輪'}).waitFor()
+  assert.equal(await page.textContent('#treePercent'),'100%')
+  assert.equal(await page.textContent('#stepsLeft'),'等一次雙向互動')
+  assert.ok(await page.isHidden('#lastRound'))
   assert.match(await page.textContent('#growthName'),/0 顆/)
-  assert.match(await page.textContent('#nextTreat'),/上一輪已滿 100%/)
   assert.ok(await page.locator('#gardenBody').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
-  assert.ok(await page.locator('#gardenBody').evaluate(el=>el.scrollHeight<=el.clientHeight+1))
+  assert.equal(await page.locator('#gardenTasks button').count(),6)
   await page.tap('[data-pane="ticket"]')
-  await page.waitForSelector('#coupons article')
-  assert.equal(await page.locator('#coupons article').count(),1)
+  assert.equal(await page.locator('#coupons article').count(),0)
  }
  const first=await device('a',0)
  await open(first)
@@ -126,6 +135,9 @@ test('device switch from 0% to 100%, repeat login and second partner share a sin
  await first.locator('#treeSync').filter({hasText:'已更新'}).waitFor()
  assert.ok(await first.isHidden('#treeMessage'))
  await check(first)
+ await openBottle(first)
+ assert.match(await first.textContent('#growthName'),/1 顆/)
+ assert.equal(await first.locator('#coupons article').count(),1)
 })
 
 for(const engine of [chromium,webkit])test('shared garden · '+engine.name(),async t=>{
@@ -159,20 +171,23 @@ for(const engine of [chromium,webkit])test('shared garden · '+engine.name(),asy
  }
  try{
   await a.touchscreen.tap(194,404)
-  await text(a,'#growthName','枝葉');await shot('grow')
+  await text(a,'#growthName','結果');await shot('grow')
   assert.equal(await a.getAttribute('.sugar','aria-valuenow'),'90')
-  assert.equal(await a.textContent('#stepsLeft'),'再互動 1 次可得')
-  assert.match(await a.innerText('#treats'),/^驚喜券 × 1$/)
+  assert.equal(await a.textContent('#stepsLeft'),'再 10% 可得')
+  assert.match(await a.innerText('#treats'),/驚喜券 × 1$/)
   assert.ok(await a.isHidden('#lastRound'))
-  await a.tap('#treeActions');await a.tap('[data-action="2"]')
+  await a.tap('#treeActions');await a.waitForSelector('#inviteSheet[open]')
+  await a.tap('#inviteSheet .closeSheet')
+  await openBottle(a)
   await text(a,'#percent','0%')
   await a.tap('#hint')
   await a.waitForSelector('#rewards [data-stage="5"]:enabled')
   await a.tap('#momentTree')
-  await text(a,'#growthName','4 顆')
+  await text(a,'#growthName','5 顆')
+  await a.tap('#parcelShelf button');await tab(a,'grow')
   assert.equal(await a.getAttribute('.sugar','aria-valuenow'),'0')
   assert.ok(await a.isVisible('#lastRound'))
-  await text(a,'#treeLink','4 顆')
+  await text(a,'#treeLink','5 顆')
   await shot('flowers')
   await tab(a,'ticket')
   const gift='#coupons [data-ticket="5"] button'
@@ -213,7 +228,7 @@ for(const engine of [chromium,webkit])test('shared garden · '+engine.name(),asy
   await b.goto(fixture.url+'/b')
   await b.waitForSelector('#mailCount')
   await open(b)
-  await text(b,'#growthName','4 顆')
+  await text(b,'#growthName','5 顆')
   await tab(b,'ticket')
   await text(b,gift,'兌換')
   await b.tap(gift);await b.tap(gift)
@@ -248,7 +263,7 @@ for(const engine of [chromium,webkit])test('shared garden · '+engine.name(),asy
   await text(a,'#timeline','心跳同步了')
   assert.equal(await a.locator('#timeline li').filter({hasText:'心跳同步了'}).count(),1)
   if(engine===webkit)await a.waitForFunction(()=>!document.querySelector('#demoPartner').disabled)
-  await a.reload();await a.waitForSelector('#mailCount');await open(a)
+  await a.reload();await text(a,'#treeLink','5 顆');await open(a)
   await text(a,'#growthName','5 顆')
   await tab(a,'ticket')
   await text(a,'[data-ticket="5"]','對方已兌換')

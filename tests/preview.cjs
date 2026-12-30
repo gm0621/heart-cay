@@ -50,6 +50,7 @@ async function fixture(seed=true,beforeMoments) {
   await db.exec(read('supabase/migrations/202612290004_private_chat.sql'))
   await db.exec(read('supabase/migrations/202612300001_chat_read_receipts.sql'))
   await db.exec(read('supabase/migrations/202612300002_voice_calls.sql'))
+  await db.exec(read('supabase/migrations/202612300003_garden_rewards.sql'))
   await db.exec('set role authenticated')
   return db
 }
@@ -193,7 +194,7 @@ function previewNotifications(){
 // Explicit loopback demo only. Pair two fictional users in this browser.
 // No fixed key, known plaintext in the database, or change to the real client.
 async function startDemoChat(){
- if(location.hostname!=='127.0.0.1'||parent===window||location.hash!=='#paired'||!['#chat','#voice'].includes(parent.location.hash)){
+ if(location.hostname!=='127.0.0.1'||parent===window||location.hash!=='#paired'||!['#chat','#voice','#garden'].includes(parent.location.hash)){
   $('#login16').requestSubmit()
   return
  }
@@ -211,6 +212,7 @@ async function startDemoChat(){
    await chatKeys.device(user.id,bundle.tag,bundle.key)
   }
   await call('a','pair',{tag:bundle.tag})
+  if(parent.location.hash==='#garden')return
   for(const [seat,msg] of [['a','今天的夕陽好美。'],['b','一起去海邊走走？'],['a','好啊，我在小島上等你 🌅']]){
    const payload=await chatKeys.encrypt({...bundle,seat:seat==='a'?1:2},msg)
    await call(seat,'send',{...payload,tag:bundle.tag})
@@ -219,7 +221,8 @@ async function startDemoChat(){
  parent.pairingDemo??=prepare()
  await parent.pairingDemo
  await connectCayLogin(false)
- if(user16)chatCay.open()
+ if(user16&&parent.location.hash==='#garden')together.open()
+ else if(user16)chatCay.open()
 }
 function page(path){
   const pwa=path.startsWith('/heart-cay/')
@@ -239,8 +242,27 @@ function page(path){
   if(/supabase\.co|esm\.sh|sb_publishable_|type="password"/.test(html.replace('id="chatSecret" type="password"','')))throw Error('preview isolation failed')
   return html
 }
-async function start(port=0,seed=true,notices=false,paired=false,mail=false) {
+async function start(port=0,seed=true,notices=false,paired=false,mail=false,garden=false) {
   const db=await fixture(seed)
+  if(garden)await db.exec(`
+   reset role;
+   create table heart_private.test_date(day date);
+   insert into heart_private.test_date values('2027-02-14');
+   create or replace function heart_private.garden_today() returns date language sql stable set search_path=''
+    as $$ select day from heart_private.test_date $$;
+   create function heart_private.demo_stamps() returns trigger language plpgsql as $$
+   declare stamp timestamptz:=(heart_private.garden_today()+(clock_timestamp() at time zone 'Asia/Taipei')::time) at time zone 'Asia/Taipei';
+   begin
+    if tg_op='INSERT' then new.earned:=stamp; end if;
+    if new.given is not null and (tg_op='INSERT' or old.given is null) then new.given:=stamp; end if;
+    if new.used is not null and old.used is null then new.used:=stamp; end if;
+    return new;
+   end $$;
+   create trigger demo_stamp before insert or update on heart_private.vouchers for each row execute function heart_private.demo_stamps();
+   update heart_private.garden set dates=jsonb_build_object('birth1','02-15','birth2','02-18',
+    'start',date '2027-02-16'-99,'wedding','2026-02-17');
+   set role authenticated;
+  `)
   if(mail){
     for(const [n,body,parent] of [[31,'今天散步時，海邊的風好溫柔。'],[32,'回家一起看夕陽吧。',id(4)]]){
       await execute(db,{seat:'b',op:'insert',p:{id:id(n),sender:'小滿',recipient:'小嶼',body,parent}})
@@ -263,7 +285,7 @@ async function start(port=0,seed=true,notices=false,paired=false,mail=false) {
   const files=new Set(['home.css','chat.js','chat.css','moments.js','moments.css','notices.js','notices.css','pwa.js','pwa.css','sw.js','manifest.webmanifest','together.js','together.css','icons/heart-180.png','icons/heart-192.png','icons/heart-512.png'])
   files.add('icons/otters.webp')
   files.add('icons/geese.webp')
-  for(const file of ['voice.css','voice.js','voice-relay.js','voice-audio.js','icons/companion.webp'])files.add(file)
+  for(const file of ['garden.js','garden.css','voice.css','voice.js','voice-relay.js','voice-audio.js','icons/companion.webp'])files.add(file)
   for(const animal of ['otter','goose','cat'])files.add('icons/'+animal+'-duo.webp')
   const types={js:'text/javascript',css:'text/css',png:'image/png',webp:'image/webp',webmanifest:'application/manifest+json'}
   const server=createServer(async (req,res)=>{
@@ -274,6 +296,16 @@ async function start(port=0,seed=true,notices=false,paired=false,mail=false) {
     try{
       if(req.headers.host!==base)throw Error()
       const file=req.url.replace(/^\/(heart-cay\/)?/,'')
+      if(garden&&req.url==='/day'&&(req.method==='GET'||req.method==='POST'&&req.headers.origin==='http://'+base)){
+        const day=await db.transaction(async tx=>{
+          await tx.exec('set local role postgres')
+          if(req.method==='POST')await tx.exec('update heart_private.test_date set day=day+1')
+          return (await tx.query('select day::text from heart_private.test_date')).rows[0].day
+        })
+        res.end(day)
+        if(req.method==='POST')for(const client of streams)client.write('data: refresh\n\n')
+        return
+      }
       if(req.method==='GET'&&req.url==='/pair'){
         res.setHeader('Content-Type','text/html;charset=utf-8')
         return res.end(read('tests/pair.html'))
@@ -303,13 +335,15 @@ async function start(port=0,seed=true,notices=false,paired=false,mail=false) {
         if(request.op==='heart_access'&&!allowed)return res.end('false')
         const data=await execute(db,request)
         res.end(JSON.stringify(data))
+        if(request.op==='heart_island'&&['dates','birthday','craft','unwrap'].includes(request.p.op)&&data.done)
+          for(const client of streams)client.write('data: refresh\n\n')
         if(request.op==='heart_moment'&&data.changed)for(const client of streams)client.write('data: refresh\n\n')
         if(request.op==='heart_chat'&&data.changed)for(const client of streams)client.write('event: chat\ndata: refresh\n\n')
         if(request.op==='heart_voice'&&data.changed)for(const client of streams)client.write('event: voice\ndata: refresh\n\n')
         return
       }
       res.writeHead(404).end()
-    }catch{res.writeHead(400).end('Local preview unavailable')}
+    }catch(error){if(process.env.ISLAND_DEBUG)console.warn(error.message);res.writeHead(400).end('Local preview unavailable')}
   })
   await new Promise(resolve=>server.listen(port,'127.0.0.1',resolve))
   return {
@@ -324,5 +358,6 @@ module.exports={start,fixture,execute}
 if(require.main===module){
  const notices=process.argv.includes('--notices'),paired=process.argv.includes('--pair')
  const mail=process.argv.includes('--mail')
- start(Number(process.argv[2]||8082),true,notices,paired,mail).then(({url})=>console.log(url+(mail?'/a':paired?'/pair':'/heart-cay/'+(notices?'#preview':'#app'))))
+ const garden=process.argv.includes('--garden')
+ start(Number(process.argv[2]||8082),true,notices,paired,mail,garden).then(({url})=>console.log(url+(garden?'/pair#garden':mail?'/a':paired?'/pair':'/heart-cay/'+(notices?'#preview':'#app'))))
 }

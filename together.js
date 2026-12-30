@@ -2,13 +2,15 @@
 // information is sent to heart_island, or copied to a second store.
 function createTogether(){
  const sheet=$('#together'),pulse=$('#pulse'),body=$('#gardenBody')
- const stages=[[1,'發芽','嫩芽'],[3,'綠葉','枝葉繁茂'],[5,'花開','粉櫻盛開'],[10,'結果','心形果實'],[20,'許願','星光許願樹'],[50,'鞦韆','雙人鞦韆']]
+ const stages=[[5,'蝴蝶','樹梢蝴蝶'],[10,'鞦韆','雙人鞦韆'],[20,'螢光','林間螢火'],[30,'飛櫻','櫻花雨'],[50,'木屋','雙人小屋'],[99,'永恆','永恆之樹']]
+ const garden=createGarden({submit,open,message})
  const gifts=['抱抱券','親親券','甜點券','肩頸按摩券','電影之夜券','今天你決定券','海邊約會券']
  const firsts={arrival:'第一次踏上共同小島',hug:'第一個擁抱',full:'甜蜜度第一次滿 100%',fireworks:'第一次在島上看煙火',beat:'我們的心跳同步了',bottle:'第一封瓶中信'}
  let state=null,session=null,pane='grow',press=null,timeout,offline=false,noticeTimer,comesFromTree=false
  let ticketKey='',storyKey='',drawn=-1,lastFire=false
  const total=()=>state?.hearts??0
- const stage=n=>stages.filter(([goal])=>n>=goal).length
+ const stage=n=>Math.min(6,Math.max(n>=10?4:n>=5?3:n>=1?2:0,Math.floor((state?.points||0)/20)))
+ const phase=()=>['等待萌芽','嫩芽','花苞','盛開','結果','等待回應'][Math.floor((state?.points||0)/20)]
  const datePart=at=>new Date(new Date(at).getTime()+28800000).toISOString().slice(0,10)
  const label=at=>datePart(at).replaceAll('-',' / ')
  const el=(tag,txt)=>{const node=document.createElement(tag);if(txt!=null)node.textContent=txt;return node}
@@ -20,13 +22,15 @@ function createTogether(){
  }
  function updateMeter(){
   $('#treeLink b').textContent=state?total()+' 顆':''
+  $('#treeLink').classList.toggle('hasGift',!!state?.presents)
+  $('#treeFruit').setAttribute('aria-label',state?.presents?'查看樹下禮物':'打開樹上的回憶')
   sharedRounds=state?.rounds||0
   points=state?.points??localPoints
   if(!user16)return update10()
-  update10({notice:offline?'連線中斷，請重新同步。':!state?'正在同步共同進度…':'',unavailable:offline||!state})
+  update10({notice:offline?'連線中斷，請重新同步。':!state?'正在同步共同進度…':'',unavailable:offline||!state,shared:true})
  }
  function refresh(){
-  const n=total(),level=stage(n),active=!!state
+  const n=total(),level=stage(n),active=!!state,unlock=stages.filter(([goal])=>n>=goal).length
   const sync=$('#treeSync')
   const syncLabel=!user16?'目前使用本機進度':offline||!session?'同步失敗，請重新連線':active?sync.dataset.saved:'正在同步…'
   if(sync.textContent!==syncLabel)sync.textContent=syncLabel
@@ -37,16 +41,17 @@ function createTogether(){
   $('#treePercent').textContent=points+'%'
   $('.sugar').setAttribute('aria-valuenow',points)
   $('.sugar div').style.width=points+'%'
-  $('#growthName').textContent='♥ '+n+' 顆　·　'+(stages[level-1]?.[2]||'等待萌芽')
-  $('#stepsLeft').textContent=active?'再互動 '+Math.ceil((100-points)/10)+' 次可得':
+  $('#growthName').textContent='♥ '+n+' 顆　·　'+phase()
+  $('#stepsLeft').textContent=active?(points===100?'等一次雙向互動':'再 '+(100-points)+'% 可得'):
    user16?'等待同步共同進度':'登入後一起累積，滿 100% 可獲得驚喜券。'
   $('#treats').hidden=!active
-  $('#lastRound').hidden=!(active&&state.rounds&&points===0)
-  $('#treeActions').textContent=active?'選擇互動　＋10%':'心動時刻'
+  $('#lastRound').hidden=!(active&&state.rounds&&points===0&&!state.presents)
+  $('#treeActions').textContent=active?'發起心動邀請':'心動時刻'
   $('#treeActions').disabled=!!user16&&(!state||offline)
-  $('#toGo').textContent=stages[level]?'再 '+(stages[level][0]-n)+' 顆 · '+stages[level][2]:'已解鎖雙人鞦韆'
-  if(drawn!==level){
-   drawn=level
+  $('#toGo').textContent=stages[unlock]?'再 '+(stages[unlock][0]-n)+' 顆 · '+stages[unlock][2]:'已解鎖永恆之樹'
+  const renderKey=[n,phase(),state?.feast,state?.presents].join()
+  if(drawn!==renderKey){
+   drawn=renderKey
    const list=$('#stages');list.replaceChildren()
    for(const [goal,title] of stages){
     const li=el('li')
@@ -62,6 +67,7 @@ function createTogether(){
    button.setAttribute('aria-pressed',String(selected))
    $('#'+button.dataset.pane+'Pane').hidden=!selected||(!active&&pane!=='grow')
   }
+  garden.update(state,pane,offline)
   if(!active)return
   if(pane==='ticket')tickets()
   if(pane==='story')timeline()
@@ -95,10 +101,10 @@ function createTogether(){
    const at=v.used||v.given||v.earned
    const when=el('time',datePart(at).replaceAll('-','.'))
    when.dateTime=at
-   const title=el('b',gifts[v.kind])
+   const title=el('b',v.label||gifts[v.kind])
    if(v===sorted[0]&&!v.used&&!v.given)title.append(el('small','最新'))
    const detail=el('span',event)
-   detail.append(when);copy.append(title,detail)
+   detail.append(when);copy.append(title,detail);garden.style(row,copy,v)
    stub.className='stub';stub.append(el('span',status))
    row.append(copy,stub)
    if(v.used)row.className='spent'
@@ -115,6 +121,7 @@ function createTogether(){
      action.disabled=true
      const answer=await submit(v.given?'use':'gift',String(v.id))
      action.disabled=false
+     if(answer?.done&&v.given)garden.redeem()
      if(answer)message(answer.done?(v.given?'兌換成功，約個時間吧！':'已送給對方。'):'這張券已經更新。')
     }
     stub.append(action)
@@ -130,11 +137,11 @@ function createTogether(){
   const visible=online16.filter(r=>!unread18.has(r.id))
   const bottle=visible.filter(r=>r.bottle).at(-1)
   if(bottle)rows.push({kind:'bottle',at:bottle.created})
-  const since=visible.find(r=>r.since)?.since
+  const since=state.start||visible.find(r=>r.since)?.since
   if(since){
    const day=Date.parse(since)
-   const days=Math.round((Date.parse(localDay())-day)/86400000)+1
-   for(const count of [1,100,365,1000]){
+   const days=Math.round((Date.parse(state.today||localDay())-day)/86400000)+1
+   for(const count of [1,100,365,520,999,1000,1314]){
     if(days>=count)rows.push({kind:'anniversary',count,at:new Date(day+86400000*(count-1)).toISOString()})
    }
   }
@@ -206,21 +213,31 @@ function createTogether(){
      data=await request(op,detail,token)
     }
     if(current!==session||!cayOnline())return null
-    const old=state,changed=offline||old?.points!==data.points||old?.rounds!==data.rounds||old?.beats!==data.beats||old?.hearts!==data.hearts
+    const old=state,changed=offline||old?.points!==data.points||old?.rounds!==data.rounds||old?.beats!==data.beats||old?.hearts!==data.hearts||old?.presents!==data.presents
     state={...old,...data};offline=false
+    if(old?.today!==data.today||old?.start!==data.start){
+     sharedCalendar={start:data.start,today:data.today}
+     days()
+    }
     if(changed)updateMeter()
+    if(old&&data.hearts>old.hearts&&!reducedMotion.matches){
+     const target=$(sheet.open?'#treeFruit':'#treeLink')
+     const bloom=el('i','♥')
+     bloom.className='heartBloom';bloom.setAttribute('aria-hidden','true')
+     target.append(bloom);setTimeout(()=>bloom.remove(),2000)
+    }
     if(old&&data.beats>old.beats&&sheet.open&&pane==='beat'){
      joined()
     }else if(old&&data.rounds>old.rounds){
      if(sheet.open){
       // The growth pane already confirms a completed round below the meter.
-      if(pane!=='grow'||data.points!==0)message('甜蜜度滿 100%！驚喜券 ＋1')
+      if(pane!=='grow')message('甜蜜度滿 100%！愛心 ＋1、驚喜券 ＋1')
      }
      else if(!document.querySelector('dialog[open]')&&!film&&!recording){
-      queued=5
-      info('甜蜜度滿 100%　驚喜券 ＋1',{round:true})
+      if(!('answer' in data.tasks))queued=5
+      info('滿 100%　愛心 ＋1　驚喜券 ＋1',{round:true})
      }
-    }else if(['touch','hug'].includes(op)&&data.points&&data.points%20===0&&!sharedRounds&&queued!==5)queued=data.points/20
+    }else if(old&&!sharedRounds&&Math.floor(data.points/20)>Math.floor(old.points/20)&&data.points<100)queued=Math.floor(data.points/20)
     if(sheet.open)refresh()
     return data
    }catch(error){
@@ -250,20 +267,21 @@ function createTogether(){
  function disconnect(){
   clearTimeout(timeout)
   session=null;state=null;offline=false;lastFire=false;queued=0;press=null
+  sharedCalendar=null;days()
   pulse.setAttribute('aria-pressed','false')
   $('#memoryForm').reset();$('#memoryForm').hidden=true
   $('#timeline').replaceChildren();$('#coupons').replaceChildren()
   ticketKey=storyKey=''
   message();updateMeter();refresh()
  }
- function submit(op,detail=''){
+ function submit(op,detail='',token=id16()){
   if(!cayOnline()){
    if(sheet.open)message('目前離線，請連線後再試。')
    else info('目前離線，這次互動不會計入共同進度。')
    return Promise.resolve(null)
   }
   if(!session){info('請重新登入共同信匣。');return Promise.resolve(null)}
-  return send(op,detail,id16())
+  return send(op,detail,token)
  }
  function fireworks(){
   if(user16&&!lastFire){lastFire=true;send('fireworks')}
@@ -285,7 +303,7 @@ function createTogether(){
   popup();clearTaps();queued=0
   finalTime=-100;celebrate();near();kind=2;act=idle=petals=t
   words10=['聽見了嗎？','原來，我們的心跳一樣。']
-  info('心跳同步了　♥ ＋1　已收入回憶錄')
+  info('心跳同步了　已收入回憶錄')
   const at=act
   setTimeout(()=>{
    if(act===at&&!film&&!recording&&!document.querySelector('dialog[open]'))celebrate()
@@ -318,9 +336,10 @@ function createTogether(){
   if(btn)open(btn.dataset.pane)
  }
  $('#treeLink').onclick=$('#momentTree').onclick=()=>open()
- $('#treeFruit').onclick=$('#storyLink').onclick=()=>open('story')
+ $('#storyLink').onclick=()=>open('story')
+ $('#treeFruit').onclick=()=>open(state?.presents?'grow':'story')
  $('#closeTree').onclick=()=>popup()
- $('#treeActions').onclick=openMoments
+ $('#treeActions').onclick=()=>state?$('#inviteToggle').click():openMoments()
  $('#treeLogin button').onclick=()=>{comesFromTree=true;open16(true)}
  journal.addEventListener('close',()=>{comesFromTree=false})
  $('#refreshTree').onclick=async()=>{
@@ -380,14 +399,14 @@ function createTogether(){
     stroke(-2,-32,sign*37,-66,'#7b3f45',8)
     stroke(-2,-38,sign*33,-64,'#c06c55',2.5)
     stroke(sign*30,-60,sign*48,-87,'#804049',5)
-    if(level>=6){
+    if(total()>=10){
      const dx=3*Math.sin(time*1.6+sign)
      for(let k of [-8,8])stroke(sign*35+k,-67,sign*35+k+dx,-15,'#ffe69a',1.5)
      stroke(sign*35-11+dx,-15,sign*35+11+dx,-15,'#80344b',6)
      stroke(sign*35-11+dx,-17,sign*35+11+dx,-17,'#ffbc6a',2)
     }
    }
-   const palette=level===2?['#376e59','#508c65','#85b660','#bfce75','#f3e895']:['#a83d62','#cd526d','#e96983','#ff98a0','#ffd1af']
+   const palette=total()>=99?['#73527c','#b16b9f','#ef9898','#ffd387','#fff7ba']:level===2?['#376e59','#508c65','#85b660','#bfce75','#f3e895']:['#a83d62','#cd526d','#e96983','#ff98a0','#ffd1af']
    for(let [x,y,r] of [[-40,-78,32],[39,-81,31],[0,-70,32],[-25,-103,32],[26,-104,32],[0,-93,29]]){
     ellipse(x,y,r,r*.91,palette[0])
     for(let i=0;i<25;i++){
@@ -403,10 +422,13 @@ function createTogether(){
     if(level>=5)ellipse(x,y,6,6,'#fff1a440')
     ellipse(x,y,size,size,level>=5?'#fff9a7':'#fff2cc')
    }
-   if(level>=4)for(let [x,y] of [[-48,-80],[45,-72],[-20,-112],[24,-110],[-16,-64]])fruit(x,y,.88)
+   if((state?.points||0)>=80)for(let [x,y] of [[-48,-80],[45,-72],[-20,-112],[24,-110],[-16,-64]])fruit(x,y,.88)
+   else if((state?.points||0)>=40)for(const x of [-46,-19,20,45])ellipse(x,-93+15*Math.cos(x),3.4,5,'#f4888b',.5)
    fruit(0,-87,1.5)
   }
-  ctx.restore();ctx.restore()
+  ctx.restore()
+  gardenScenery(ctx,total(),time,state?.feast,state?.presents,ellipse,stroke)
+  ctx.restore()
  }
  function hit(x,y){
   const [u,v]=pt(0,-18)

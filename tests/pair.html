@@ -36,6 +36,11 @@ section+section h2:before{background:#91ddcc}
  h2{display:none}
  small{font-size:11px}
 }
+.calendar{display:flex;align-items:center;justify-content:center;gap:14px;background:#fffcf4a6;border-radius:25px;width:min(884px,96vw);margin:0 0 10px;font-size:13px}
+.calendar button{background:#653c56;color:white;min-height:36px;font-size:13px}
+.calendar time{font-variant-numeric:tabular-nums}
+body:has(.calendar) iframe{height:clamp(420px,calc(100dvh - 180px),920px)}
+@media(max-width:700px){body:has(.calendar) iframe{height:calc(100dvh - 126px)}.calendar{gap:8px;font-size:12px}}
 </style></head>
 <body>
 <header>
@@ -46,10 +51,10 @@ section+section h2:before{background:#91ddcc}
 <script>
 const narrow=matchMedia('(max-width:700px)')
 let selected='a'
-const voice=location.hash==='#voice'
+const garden=location.hash==='#garden',voice=location.hash==='#voice'||garden
 function view(mode){
  if(mode!=='both')selected=mode
- for(const b of document.querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.mode===mode)
+ for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',b.dataset.mode===mode)
  for(const pane of document.querySelectorAll('section')){
   const active=mode==='both'||mode===pane.id
   pane.hidden=!active&&!voice
@@ -77,7 +82,24 @@ if(location.hostname==='127.0.0.1'){
   document.querySelector('header strong').textContent='心嶼 · 語音預覽'
   document.querySelector('header small').textContent='本機模擬麥克風與通知'
  }
- for(const b of document.querySelectorAll('button'))b.onclick=()=>view(b.dataset.mode)
+ if(garden){
+  document.querySelector('header strong').textContent='心嶼 · 愛情之樹'
+  document.querySelector('header small').textContent='雙人模擬 · 無真實推播'
+  const bar=document.createElement('div')
+  bar.className='calendar'
+  bar.innerHTML='<time></time><span></span><button>下一天 →</button>'
+  document.querySelector('main').before(bar)
+  const button=bar.querySelector('button')
+  async function day(method){
+   button.disabled=true
+   const value=await (await fetch('/day',{method})).text()
+   bar.querySelector('time').textContent=value.replaceAll('-',' / ')
+   bar.querySelector('span').textContent=({'02-14':'情人節','02-15':'小嶼生日','02-16':'相伴 100 天','02-17':'結婚紀念日','02-18':'小滿生日'})[value.slice(5)]||'一起養樹'
+   button.disabled=false
+  }
+  day('GET');button.onclick=()=>day('POST')
+ }
+ for(const b of document.querySelectorAll('nav button'))b.onclick=()=>view(b.dataset.mode)
  const fit=()=>view(narrow.matches?selected:'both')
  narrow.addEventListener('change',fit);fit()
 }

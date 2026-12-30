@@ -58,10 +58,10 @@ for(const engine of [chromium,webkit])test('two islands, real-time replies, retu
   await text(a,'#missFeedback','已送出「想抱抱」')
   await page.tap('[data-mode=b]')
   await tap(b,'#bellCay');await tap(b,'[data-response=hug]')
-  await text(b,'#treeLink','7 顆')
+  await text(b,'#treeLink','5 顆')
   await page.tap('#both')
   await text(a,'#reunion','擁抱')
-  await text(a,'#treeLink','7 顆');await shot('return')
+  await text(a,'#treeLink','5 顆');await shot('return')
   await tap(a,'#reunion')
   await text(a,'#say.show','想抱抱')
   await page.waitForTimeout(5550)
@@ -71,8 +71,8 @@ for(const engine of [chromium,webkit])test('two islands, real-time replies, retu
   assert.equal(await a.locator('#timeline .pairReplay,[data-moment]').count(),0)
   assert.doesNotMatch(await a.locator('#timeline').innerText(),/重播|一起散步|我們想著彼此/)
   await shot('story')
-  await tap(a,'[data-pane=grow]');await text(a,'#growthName','7 顆')
-  assert.equal(await a.locator('#treePercent').innerText(),'90%')
+  await tap(a,'[data-pane=grow]');await text(a,'#growthName','5 顆')
+  assert.equal(await a.locator('#treePercent').innerText(),'5%')
   await tap(a,'#closeTree')
   await tap(a,'#bellCay')
   await a.locator('.nRow[data-kind=answer] .nRead').first().tap()
@@ -87,7 +87,7 @@ for(const engine of [chromium,webkit])test('two islands, real-time replies, retu
   assert.ok(bounds.every(Boolean))
   await shot('small')
   await page.tap('[data-mode=b]')
-  await text(b,'#treeLink','7 顆')
+  await text(b,'#treeLink','5 顆')
   assert.deepEqual(failures,[])
  }catch(err){console.log(failures);await shot('failure');throw err}
 })
@@ -113,7 +113,7 @@ test('three more gestures, real disconnect and reconnection, no invitation entri
   if(process.env.ISLAND_SHOTS)await b.screenshot({path:join(process.env.ISLAND_SHOTS,'gesture-'+name+'.jpg'),quality:90,animations:'disabled'})
  }
  const home=async(page,n)=>page.locator('#treeLink').filter({hasText:n+' 顆'}).waitFor()
- let hearts=4
+ const hearts=5
  for(const [key,first,reply] of [['kiss','想親親','親你一下'],['pat','想撒嬌','摸摸你的頭'],['lean','需要安慰','我陪著你']]){
   await a.tap('#inviteToggle')
   await a.tap('[data-invite='+key+']')
@@ -124,7 +124,7 @@ test('three more gestures, real disconnect and reconnection, no invitation entri
   if(key==='lean')await a.context().setOffline(true)
   await btn.tap()
   await b.locator('#say.show').filter({hasText:first}).waitFor()
-  await home(b,++hearts)
+  await home(b,hearts)
   if(key==='lean'){
    await a.context().setOffline(false)
    await a.waitForSelector('#reunion')
@@ -141,7 +141,7 @@ test('three more gestures, real disconnect and reconnection, no invitation entri
  assert.equal(await a.locator('#timeline .pairReplay,[data-moment]').count(),0)
  assert.doesNotMatch(await a.innerText('#timeline'),/重播|藏著一個吻|摸摸頭|靠在一起/)
  await a.tap('[data-pane=grow]')
- assert.equal(await a.innerText('#treePercent'),'90%')
- await home(a,7)
+ assert.equal(await a.innerText('#treePercent'),'5%')
+ await home(a,5)
  assert.deepEqual(errors,[])
 })

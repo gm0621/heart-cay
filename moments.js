@@ -95,8 +95,7 @@ function createMoments(){
  }
  function canStart(){
   return session&&user16&&!document.hidden&&!film&&!quiet&&!orbit&&!recording&&!busy16&&!pts.size&&
-   !document.querySelector('dialog[open]')&&$('#memoryForm').hidden&&$('#missYou').dataset.stage!=='undo'&&
-   !$('#toast.roundReward:not([hidden])')
+   !document.querySelector('dialog[open]')&&$('#memoryForm').hidden&&$('#missYou').dataset.stage!=='undo'
  }
  function finish(){
   clearTimeout(delay);clearTimeout(ackTimer);playing=null
@@ -105,11 +104,11 @@ function createMoments(){
   if(!session||!types[x.gesture])return
   const [first,reply,pose]=types[x.gesture]
   popup();awake();reset();near()
-  // The server already awarded this response. Viewing it never earns another heart.
-  finalTime=-100;kind=pose;act=idle=petals=t
+  // The shared response takes priority over the automatic round finale.
+  queued=0;finalTime=-100;kind=pose;act=idle=petals=t
   words10=[first,reply]
   mutualScene={start:act,key:x.gesture}
-  alertsCay.pairFeedback(catchUp?'收到你的心意了':'心意相通　♥ ＋1')
+  alertsCay.pairFeedback(catchUp?'收到你的心意了':'心意相通，收到回應了')
   const view=act
   const current=session
   clearTimeout(ackTimer)
@@ -157,7 +156,7 @@ function createMoments(){
   render()
   if(JSON.stringify(before)!==JSON.stringify(items)){
    alertsCay.renderRows()
-   if(own||fresh||items.some(x=>x.answered&&!before.find(y=>y.id===x.id&&y.answered)))together.reconnect()
+   if(op==='send'||own||fresh||items.some(x=>x.answered&&!before.find(y=>y.id===x.id&&y.answered)))together.reconnect()
    if(op!=='send')alertsCay.sync()
   }
  }
@@ -192,7 +191,7 @@ function createMoments(){
   pendingAnswer=x.id;render()
   try{
    const result=await request('answer',null,x.id)
-   if(current===session&&result?.status==='repeat')alertsCay.message('已經回應過了，愛心只會入帳一次。')
+   if(current===session&&result?.status==='repeat')alertsCay.message('已回應過，甜蜜度不會重複累積。')
   }catch{
    if(current===session)alertsCay.message('回應尚未確認，連線後可再試一次。')
   }finally{
@@ -217,7 +216,7 @@ function createMoments(){
   if(session?.db===db)return
   clear()
   const current=session={db,tail:Promise.resolve(),live:false,linked:false}
-  const wake=()=>{if(session===current){sync();alertsCay.sync()}}
+  const wake=()=>{if(session===current){sync();alertsCay.sync();together.reconnect()}}
   if(cfg16.demoSeat&&typeof EventSource!=='undefined'){
    const source=new EventSource('/tick')
    source.onmessage=wake
