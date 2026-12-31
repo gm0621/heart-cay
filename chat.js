@@ -178,6 +178,27 @@ function createChat(){
   hideReceipt()
   button?.focus({preventScroll:true})
  }
+ // Chat reminders refer to the room, not to an individual message.
+ const unreadItems=s=>Array.from(s.items.values()).filter(x=>!x.mine&&!x.removed&&!x.read)
+ function noticeText(){
+  if(!active(session)||!session.key)return ''
+  const item=unreadItems(session).filter(x=>!x.failed).sort((a,b)=>b.seq-a.seq)[0]
+  if(!item)return ''
+  return artwork.has(item.text)?'傳來一張貼圖':item.text
+ }
+ function locateNotice(s){
+  if(!s.notice||!panel.open||!s.key)return
+  const incoming=Array.from(s.items.values()).filter(x=>!x.mine&&!x.removed&&!x.failed).sort((a,b)=>a.seq-b.seq)
+  if(s.more&&unreadItems(s).length<s.unread)return
+  const aim=incoming.find(x=>!x.read)||incoming.at(-1)
+  if(!aim){delete s.notice;return}
+  const row=Array.from(log.children).find(el=>el.dataset.id===aim.id)
+  if(!row)return
+  delete s.notice
+  row.classList.add('noticeSpot')
+  row.scrollIntoView({block:'center'})
+  scheduleRead()
+ }
  function drawLog(s,scroll='auto'){
   if(!active(s)||!panel.open||!s.key)return
   if(receiptId&&(!s.items.get(receiptId)?.readAt||s.items.get(receiptId).removed))hideReceipt()
@@ -227,7 +248,8 @@ function createChat(){
   log.replaceChildren(list)
   if(selected&&s.items.get(selected)?.removed)cancelRecall()
   state()
-  if(jump){historyBox.scrollTop=historyBox.scrollHeight;latest.hidden=true}
+  if(s.notice)locateNotice(s)
+  else if(jump){historyBox.scrollTop=historyBox.scrollHeight;latest.hidden=true}
   else if(scroll==='older')historyBox.scrollTop=historyBox.scrollHeight-offset
   scheduleRead()
  }
@@ -307,20 +329,27 @@ function createChat(){
    if(s.revision==null){s.more=page.more;s.first=page.items[0]?.seq}
    more=s.revision!=null&&page.more
    dirty=dirty||page.items.length>0
-   s.revision=page.revision;count(page.unread)
+   s.revision=page.revision;s.unread=page.unread;count(page.unread)
    if(!page.unread)latest.hidden=true
   }while(more)
-  if(dirty||s.redraw){drawLog(s,scroll);s.redraw=false}
+  while(s.notice&&panel.open&&s.more&&unreadItems(s).length<s.unread){
+   const page=await call(s,'older',{before:s.first})
+   if(!active(s)||!page.items.length||page.items[0].seq>=s.first)break
+   await accept(s,page)
+   if(!active(s))return
+   s.more=page.more;s.first=page.items[0].seq;dirty=true
+  }
+  if(dirty||s.redraw||s.notice){drawLog(s,scroll);s.redraw=false}
   if(dirty)alertsCay.sync()
   await deliver(s)
   scheduleRead()
  }
- function refresh(){
+ function refresh(forPreview=false){
   const s=session
   buttons()
-  if(!active(s)||document.hidden)return
+  if(!active(s)||(document.hidden&&forPreview!==true))return
   if(!supported||!cayOnline()){report(errorMessage());return}
-  if(s.refreshing){s.again=true;return}
+  if(s.refreshing){s.again=true;return s.tail}
   s.refreshing=true
   return enqueue(async current=>{
    try{
@@ -334,7 +363,7 @@ function createChat(){
   })
  }
  function visibleIds(s){
-  if(!panel.open||$('#voicePanel').open||document.hidden||!panel.getClientRects().length||!s.key||!cayOnline())return []
+  if(s.notice||!panel.open||$('#voicePanel').open||document.hidden||!panel.getClientRects().length||!s.key||!cayOnline())return []
   const box=historyBox.getBoundingClientRect(),ids=[]
   if(box.height<1||box.width<1)return ids
   for(const row of log.querySelectorAll('.theirs')){
@@ -535,13 +564,15 @@ function createChat(){
   if(stick)historyBox.scrollTop=historyBox.scrollHeight
   scheduleRead()
  }
- function open(stacked=false){
+ function open(stacked=false,notice=null){
   if(!user16){open16(true);after18='chat';return}
   if(!session&&db16)connect(db16)
+  if(session)session.notice=notice==='chat'
+  $('#chatTitle').textContent=({missed:'未接來電',voice:'語音來電',chat:'未讀悄悄話'})[notice]||'悄悄話'
   if(stacked===true){if(!panel.open)panel.showModal()}
   else popup(panel)
   state();resize()
-  if(session?.key)drawLog(session,'end')
+  if(session?.key&&!session.notice)drawLog(session,'end')
   else if(!session?.loaded)report(connecting)
   refresh()
  }
@@ -554,7 +585,8 @@ function createChat(){
   clearTimeout(seenTimer);cancelRecall();latest.hidden=true
   secret.value='';code.textContent=''
   log.replaceChildren()
-  if(session)session.redraw=true
+  $('#chatTitle').textContent='悄悄話'
+  if(session){session.redraw=true;delete session.notice}
  })
  $('#chatCreate').onclick=()=>{
   code.textContent=chatKeys.generate()
@@ -659,5 +691,5 @@ function createChat(){
  window.addEventListener('resize',resize)
  window.visualViewport?.addEventListener('resize',resize)
  window.visualViewport?.addEventListener('scroll',resize)
- return {connect,clear,open,refresh}
+ return {connect,clear,open,refresh,noticeText}
 }

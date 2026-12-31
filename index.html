@@ -633,14 +633,23 @@ dialog.station{--ink:#3d3047;--soft:#705e73;--rule:#e6d9de;--paper:#fffaf4;--tin
     </button>
     <button id="nRefresh" aria-label="更新消息" title="重新整理"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 4v6h-6M3 20v-6h6M21 10a9 9 0 0 0-16-4M3 14a9 9 0 0 0 16 4"/></svg></button>
    </div>
+   <div role="group" id="noticeFilters" aria-label="消息分類"></div>
    <div id="pairCards" aria-label="心動邀請與回應" role="region"></div>
    <div id="noticeRows"></div>
+   <button id="noticeTip" hidden>鎖定畫面已隱藏消息 · 改為顯示類型 ›</button>
    <details id="nDemo" hidden><summary>本機試玩 · 模擬收到消息</summary><div><button data-sample="bottle">瓶中信</button><button data-sample="gift">驚喜券</button><button data-sample="miss">想念</button></div></details>
   </div>
   <div id="nOptions" hidden>
    <div id="nSupport"></div>
    <button id="nEnable" class="nPrimary">開啟這台裝置的通知</button>
    <button id="nTest" hidden>傳送測試通知</button>
+   <fieldset id="noticePrivacy">
+    <legend>鎖定畫面</legend>
+    <label><input type="radio" name="noticeMode" value="hidden"><span>完全隱藏<small>只提醒有新消息，登入後再查看。</small></span></label>
+    <label><input type="radio" name="noticeMode" value="type"><span>顯示類型 · 推薦<small>例如「瓶中信 · 有一封漂流瓶靠岸了」</small></span></label>
+    <label><input type="radio" name="noticeMode" value="preview"><span>顯示預覽<small>這台裝置登入且頁面仍在執行時，鎖定畫面可能顯示聊天或信件前 28 字。其他時候只顯示類型。</small></span></label>
+    <p>隱藏或顯示類型會同步至同帳號的裝置。內容預覽需在本機另外選擇。</p>
+   </fieldset>
    <div id="nChoices"></div>
    <p>通知類型和勿擾時段套用到你的裝置。登出會停用這台裝置的推播。</p>
   </div>
@@ -1691,7 +1700,24 @@ function renderSea(){
  $('#send18').hidden=!r
  $('#box18').textContent=user16?'共同信匣':'前往信匣'
 }
+let bottleSpotUntil=0
+async function spotlightBottle(id,client){
+ if(!reducedMotion.matches&&!stop&&!film&&!orbit){
+  popup();awake();reset()
+  bottleSpotUntil=performance.now()+1250
+  const [x,y]=bottleXY.length?bottleXY:[W*.21,H*(W<H?.688:.78)]
+  const view=$('#view')
+  const zoom='translate('+((W/2-x)*.7)+'px,'+((H/2-y)*.7)+'px) scale(2.2)'
+  const origin=x+'px '+y+'px'
+  view.animate?.([{transform:'none',transformOrigin:origin},{transform:zoom,transformOrigin:origin,offset:.6},{transform:'none',transformOrigin:origin}],{duration:820,easing:'ease-in-out'})
+  await new Promise(resolve=>setTimeout(resolve,820))
+  if(client!==db16||document.querySelector('dialog[open]')||recording||busy16)return
+ }
+ dock18(id)
+ $('#drift18').classList.add('noticeSpot')
+}
 function dock18(id=null){
+ $('#drift18').classList.remove('noticeSpot')
  after18=false;cloud16=true;seaID=id
  popup(seaPost);refresh18();seaPost.scrollTop=0;soundFX('letter')
  if(user16)sync16()
@@ -2389,7 +2415,7 @@ async function connectCayLogin(restore){
  if(journal.open&&cloud16){
   state16.textContent='暫時無法登入'
   issue.hidden=false;issue.textContent=warning
- }else if(restore)info(warning)
+ }else if(restore){info(warning);alertsCay.resumeLogin()}
  }finally{
   if(!restore)form.elements[1].value=''
   loggingIn=false;btn.disabled=!cayOnline()
@@ -2594,7 +2620,7 @@ function floatingBottle(){
  const size=away?1.2-.91*progress:.98
  g.scale(size,size)
  if(away)g.globalAlpha=Math.min(1,(1-progress)*4)
- if(!away&&unreadBottles18){
+ if(!away&&(unreadBottles18||performance.now()<bottleSpotUntil)){
  const v=reducedMotion.matches?1:1+.1*sin(t*2.1)
  glow(0,-13,49*v,54*v,'#ffab7899');glow(0,-17,31,31,'#fff3a8bb')
  for(let i=0;i<7;i++){

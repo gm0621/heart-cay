@@ -37,3 +37,38 @@ test('worker uses only allowlisted text, scoped routes and opaque ids',async()=>
  assert.equal(shown[2].body,'收到語音來電，點開心嶼查看。')
  assert.doesNotMatch(JSON.stringify(shown[2]),/private partner|not allowed/)
 })
+
+test('typed pushes, local opt-in snippets and safe fallback on versioned pages',async()=>{
+ const root='https://example.invalid/heart-cay/',actions={},shown=[],requests=[]
+ const id='11345678-1234-4567-8123-123456789abc'
+ let preview=''
+ const win={url:root+'?v=old',focus:async()=>{},postMessage:(msg,ports)=>{
+  requests.push(msg)
+  if(ports){ports[0].postMessage(preview);ports[0].close()}
+ }}
+ const self={location:{href:root+'sw.js'},addEventListener:(key,fn)=>actions[key]=fn,
+  registration:{showNotification:(title,opts)=>shown.push({title,...opts})},
+  clients:{matchAll:async()=>[{url:'https://other.invalid/heart-cay/',focused:true},win],openWindow:()=>assert.fail()}}
+ vm.runInNewContext(fs.readFileSync(join(__dirname,'../sw.js'),'utf8'),{self,URL,MessageChannel,setTimeout,clearTimeout})
+ async function send(kind){
+  let wait
+  actions.push({data:{json:()=>({kind,id,body:'untrusted'})},waitUntil:p=>wait=p})
+  await wait
+  return shown.at(-1)
+ }
+ assert.equal((await send('private')).title,'心嶼')
+ assert.equal(requests.length,0)
+ const bottle=await send('bottle')
+ assert.equal(bottle.title,'心嶼 · 瓶中信')
+ assert.match(bottle.body,/海浪/)
+ preview='今晚一起看星星'
+ const chat=await send('chat')
+ assert.equal(chat.body,preview)
+ assert.deepEqual(Object.keys(chat.data),['id'])
+ assert.equal((await send('unknown')).title,'心嶼')
+ assert.doesNotMatch(JSON.stringify(shown),/untrusted/)
+ let task
+ actions.notificationclick({notification:{...chat,close(){}},waitUntil:p=>task=p})
+ await task
+ assert.equal(requests.at(-1).type,'heart-notice')
+})

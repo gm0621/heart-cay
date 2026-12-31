@@ -43,14 +43,15 @@ function createMoments(){
   render();popup(dialog);sync()
  }
  $('#inviteSheet .closeSheet').onclick=()=>popup()
+ let cardFilter=()=>true
  function render(){
   for(const [key,btn] of choices){
    const sent=mine(key)
    btn.querySelector('small').textContent=key==='miss'?(sent?'今天 '+sent.times+' 次':'默默累積'):sent?'已送出':types[key][1]
    btn.disabled=!cayOnline()||!session||!!(sent&&key!=='miss')
   }
-  const list=items.filter(isCard)
-  const next=list.find(isDue)
+  const list=items.filter(x=>isCard(x)&&cardFilter(marker(x)))
+  const next=items.find(x=>isCard(x)&&isDue(x))
   $('#nFeed .nHeading strong').textContent=list.length?'島上的心意':'最近 30 天'
   dock.hidden=!next||!!playing
   if(!dock.hidden){
@@ -89,6 +90,7 @@ function createMoments(){
   if(row){
    const more=row.closest('details')
    if(more)more.open=true
+   row.classList.add('noticeSpot')
    row.scrollIntoView({block:'center'});row.querySelector('button').focus({preventScroll:true})
   }
   return true
@@ -252,7 +254,8 @@ function createMoments(){
  // Wait for the PWA's reachability probe before fetching missed replies.
  function reconnect(){render();sync()}
  return {label,connect,clear,sync,focus,handles,pause,reconnect,
-  hasCards:()=>items.some(isCard),
+  filterCards(fn){cardFilter=fn;lastRender=null;render()},
+  hasCards:()=>items.some(x=>isCard(x)&&cardFilter(marker(x))),
   setNotices:list=>{notices=list.filter(belongs);render()},
   send:gesture=>request('send',gesture,id16())}
 }
